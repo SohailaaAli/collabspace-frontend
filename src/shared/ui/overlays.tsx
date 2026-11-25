@@ -79,7 +79,6 @@ type DropdownProps = {
 export function Dropdown({ label, options, value, onChange }: DropdownProps) {
   const details = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
-  const name = useId();
   const selectedLabel = options.find((option) => option.value === value)?.label;
   function closeDropdown() {
     if (details.current) details.current.open = false;
@@ -109,28 +108,20 @@ export function Dropdown({ label, options, value, onChange }: DropdownProps) {
       </summary>
       <div className={styles.options} role="group" aria-label={label}>
         {options.map((option) => (
-          <label key={option.value} className={styles.option}>
-            <input
-              className="sr-only"
-              type="radio"
-              name={name}
-              checked={value === option.value}
-              disabled={option.disabled}
-              onClick={(event) => {
-                if (event.detail > 0) closeDropdown();
-              }}
-              onChange={() => onChange(option.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  onChange(option.value);
-                  closeDropdown();
-                }
-              }}
-            />
+          <button
+            key={option.value}
+            className={styles.option}
+            type="button"
+            aria-pressed={value === option.value}
+            disabled={option.disabled}
+            onClick={() => {
+              onChange(option.value);
+              closeDropdown();
+            }}
+          >
             {option.label}
             {value === option.value && <img src={check} alt="" />}
-          </label>
+          </button>
         ))}
       </div>
     </details>

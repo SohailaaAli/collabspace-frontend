@@ -112,9 +112,7 @@ it('selects a dropdown option and returns focus to the trigger', () => {
   const details = container.querySelector('details')!;
   const summary = container.querySelector('summary')!;
   details.open = true;
-  fireEvent.keyDown(screen.getByRole('radio', { name: 'Project one' }), {
-    key: 'Enter',
-  });
+  fireEvent.click(screen.getByRole('button', { name: 'Project one' }));
   expect(summary).toHaveTextContent('Project one');
   expect(details.open).toBe(false);
   expect(summary).toHaveFocus();

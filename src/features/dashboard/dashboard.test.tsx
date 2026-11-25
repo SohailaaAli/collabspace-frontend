@@ -203,8 +203,8 @@ it('switches the Navbar language with the dropdown without opening Account', () 
   expect(summary).not.toBeNull();
   fireEvent.click(summary!);
   try {
-    const french = screen.getByRole('radio', { name: 'Français' });
-    fireEvent.keyDown(french, { key: 'Enter' });
+    const french = screen.getByRole('button', { name: 'Français' });
+    fireEvent.click(french);
     expect(localStorage.getItem('collabspace.locale')).toBe('fr');
     expect(
       screen.getByRole('link', { name: 'Tableau de bord' }),
