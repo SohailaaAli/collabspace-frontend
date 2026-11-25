@@ -491,3 +491,7 @@ The desktop implementation follows the 72 px header, 64 px gutters, 24 px gaps a
 ## Phase 4A.1
 
 The existing language overlay reference 139:2996 supplies English, Arabic and French. Auth uses the shared compact control, with locale persistence and Arabic document direction. Recovery reuses the AuthLayout and shared fields, since no approved recovery frame was available. The dashboard keeps its grid and substitutes honest empty or contract-pending sections when populated fields are unknown.
+
+## Phase 4B
+
+MCP session 9364cd6d-5983-4ad0-a650-749dc24ab33d supplied screenshots and detailed context for Projects 114:1915, Overview 181:1158, Tasks 181:1418, Teams 181:1982, Files 181:2367 and Create Project 139:2255. The implementation follows the table headings, breadcrumb, tab selection, responsive overview grid and creation modal pattern. The populated data rows, gauges, avatars, guest picker and creation-time attachments require verified response fields or additional contracts. Project Tasks exposes a pending tab for Phase 4C. The Figma tables and cards were not copied as fixture data.

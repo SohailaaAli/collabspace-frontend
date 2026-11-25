@@ -3,6 +3,18 @@ import { apiClient } from '@/shared/api/client';
 import type { DashboardState } from './model';
 
 const metric = z.number().int().nonnegative();
+export const timelinePoints = z.array(
+  z.object({
+    label: z.string(),
+    month: z.union([z.string(), z.number()]),
+    month_number: z.number().int().min(1).max(12),
+    year: z.number().int(),
+    is_future: z.boolean(),
+    projects: metric,
+    created_tasks: metric,
+    completed_tasks: metric,
+  }),
+);
 const items = z.object({ items: z.array(z.unknown()) });
 const paginated = items.extend({ pagination: z.object({}).passthrough() });
 const dashboard = z.object({

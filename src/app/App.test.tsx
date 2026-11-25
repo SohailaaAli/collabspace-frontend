@@ -8,7 +8,10 @@ afterEach(cleanup);
 it('redirects an anonymous visitor from the protected root to sign in', async () => {
   render(<App />);
 
-  expect(await screen.findByRole('main')).toContainElement(
-    screen.getByRole('heading', { level: 1, name: 'Sign In' }),
+  const title = await screen.findByRole(
+    'heading',
+    { level: 1, name: 'Sign In' },
+    { timeout: 5000 },
   );
+  expect(screen.getByRole('main')).toContainElement(title);
 });

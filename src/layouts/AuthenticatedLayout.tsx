@@ -35,7 +35,11 @@ export function AuthenticatedLayout() {
   const [panel, setPanel] = useState<Panel>();
   const [search, setSearch] = useState('');
   const active =
-    workspaceItems.find((item) => item.to === location.pathname)?.label ??
+    workspaceItems.find(
+      (item) =>
+        item.to === location.pathname ||
+        (item.to !== '/' && location.pathname.startsWith(item.to + '/')),
+    )?.label ??
     (import.meta.env.DEV && location.pathname === '/__dashboard'
       ? 'Dashboard'
       : undefined);

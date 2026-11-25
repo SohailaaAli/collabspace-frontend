@@ -1,0 +1,8 @@
+﻿.fields {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}

@@ -33,3 +33,7 @@ Request sanitized dashboard and auth fixtures and confirm access with an authori
 ## Phase 4A.1 handoff
 
 Obtain sanitized non-empty dashboard response samples, especially timeline points, each collection item type, and pagination fields. Confirm Google redirect, state, callback and session handoff and verify authentication and recovery with authorized test access. Phase 4B requires separate authorization.
+
+## Phase 4B handoff
+
+Request sanitized populated project, overview, team and file responses with IDs, field types, pagination and permission examples. Confirm role representation for creation and project-file membership before enabling deletion. Then connect verified rows and evaluate Phase 4C Kanban contracts under separate authorization.

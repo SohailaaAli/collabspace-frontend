@@ -1,4 +1,6 @@
-﻿import { useId, useState } from 'react';
+import { timelinePoints } from './api';
+import { useLocale } from '@/shared/locale';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import pending from '@/assets/dashboard/pending.svg';
@@ -147,7 +149,14 @@ function Filter({
   );
 }
 
-function ProjectChart({ data }: { data: readonly ChartSeries[] }) {
+function ProjectChart({
+  data,
+  live = false,
+}: {
+  data: readonly ChartSeries[];
+  live?: boolean;
+}) {
+  const { t, locale } = useLocale();
   const [project, setProject] = useState('');
   const [period, setPeriod] = useState('');
   const projects = [...new Set(data.map((item) => item.project))];
@@ -175,32 +184,35 @@ function ProjectChart({ data }: { data: readonly ChartSeries[] }) {
   ]);
   const path = positions
     .map(([x, y], index) => {
-      if (!index) return 'M ' + x + ' ' + y;
+      if (points[index].future) return '';
+      if (!index || points[index - 1].future) return 'M ' + x + ' ' + y;
       const [previousX, previousY] = positions[index - 1];
       const middle = (previousX + x) / 2;
       return `C ${middle} ${previousY}, ${middle} ${y}, ${x} ${y}`;
     })
     .join(' ');
-  const tickFormat = new Intl.NumberFormat('en', { notation: 'compact' });
+  const tickFormat = new Intl.NumberFormat(locale, { notation: 'compact' });
   const gradient = useId();
   return (
     <Panel
-      title="Project overview"
+      title={live ? t('overview') : 'Project overview'}
       className={styles.overview}
       toolbar={
         <div className={styles.filters}>
           <Filter
-            label="Project filter"
+            label={live ? t('chartMetric') : 'Project filter'}
             options={projects}
             value={activeProject}
             change={setProject}
           />
-          <Filter
-            label="Period filter"
-            options={periods}
-            value={activePeriod}
-            change={setPeriod}
-          />
+          {!live && (
+            <Filter
+              label="Period filter"
+              options={periods}
+              value={activePeriod}
+              change={setPeriod}
+            />
+          )}
         </div>
       }
     >
@@ -220,7 +232,15 @@ function ProjectChart({ data }: { data: readonly ChartSeries[] }) {
               ', ' +
               activePeriod +
               ': ' +
-              points.map((p) => p.label + ' ' + p.value).join(', ')
+              points
+                .map(
+                  (p) =>
+                    p.label +
+                    ' ' +
+                    p.value +
+                    (p.future ? ' (' + t('futurePeriod') + ')' : ''),
+                )
+                .join(', ')
             }
           >
             <defs>
@@ -238,10 +258,12 @@ function ProjectChart({ data }: { data: readonly ChartSeries[] }) {
                 />
               </linearGradient>
             </defs>
-            <path
-              d={path + ' L ' + positions.at(-1)?.[0] + ' 54 L 0 54 Z'}
-              fill={'url(#' + gradient + ')'}
-            />
+            {!live && (
+              <path
+                d={path + ' L ' + positions.at(-1)?.[0] + ' 54 L 0 54 Z'}
+                fill={'url(#' + gradient + ')'}
+              />
+            )}
             <path
               d={path}
               fill="none"
@@ -249,10 +271,30 @@ function ProjectChart({ data }: { data: readonly ChartSeries[] }) {
               strokeWidth="2"
               vectorEffect="non-scaling-stroke"
             />
+            {live &&
+              positions.map(([x, y], index) => (
+                <circle
+                  key={index}
+                  cx={x}
+                  cy={y}
+                  r={1.2}
+                  className={
+                    points[index].future
+                      ? styles.futurePoint
+                      : styles.actualPoint
+                  }
+                />
+              ))}
           </svg>
           <figcaption>
             {points.map((p) => (
-              <span key={p.label}>{p.label}</span>
+              <span
+                key={p.label}
+                className={p.future ? styles.future : undefined}
+                title={p.future ? t('futurePeriod') : undefined}
+              >
+                {p.label}
+              </span>
             ))}
           </figcaption>
         </figure>
@@ -576,6 +618,7 @@ export function DashboardView({
 }
 
 function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
+  const { t } = useLocale();
   const sections = [
     ['Active Projects', data.active_projects.items, '/projects'],
     ['Tasks', data.tasks.items, '/tasks'],
@@ -585,6 +628,30 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
     ['Recent activity', data.recent_activity.items, undefined],
   ] as const;
   const timeline = data.project_overview;
+  const points = timelinePoints.safeParse(timeline.data);
+  const period =
+    typeof timeline.period === 'string'
+      ? timeline.period +
+        (typeof timeline.year === 'number' ? ' ? ' + timeline.year : '')
+      : '';
+  const metrics = [
+    ['allProjects', 'projects'],
+    ['createdTasks', 'created_tasks'],
+    ['completedTasks', 'completed_tasks'],
+  ] as const;
+  const series = points.success
+    ? metrics.map(([label, key]) => ({
+        project: t(label),
+        period,
+        points: [...points.data]
+          .sort((a, b) => a.year - b.year || a.month_number - b.month_number)
+          .map((point) => ({
+            label: point.label,
+            value: point[key],
+            future: point.is_future,
+          })),
+      }))
+    : [];
   const emptyTimeline =
     timeline.data == null ||
     (Array.isArray(timeline.data) && timeline.data.length === 0) ||
@@ -601,19 +668,23 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             <strong>{new Intl.NumberFormat().format(value)}</strong>
           </Card>
         ))}
-        <Panel title="Project overview" className={styles.overview}>
-          {typeof timeline.period === 'string' && (
-            <p className={styles.muted}>
-              {timeline.period}
-              {typeof timeline.year === 'number' ? ' · ' + timeline.year : ''}
+        {points.success && points.data.length ? (
+          <ProjectChart data={series} live />
+        ) : (
+          <Panel title={t('overview')} className={styles.overview}>
+            {typeof timeline.period === 'string' && (
+              <p className={styles.muted}>
+                {timeline.period}
+                {typeof timeline.year === 'number' ? ' · ' + timeline.year : ''}
+              </p>
+            )}
+            <p className={styles.empty}>
+              {emptyTimeline
+                ? 'No project activity in this period.'
+                : 'Timeline values are awaiting verified point fields.'}
             </p>
-          )}
-          <p className={styles.empty}>
-            {emptyTimeline
-              ? 'No project activity in this period.'
-              : 'Timeline values are awaiting verified point fields.'}
-          </p>
-        </Panel>
+          </Panel>
+        )}
         {sections.map(([title, items, to]) => (
           <Panel key={title} title={title} to={to} className={styles.middle}>
             <p className={styles.empty}>

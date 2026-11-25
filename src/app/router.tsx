@@ -1,5 +1,11 @@
 ﻿import { createBrowserRouter } from 'react-router';
+import { useLocale } from '@/shared/locale';
 import { GuestOnly, RequireSession } from '@/features/auth/RouteGuards';
+
+function RouteLoading() {
+  const { t } = useLocale();
+  return <p role="status">{t('working')}</p>;
+}
 
 export const router = createBrowserRouter([
   ...(import.meta.env.DEV
@@ -14,6 +20,7 @@ export const router = createBrowserRouter([
     : []),
   {
     element: <GuestOnly />,
+    HydrateFallback: RouteLoading,
     children: [
       {
         path: '/sign-in',
@@ -38,6 +45,7 @@ export const router = createBrowserRouter([
   },
   {
     element: <RequireSession />,
+    HydrateFallback: RouteLoading,
     children: [
       {
         path: '/',
@@ -52,21 +60,33 @@ export const router = createBrowserRouter([
               Component: (await import('@/pages/DashboardPage')).DashboardPage,
             }),
           },
+          {
+            path: 'projects',
+            lazy: async () => ({
+              Component: (await import('@/pages/ProjectsPage')).ProjectsPage,
+            }),
+          },
           ...[
-            'projects',
-            'tasks',
-            'chats',
-            'meetings',
-            'reports',
-            'files',
-            'teams',
+            'projects/:projectId',
+            'projects/:projectId/tasks',
+            'projects/:projectId/teams',
+            'projects/:projectId/files',
           ].map((path) => ({
             path,
             lazy: async () => ({
-              Component: (await import('@/pages/WorkspaceDestinationPage'))
-                .WorkspaceDestinationPage,
+              Component: (await import('@/pages/ProjectDetailPage'))
+                .ProjectDetailPage,
             }),
           })),
+          ...['tasks', 'chats', 'meetings', 'reports', 'files', 'teams'].map(
+            (path) => ({
+              path,
+              lazy: async () => ({
+                Component: (await import('@/pages/WorkspaceDestinationPage'))
+                  .WorkspaceDestinationPage,
+              }),
+            }),
+          ),
           ...(import.meta.env.DEV
             ? [
                 {

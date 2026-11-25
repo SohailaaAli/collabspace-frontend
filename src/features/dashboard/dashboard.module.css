@@ -402,3 +402,27 @@
     flex-wrap: wrap;
   }
 }
+
+.actualPoint {
+  fill: var(--color-primary-500);
+}
+.futurePoint {
+  fill: var(--color-white);
+  stroke: var(--color-secondary-300);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.future {
+  color: var(--color-secondary-300);
+}
+
+.chart svg {
+  overflow: visible;
+}
+
+@media (max-width: 600px) {
+  .chart figcaption {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}

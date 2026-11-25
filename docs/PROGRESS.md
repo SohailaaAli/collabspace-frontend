@@ -59,3 +59,9 @@ Lint, strict typecheck, Vitest, Prettier and the production build passed. The 22
 Integrated the manual-QA dashboard and profile envelopes, documented password recovery, persisted English/Arabic/French auth and recovery labels and document direction, and adjusted autofill and short-height auth layout. Added sanitized tests for zero counters, nullable profile fields, the reset sequence and locale selection. No live API calls were made during verification.
 
 Verification passed lint, strict typecheck, formatting, 26 tests in five files and the production build. Vite reports a 511 kB main chunk. Edge captured desktop and mobile recovery and synthetic dashboard states, plus Arabic RTL sign-in. The browser audit found no horizontal page overflow and sent no live API requests. Figma MCP verified the language labels at node 139:2996, with the shared native select used for keyboard and platform behavior.
+
+## Phase 4B
+
+Added protected project listing with URL-backed filters and page requests, basic project creation, overview and linked Tasks, Teams and Files tabs. Wired documented team assignment and removal, project file upload and binary download. Added chart parsing with future markers, translations and lazy loading. Missing populated response contracts remain explicit blockers. Verification uses local synthetic transport only.
+
+The browser audit captured the project routes and create dialog at 1440 and 390 pixels. It recorded no page-level overflow, console errors, live requests or mutations. The dashboard chart capture used verified-type synthetic timeline points. Format scripts target project source, docs, public files and root configuration to avoid locked local browser profiles.

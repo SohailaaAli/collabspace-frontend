@@ -45,3 +45,7 @@ DashboardPage owns query orchestration. DashboardView renders UI states and cont
 ## Phase 4A.1 boundaries
 
 SessionProvider carries validated profile data in memory and clears it with the session. Identity does not authorize frontend routes or actions on its own. The shared locale store persists only the language preference and sets the document direction through App. Recovery keeps email and OTP in component state and does not create a session.
+
+## Phase 4B
+
+Protected project routes load lazily. Thin route entry points compose project list, detail, teams and files features. Query hooks use cancellation and contracts at the API boundary. A shared feedback component exposes transport and contract states. Explicit mutation dialogs provide pending, denied, confirmed and unconfirmed results and invalidate affected project, file and dashboard queries. CSS Modules use logical directions and the shared translation dictionary. Validation code is split out of the main entry.

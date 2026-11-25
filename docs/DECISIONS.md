@@ -32,3 +32,7 @@
 ## Phase 4A.1
 
 Render verified dashboard counter values and empty collections, withhold unknown live point and item fields, and keep Google pending until a browser-safe contract exists. Tests use local synthetic payloads. The recovery form uses generic delivery feedback to avoid disclosing account existence.
+
+## Phase 4B
+
+Gate creation on verified exact documented role strings. Leave all endpoint authorization with the server. Use project-scoped team removals and withhold project file deletion while membership cannot be verified. Keep unknown response fields opaque. Dashboards now plot the user-verified timeline fields. Preserve the English, Arabic and French locale preference for new UI.
