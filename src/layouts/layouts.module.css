@@ -280,3 +280,14 @@
     gap: 2px;
   }
 }
+
+:global([dir='rtl']) .authPanel {
+  translate: none;
+}
+
+@media (max-height: 840px) {
+  .authMain {
+    margin-block-start: 0;
+    align-items: start;
+  }
+}

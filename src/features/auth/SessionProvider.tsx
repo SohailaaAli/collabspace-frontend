@@ -14,6 +14,7 @@ import {
 } from './api';
 import type { SignInValues, SignUpValues } from './schemas';
 import { SessionContext } from './session-context';
+import type { SessionProfile } from './profile';
 import type { SessionStatus } from './session-context';
 import {
   clearSession,
@@ -28,12 +29,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const activeRequest = useRef<AbortController | null>(null);
   const signingIn = useRef(false);
   const [status, setStatus] = useState<SessionStatus>('checking');
+  const [profile, setProfile] = useState<SessionProfile>();
   const [notice, setNotice] = useState<string>();
 
   const becomeGuest = useCallback(
     (message?: string, removeStored = true) => {
       activeRequest.current?.abort();
       token.current = null;
+      setProfile(undefined);
       if (removeStored) clearSession();
       queryClient.clear();
       setNotice(message);
@@ -55,9 +58,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     token.current = null;
     queryClient.clear();
     try {
-      await verifySession(saved, controller.signal);
+      const identity = await verifySession(saved, controller.signal);
       if (controller.signal.aborted) return;
       token.current = saved;
+      setProfile(identity);
       setNotice(undefined);
       setStatus('authenticated');
     } catch (error) {
@@ -131,11 +135,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const next = await issueToken();
       if (controller.signal.aborted) return;
-      await verifySession(next, controller.signal);
+      const identity = await verifySession(next, controller.signal);
       if (controller.signal.aborted) return;
       queryClient.clear();
       storeSession(next, remember);
       token.current = next;
+      setProfile(identity);
       setStatus('authenticated');
     } finally {
       signingIn.current = false;
@@ -170,6 +175,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       value={{
         status,
         notice,
+        profile,
         signIn,
         signUp,
         signOut,

@@ -22,6 +22,13 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: '/forgot-password',
+        lazy: async () => ({
+          Component: (await import('@/features/auth/RecoveryForm'))
+            .RecoveryForm,
+        }),
+      },
+      {
         path: '/sign-up',
         lazy: async () => ({
           Component: (await import('@/pages/SignUpPage')).SignUpPage,

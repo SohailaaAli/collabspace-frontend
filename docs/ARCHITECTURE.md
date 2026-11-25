@@ -41,3 +41,7 @@ Remember Me is opt-in. An unchecked session uses sessionStorage for reloads in t
 The existing RequireSession guard wraps AuthenticatedLayout. The layout composes WorkspaceLayout, Navbar and the shared native dialog. The desktop has horizontal navigation; narrow phones use a left navigation drawer, and tablet navigation wraps into a second row. Search filters local destinations, Account delegates sign-out to SessionProvider, and destination routes explain their phase status.
 
 DashboardPage owns query orchestration. DashboardView renders UI states and contains presentation-only filters, cards and charts. The feature's view model is independent of the backend. The guarded /__dashboard route is compiled only with Vite DEV and supplies synthetic presentation data. The production dashboard never consumes those values. No changes were made to authentication, session storage or guard semantics.
+
+## Phase 4A.1 boundaries
+
+SessionProvider carries validated profile data in memory and clears it with the session. Identity does not authorize frontend routes or actions on its own. The shared locale store persists only the language preference and sets the document direction through App. Recovery keeps email and OTP in component state and does not create a session.

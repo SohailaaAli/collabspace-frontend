@@ -29,3 +29,7 @@ Obtain sanitized login, registration, auth/me and logout success and error fixtu
 ## Phase 4A handoff
 
 Request sanitized dashboard and auth fixtures and confirm access with an authorized account. Verify totals, chart filters, file IDs, notification fields, profile shape and the AI prompt/request contract. Start Phase 4B only under separate authorization. Live auth verification, Google OAuth, password recovery and competition AI-use disclosure remain unresolved.
+
+## Phase 4A.1 handoff
+
+Obtain sanitized non-empty dashboard response samples, especially timeline points, each collection item type, and pagination fields. Confirm Google redirect, state, callback and session handoff and verify authentication and recovery with authorized test access. Phase 4B requires separate authorization.

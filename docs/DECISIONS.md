@@ -28,3 +28,7 @@
 - Keep the verified top-navbar composition on desktop and provide a keyboard-operable sidebar drawer on phones.
 - Route the dashboard through the existing auth guard. Keep the view-model specimen in a guarded development entry point and require a sanitized wire response before publishing populated live charts or metrics.
 - Keep local navigation search usable. Link to explicit protected pending states for modules outside Phase 4A. Keep notification, download and AI actions transparent until their data contracts are confirmed.
+
+## Phase 4A.1
+
+Render verified dashboard counter values and empty collections, withhold unknown live point and item fields, and keep Google pending until a browser-safe contract exists. Tests use local synthetic payloads. The recovery form uses generic delivery feedback to avoid disclosing account existence.

@@ -1,10 +1,17 @@
-﻿import { QueryClientProvider } from '@tanstack/react-query';
+﻿import { useEffect } from 'react';
+import { useLocale } from '@/shared/locale';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router';
 import { SessionProvider } from '@/features/auth/SessionProvider';
 import { queryClient } from './query-client';
 import { router } from './router';
 
 export function App() {
+  const { locale } = useLocale();
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  }, [locale]);
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>

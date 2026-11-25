@@ -278,16 +278,18 @@ export function DashboardView({
   state: DashboardState;
   retry?: () => void;
 }) {
+  const live = state.kind === 'live' ? state.data : undefined;
   const data = state.kind === 'ready' ? state.data : undefined;
   const [team, setTeam] = useState('');
   const [action, setAction] = useState<'download' | 'ai'>();
   const selectedTeam =
     data?.teams.find((item) => item.name === team) ?? data?.teams[0];
   const completion = data?.completionRate;
+  if (live) return <LiveOverview data={live} />;
   return (
     <div aria-busy={state.kind === 'loading'}>
       <h1 className="sr-only">Dashboard</h1>
-      {state.kind !== 'ready' && (
+      {state.kind !== 'ready' && state.kind !== 'live' && (
         <Card className={styles.feedback}>
           {state.kind === 'loading' ? (
             <StateMessage kind="loading" title={feedback.loading} />
@@ -570,5 +572,64 @@ export function DashboardView({
         </p>
       </Modal>
     </div>
+  );
+}
+
+function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
+  const sections = [
+    ['Active Projects', data.active_projects.items, '/projects'],
+    ['Tasks', data.tasks.items, '/tasks'],
+    ['Teams', data.teams.items, '/teams'],
+    ['Recent Files', data.recent_files.items, '/files'],
+    ['Upcoming meetings', data.upcoming_meetings.items, '/meetings'],
+    ['Recent activity', data.recent_activity.items, undefined],
+  ] as const;
+  const timeline = data.project_overview;
+  const emptyTimeline =
+    timeline.data == null ||
+    (Array.isArray(timeline.data) && timeline.data.length === 0) ||
+    (typeof timeline.data === 'object' &&
+      !Array.isArray(timeline.data) &&
+      Object.keys(timeline.data).length === 0);
+  return (
+    <>
+      <h1 className="sr-only">Dashboard</h1>
+      <div className={styles.grid}>
+        {Object.entries(data.overview).map(([label, value]) => (
+          <Card key={label} className={styles.metric}>
+            <h2>{label[0].toUpperCase() + label.slice(1)}</h2>
+            <strong>{new Intl.NumberFormat().format(value)}</strong>
+          </Card>
+        ))}
+        <Panel title="Project overview" className={styles.overview}>
+          {typeof timeline.period === 'string' && (
+            <p className={styles.muted}>
+              {timeline.period}
+              {typeof timeline.year === 'number' ? ' · ' + timeline.year : ''}
+            </p>
+          )}
+          <p className={styles.empty}>
+            {emptyTimeline
+              ? 'No project activity in this period.'
+              : 'Timeline values are awaiting verified point fields.'}
+          </p>
+        </Panel>
+        {sections.map(([title, items, to]) => (
+          <Panel key={title} title={title} to={to} className={styles.middle}>
+            <p className={styles.empty}>
+              {items.length === 0
+                ? 'No entries to display.'
+                : items.length +
+                  ' returned. Item details are awaiting verified fields.'}
+            </p>
+          </Panel>
+        ))}
+        <Panel title="Ask AI" className={styles.middle}>
+          <p className={styles.empty}>
+            Ask AI is pending confirmation of its request and response contract.
+          </p>
+        </Panel>
+      </div>
+    </>
   );
 }

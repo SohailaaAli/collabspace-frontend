@@ -11,16 +11,14 @@ export function DashboardPage() {
   });
   const forbidden =
     isAxiosError(dashboard.error) && dashboard.error.response?.status === 403;
-  const kind = dashboard.isPending
-    ? 'loading'
+  const state = dashboard.isPending
+    ? { kind: 'loading' as const }
     : dashboard.isError
-      ? forbidden
-        ? 'forbidden'
-        : 'error'
+      ? { kind: forbidden ? ('forbidden' as const) : ('error' as const) }
       : dashboard.data;
   return (
     <DashboardView
-      state={{ kind }}
+      state={state}
       retry={() => {
         void dashboard.refetch();
       }}

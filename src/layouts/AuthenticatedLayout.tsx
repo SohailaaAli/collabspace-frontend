@@ -1,5 +1,7 @@
 ﻿import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
+import { LanguageSelect } from '@/shared/locale';
+import { avatarSource } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/session-context';
 import { Button, Input, Modal, StateMessage } from '@/shared/ui';
 import { navigationLabels } from './Navbar';
@@ -28,7 +30,7 @@ const titles: Record<Panel, string> = {
 };
 
 export function AuthenticatedLayout() {
-  const { signOut } = useSession();
+  const { signOut, profile } = useSession();
   const location = useLocation();
   const [panel, setPanel] = useState<Panel>();
   const [search, setSearch] = useState('');
@@ -58,6 +60,10 @@ export function AuthenticatedLayout() {
         onSearch: () => open('search'),
         onNotifications: () => open('notifications'),
         onNavigation: () => open('navigation'),
+        identity: profile && {
+          name: profile.user.name,
+          avatarSrc: avatarSource(profile.user.avatar_url),
+        },
         onAccount: () => open('account'),
       }}
     >
@@ -105,6 +111,7 @@ export function AuthenticatedLayout() {
             description="The notification feed is awaiting a verified response contract."
           />
         )}
+        {panel === 'account' && <LanguageSelect />}
         {panel === 'account' && (
           <Button
             variant="outline"

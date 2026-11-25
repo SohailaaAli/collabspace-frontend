@@ -21,6 +21,7 @@ export type NavbarProps = {
   active?: NavItem['label'];
   onNavigation?: () => void;
   onAccount?: () => void;
+  identity?: { name: string; avatarSrc?: string };
   onSearch?: () => void;
   onNotifications?: () => void;
   profile?: { name: string; subtitle?: string; avatarSrc?: string; to: string };
@@ -32,6 +33,7 @@ export function Navbar({
   active,
   onNavigation,
   onAccount,
+  identity,
   onSearch,
   onNotifications,
   profile,
@@ -94,8 +96,14 @@ export function Navbar({
             aria-label="Account"
             onClick={onAccount}
           >
-            <span className={styles.profileLabel}>Account</span>
-            <Avatar name="Account" decorative />
+            <span className={styles.profileLabel}>
+              {identity?.name ?? 'Account'}
+            </span>
+            <Avatar
+              name={identity?.name ?? 'Account'}
+              src={identity?.avatarSrc}
+              decorative
+            />
           </button>
         )}
         {!onAccount && profile && (

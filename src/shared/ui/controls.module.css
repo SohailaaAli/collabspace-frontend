@@ -199,3 +199,9 @@
 .selectSurface:has(select:disabled) {
   opacity: 0.65;
 }
+
+.inputSurface input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-text);
+  box-shadow: 0 0 0 1000px var(--color-field-fill) inset;
+  caret-color: var(--color-text);
+}

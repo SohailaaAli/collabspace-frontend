@@ -53,3 +53,9 @@ Replaced the guarded root placeholder with the authenticated shell and Dashboard
 Edge captured the guarded dashboard with synthetic transport at 1440×1024, 768×1024 and 390×844, plus the mobile drawer and the unmapped-response state. The desktop header measured 72 px. No page-level horizontal overflow, console errors or unexpected requests were observed. Opened the drawer by its named trigger, closed it with Escape and verified focus returned. The network audit saw only locally intercepted authenticated GET requests. Screenshots and the audit are under the ignored .local/phase4a directory.
 
 Lint, strict typecheck, Vitest, Prettier and the production build passed. The 22 tests across four files include six new tests covering the documented read, loading, empty, retry and denied states, local filters, drawer navigation, local search and account sign-out. The production bundle excludes the synthetic dashboard preview and data.
+
+## Phase 4A.1
+
+Integrated the manual-QA dashboard and profile envelopes, documented password recovery, persisted English/Arabic/French auth and recovery labels and document direction, and adjusted autofill and short-height auth layout. Added sanitized tests for zero counters, nullable profile fields, the reset sequence and locale selection. No live API calls were made during verification.
+
+Verification passed lint, strict typecheck, formatting, 26 tests in five files and the production build. Vite reports a 511 kB main chunk. Edge captured desktop and mobile recovery and synthetic dashboard states, plus Arabic RTL sign-in. The browser audit found no horizontal page overflow and sent no live API requests. Figma MCP verified the language labels at node 139:2996, with the shared native select used for keyboard and platform behavior.

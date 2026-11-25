@@ -8,7 +8,8 @@ import google from '@/assets/google.svg';
 import lock from '@/assets/lock.svg';
 import user from '@/assets/user.svg';
 import { AuthLayout } from '@/layouts/AuthLayout';
-import { Button, Checkbox, Input, Select } from '@/shared/ui';
+import { Button, Checkbox, Input } from '@/shared/ui';
+import { LanguageSelect, useLocale } from '@/shared/locale';
 import { authFailure } from './api';
 import { signInSchema, signUpSchema } from './schemas';
 import { useSession } from './session-context';
@@ -23,9 +24,10 @@ type Fields = {
 };
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
+  const { t } = useLocale();
   const creating = mode === 'sign-up';
   const { signIn, signUp, notice } = useSession();
-  const [pending, setPending] = useState<'google' | 'recovery'>();
+  const [pending, setPending] = useState<'google'>();
   const pendingId = useId();
   const {
     register,
@@ -82,16 +84,11 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     }
   }
 
-  const language = (
-    <Select label="Language" variant="compact" defaultValue="en">
-      <option value="en">English</option>
-    </Select>
-  );
   return (
-    <AuthLayout variant={mode} languageControl={language}>
+    <AuthLayout variant={mode} languageControl={<LanguageSelect />}>
       <form className={styles.form} onSubmit={handleSubmit(submit)} noValidate>
         <header className={styles.heading}>
-          <h1>{creating ? 'Sign Up' : 'Sign In'}</h1>
+          <h1>{t(creating ? 'signUp' : 'signIn')}</h1>
           <p>
             {creating
               ? 'Connect with every application!'
@@ -101,85 +98,71 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         <Button
           variant="provider"
           fullWidth
-          aria-expanded={pending === 'google'}
+          aria-expanded={!!pending}
           aria-controls={pendingId}
-          onClick={() =>
-            setPending(pending === 'google' ? undefined : 'google')
-          }
+          onClick={() => setPending(pending ? undefined : 'google')}
           startIcon={<img src={google} alt="" />}
         >
-          Sign With Google
+          {t('google')}
         </Button>
         <div className={styles.divider}>
           <span>
             <img src={dividerStart} alt="" />
           </span>
-          OR
+          {t('or')}
           <span>
             <img src={dividerEnd} alt="" />
           </span>
         </div>
         {creating && (
           <Input
-            label="Full Name"
+            label={t('name')}
             autoComplete="name"
-            placeholder="Full Name"
+            placeholder={t('name')}
             startIcon={<img src={user} alt="" />}
             error={errors.name?.message}
             {...register('name')}
           />
         )}
         <Input
-          label="Email"
+          label={t('email')}
           type="email"
           autoComplete="email"
-          placeholder="Your Email"
+          placeholder={t('emailHint')}
           startIcon={<img src={emailIcon} alt="" />}
           error={errors.email?.message}
           {...register('email')}
         />
         <Input
-          label="Password"
+          label={t('password')}
           type="password"
           autoComplete={creating ? 'new-password' : 'current-password'}
-          placeholder="Password"
+          placeholder={t('password')}
           startIcon={<img src={lock} alt="" />}
           error={errors.password?.message}
           {...register('password')}
         />
         {creating && !!password && (
           <Input
-            label="Confirm Password"
+            label={t('confirm')}
             type="password"
             autoComplete="new-password"
-            placeholder="Confirm Password"
+            placeholder={t('confirm')}
             startIcon={<img src={lock} alt="" />}
             error={errors.password_confirmation?.message}
             {...register('password_confirmation')}
           />
         )}
         <div className={styles.options}>
-          <Checkbox label="Remember Me" {...register('remember')} />
+          <Checkbox label={t('remember')} {...register('remember')} />
           {!creating && (
-            <button
-              type="button"
-              className={styles.textButton}
-              aria-expanded={pending === 'recovery'}
-              aria-controls={pendingId}
-              onClick={() =>
-                setPending(pending === 'recovery' ? undefined : 'recovery')
-              }
-            >
-              Forget Password?
-            </button>
+            <Link to="/forgot-password" className={styles.textButton}>
+              {t('recover')}
+            </Link>
           )}
         </div>
         <div id={pendingId} role="status" hidden={!pending}>
-          {pending === 'google'
-            ? 'Google sign-in is pending verification.'
-            : pending === 'recovery'
-              ? 'Password recovery is pending verification.'
-              : null}
+          {pending ? t('googlePending') : null}
         </div>
         {(errors.root?.server?.message || notice) && (
           <p className={styles.notice} role="alert">
@@ -192,18 +175,12 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           disabled={isSubmitting}
           className={styles.submit}
         >
-          {isSubmitting
-            ? creating
-              ? 'Creating account…'
-              : 'Signing in…'
-            : creating
-              ? 'Sign up'
-              : 'Log in'}
+          {t(isSubmitting ? 'working' : creating ? 'register' : 'login')}
         </Button>
         <p>
           {creating ? 'Already have an account?' : 'Don’t have an account yet?'}{' '}
           <Link to={creating ? '/sign-in' : '/sign-up'}>
-            {creating ? 'Sign In' : 'Sign Up'}
+            {t(creating ? 'signIn' : 'signUp')}
           </Link>
         </p>
       </form>

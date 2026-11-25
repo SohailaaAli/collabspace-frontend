@@ -1,4 +1,6 @@
-﻿// UI model only. These fields are not the backend response contract.
+﻿import type { LiveDashboard } from './api';
+
+// UI model only. These fields are not the backend response contract.
 export type Summary = { count: number; total: number; change: number };
 export type ChartSeries = {
   project: string;
@@ -44,4 +46,5 @@ export type DashboardViewModel = {
 
 export type DashboardState =
   | { kind: 'loading' | 'empty' | 'unmapped' | 'error' | 'forbidden' }
+  | { kind: 'live'; data: LiveDashboard }
   | { kind: 'ready'; data: DashboardViewModel };

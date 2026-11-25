@@ -1,0 +1,157 @@
+﻿import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { Link } from 'react-router';
+import { isAxiosError } from 'axios';
+import { z } from 'zod';
+import { AuthLayout } from '@/layouts/AuthLayout';
+import { Button, Input } from '@/shared/ui';
+import { LanguageSelect, useLocale } from '@/shared/locale';
+import { requestReset, resetPassword, verifyReset } from './recovery-api';
+import styles from './auth.module.css';
+
+export function RecoveryForm() {
+  const { t } = useLocale();
+  const [step, setStep] = useState<'email' | 'code' | 'password' | 'done'>(
+    'email',
+  );
+  const [identity, setIdentity] = useState({ email: '', otp: '' });
+  const [expires, setExpires] = useState<number>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || step === 'done') return;
+    const values = new FormData(event.currentTarget);
+    setError('');
+    setBusy(true);
+    try {
+      if (step === 'email') {
+        const email = z.email().safeParse(String(values.get('email')).trim());
+        if (!email.success) {
+          setError(t('invalidEmail'));
+          return;
+        }
+        const result = await requestReset(email.data);
+        setIdentity({ email: email.data, otp: '' });
+        setExpires(result.expires_in_minutes);
+        setStep('code');
+      } else if (step === 'code') {
+        const otp = String(values.get('otp')).trim();
+        if (!/^\d{6}$/.test(otp)) {
+          setError(t('invalidCode'));
+          return;
+        }
+        await verifyReset(identity.email, otp);
+        setIdentity({ ...identity, otp });
+        setStep('password');
+      } else {
+        const password = String(values.get('password'));
+        const confirmation = String(values.get('confirmation'));
+        if (password.length < 8 || password !== confirmation) {
+          setError(t('invalidPassword'));
+          return;
+        }
+        await resetPassword(
+          identity.email,
+          identity.otp,
+          password,
+          confirmation,
+        );
+        setIdentity({ email: '', otp: '' });
+        setStep('done');
+      }
+    } catch (error) {
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      setError(
+        status === 429
+          ? t('rateLimit')
+          : status === 422 && step !== 'email'
+            ? t('resetRejected')
+            : t('resetFailed'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const title =
+    step === 'email'
+      ? 'recover'
+      : step === 'code'
+        ? 'verify'
+        : step === 'password'
+          ? 'newPassword'
+          : 'changed';
+  return (
+    <AuthLayout languageControl={<LanguageSelect />}>
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <header className={styles.heading}>
+          <h1>{t(title)}</h1>
+        </header>
+        {step === 'email' && (
+          <Input
+            name="email"
+            label={t('email')}
+            type="email"
+            autoComplete="email"
+          />
+        )}
+        {step === 'code' && (
+          <>
+            <p role="status">
+              {t('sent')}{' '}
+              {expires !== undefined && <span>({expires} min)</span>}
+            </p>
+            <Input
+              name="otp"
+              label={t('code')}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+            />
+          </>
+        )}
+        {step === 'password' && (
+          <>
+            <Input
+              name="password"
+              label={t('password')}
+              type="password"
+              autoComplete="new-password"
+            />
+            <Input
+              name="confirmation"
+              label={t('confirm')}
+              type="password"
+              autoComplete="new-password"
+            />
+          </>
+        )}
+        {error && (
+          <p role="alert" className={styles.notice}>
+            {error}
+          </p>
+        )}
+        {step !== 'done' && (
+          <Button type="submit" disabled={busy} fullWidth>
+            {t(busy ? 'working' : 'continue')}
+          </Button>
+        )}
+        {!busy && (step === 'code' || step === 'password') && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setIdentity({ email: '', otp: '' });
+              setError('');
+              setStep('email');
+            }}
+          >
+            {t('restart')}
+          </Button>
+        )}
+        <Link to="/sign-in">{t('signIn')}</Link>
+      </form>
+    </AuthLayout>
+  );
+}

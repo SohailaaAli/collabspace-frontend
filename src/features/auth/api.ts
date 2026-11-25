@@ -3,6 +3,8 @@ import { apiClient } from '@/shared/api/client';
 import { fieldErrorsSchema, tokenResponseSchema } from './schemas';
 import type { SignInValues, SignUpValues } from './schemas';
 
+import { profileSchema } from './profile';
+
 const base = '/api/v1/auth';
 
 export class AuthContractError extends Error {}
@@ -29,19 +31,18 @@ export async function registerAccount(
   return readToken(response.data);
 }
 
-export async function verifySession(
-  token: string,
-  signal?: AbortSignal,
-): Promise<void> {
+export async function verifySession(token: string, signal?: AbortSignal) {
   const response = await apiClient.get<unknown>(base + '/me', {
     signal,
     headers: { Authorization: 'Bearer ' + token },
   });
-  // The collection describes a user object without specifying its fields or envelope.
+  const profile = profileSchema.safeParse(response.data);
+  if (profile.success) return profile.data.data;
   if (
     !response.data ||
     typeof response.data !== 'object' ||
-    Array.isArray(response.data)
+    Array.isArray(response.data) ||
+    ('success' in response.data && response.data.success !== true)
   ) {
     throw new AuthContractError(
       'The server returned an unrecognized profile response.',
