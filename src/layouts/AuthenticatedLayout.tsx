@@ -1,0 +1,122 @@
+﻿import { useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router';
+import { useSession } from '@/features/auth/session-context';
+import { Button, Input, Modal, StateMessage } from '@/shared/ui';
+import { navigationLabels } from './Navbar';
+import { WorkspaceLayout } from './WorkspaceLayout';
+import styles from './layouts.module.css';
+
+const destinations = [
+  '/',
+  '/projects',
+  '/tasks',
+  '/chats',
+  '/meetings',
+  '/reports',
+] as const;
+export const workspaceItems = navigationLabels.map((label, index) => ({
+  label,
+  to: destinations[index],
+}));
+type Panel = 'navigation' | 'search' | 'notifications' | 'account';
+
+const titles: Record<Panel, string> = {
+  navigation: 'Workspace navigation',
+  search: 'Search navigation',
+  notifications: 'Notifications',
+  account: 'Account',
+};
+
+export function AuthenticatedLayout() {
+  const { signOut } = useSession();
+  const location = useLocation();
+  const [panel, setPanel] = useState<Panel>();
+  const [search, setSearch] = useState('');
+  const active =
+    workspaceItems.find((item) => item.to === location.pathname)?.label ??
+    (import.meta.env.DEV && location.pathname === '/__dashboard'
+      ? 'Dashboard'
+      : undefined);
+  const links =
+    panel === 'search'
+      ? workspaceItems.filter((item) =>
+          item.label.toLowerCase().includes(search.trim().toLowerCase()),
+        )
+      : workspaceItems;
+
+  function open(next: Panel) {
+    if (next === 'search') setSearch('');
+    setPanel(next);
+  }
+
+  return (
+    <WorkspaceLayout
+      navbar={{
+        brandTo: '/',
+        active,
+        items: workspaceItems,
+        onSearch: () => open('search'),
+        onNotifications: () => open('notifications'),
+        onNavigation: () => open('navigation'),
+        onAccount: () => open('account'),
+      }}
+    >
+      <Outlet />
+      <Modal
+        open={!!panel}
+        placement={panel === 'navigation' ? 'start' : 'center'}
+        title={panel ? titles[panel] : 'Workspace'}
+        onClose={() => setPanel(undefined)}
+      >
+        {panel === 'search' && (
+          <Input
+            label="Find a workspace page"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.currentTarget.value)}
+            autoComplete="off"
+          />
+        )}
+        {(panel === 'search' || panel === 'navigation') && (
+          <aside className={styles.drawer} aria-label="Workspace sidebar">
+            <nav
+              aria-label={
+                panel === 'search' ? 'Matching pages' : 'Workspace pages'
+              }
+            >
+              {links.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active === item.label ? 'page' : undefined}
+                  onClick={() => setPanel(undefined)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            {!links.length && <p role="status">No matching workspace pages.</p>}
+          </aside>
+        )}
+        {panel === 'notifications' && (
+          <StateMessage
+            kind="empty"
+            title="Notifications are pending"
+            description="The notification feed is awaiting a verified response contract."
+          />
+        )}
+        {panel === 'account' && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setPanel(undefined);
+              void signOut();
+            }}
+          >
+            Sign out
+          </Button>
+        )}
+      </Modal>
+    </WorkspaceLayout>
+  );
+}

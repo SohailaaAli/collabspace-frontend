@@ -25,3 +25,7 @@ The shared UI and development specimens are ready for a product slice. The next 
 ## Phase 3A handoff
 
 Obtain sanitized login, registration, auth/me and logout success and error fixtures and an authorized test environment or disposable account. Verify token expiry and browser CORS before treating auth as a release candidate. Confirm the organizer's AI-use and disclosure rules. OAuth and password recovery remain pending verified contracts.
+
+## Phase 4A handoff
+
+Request sanitized dashboard and auth fixtures and confirm access with an authorized account. Verify totals, chart filters, file IDs, notification fields, profile shape and the AI prompt/request contract. Start Phase 4B only under separate authorization. Live auth verification, Google OAuth, password recovery and competition AI-use disclosure remain unresolved.

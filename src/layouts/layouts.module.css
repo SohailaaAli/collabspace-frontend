@@ -114,6 +114,9 @@
 .workspaceMain {
   padding: 24px var(--workspace-gutter);
 }
+.navbar[data-drawer] + .workspaceMain {
+  padding-block-end: 20px;
+}
 .skip {
   position: absolute;
   inset: 8px auto auto 8px;
@@ -232,5 +235,48 @@
   .authMain {
     margin-block-start: 0;
     align-items: start;
+  }
+}
+
+.navigationToggle {
+  display: none;
+  padding-inline: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: var(--font-size-small-caption);
+}
+.profileButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+.drawer nav {
+  display: grid;
+  gap: 4px;
+}
+.drawer a {
+  padding: 8px 12px;
+  border-radius: var(--radius-field);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.drawer a:hover,
+.drawer a[aria-current='page'] {
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+}
+@media (max-width: 600px) {
+  .navbar[data-drawer] .navigation {
+    display: none;
+  }
+  .navbar[data-drawer] .navigationToggle {
+    display: block;
+  }
+  .navbar[data-drawer] .actions {
+    gap: 2px;
   }
 }

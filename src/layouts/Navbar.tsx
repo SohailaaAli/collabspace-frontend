@@ -19,6 +19,8 @@ export type NavbarProps = {
   brandTo: string;
   items: readonly NavItem[];
   active?: NavItem['label'];
+  onNavigation?: () => void;
+  onAccount?: () => void;
   onSearch?: () => void;
   onNotifications?: () => void;
   profile?: { name: string; subtitle?: string; avatarSrc?: string; to: string };
@@ -28,12 +30,14 @@ export function Navbar({
   brandTo,
   items,
   active,
+  onNavigation,
+  onAccount,
   onSearch,
   onNotifications,
   profile,
 }: NavbarProps) {
   return (
-    <header className={styles.navbar}>
+    <header className={styles.navbar} data-drawer={!!onNavigation || undefined}>
       <Link className={styles.brand} to={brandTo}>
         Collabspace
       </Link>
@@ -49,6 +53,16 @@ export function Navbar({
         ))}
       </nav>
       <div className={styles.actions}>
+        {onNavigation && (
+          <button
+            type="button"
+            className={styles.navigationToggle}
+            aria-haspopup="dialog"
+            onClick={onNavigation}
+          >
+            Menu
+          </button>
+        )}
         {onSearch && (
           <button
             type="button"
@@ -72,7 +86,19 @@ export function Navbar({
             <img src={notificationIcon} alt="" />
           </button>
         )}
-        {profile && (
+        {onAccount && (
+          <button
+            type="button"
+            className={styles.profileButton}
+            aria-haspopup="dialog"
+            aria-label="Account"
+            onClick={onAccount}
+          >
+            <span className={styles.profileLabel}>Account</span>
+            <Avatar name="Account" decorative />
+          </button>
+        )}
+        {!onAccount && profile && (
           <Link className={styles.profile} to={profile.to}>
             <span className={styles.profileLabel}>
               {profile.name}

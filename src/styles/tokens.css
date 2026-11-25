@@ -70,4 +70,11 @@
   --shadow-modal: 0 8px 8px rgb(0 0 0 / 16%);
   --shadow-dropdown: 0 4px 4px rgb(0 0 0 / 8%);
   --shadow-navbar: 0 1px 1px rgb(9 30 66 / 13%), 0 2px 3px rgb(9 30 66 / 8%);
+  --dashboard-orange: #fa9e00;
+  --dashboard-orange-light: #fff5e6;
+  --dashboard-green: #2ba52e;
+  --dashboard-violet: #7d2d7e;
+  --dashboard-violet-light: #f2eaf2;
+  --dashboard-teal: #04b5ae;
+  --dashboard-teal-light: #e6f8f7;
 }

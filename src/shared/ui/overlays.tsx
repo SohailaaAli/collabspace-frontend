@@ -11,9 +11,16 @@ type ModalProps = {
   title: string;
   children: ReactNode;
   onClose: () => void;
+  placement?: 'center' | 'start';
 };
 
-export function Modal({ open, title, children, onClose }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  children,
+  onClose,
+  placement = 'center',
+}: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -25,6 +32,7 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
   return (
     <dialog
       ref={dialog}
+      data-placement={placement}
       aria-labelledby={titleId}
       className={styles.modal}
       onCancel={(event) => {

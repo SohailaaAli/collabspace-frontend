@@ -43,3 +43,13 @@ Implemented Sign In, Sign Up, guarded routes, login and register integration, se
 ### Phase 3A verification
 
 Vitest passed 16 tests across three files using synthetic responses. Lint, typecheck, Prettier and the Vite production build passed. Auth route modules are lazy-loaded. The capture run rendered both production auth routes at 1440×1024 and 390×844 with no document-level horizontal overflow and no external requests. Captures and geometry are stored under the ignored .local/phase3a directory. Secret and temporary asset URL scans were performed before the local checkpoint.
+
+## Phase 4A progress
+
+Replaced the guarded root placeholder with the authenticated shell and Dashboard. Reused the Phase 3A session provider and route guard. Added desktop navigation, a mobile sidebar, local search, account sign-out, cards, timeline, completion metrics and module sections. The documented dashboard read is wired through Axios and TanStack Query with loading, unavailable, empty, denied and error states. Populated examples are confined to the guarded development build. The production mapping awaits a sanitized dashboard DTO.
+
+### Phase 4A verification
+
+Edge captured the guarded dashboard with synthetic transport at 1440×1024, 768×1024 and 390×844, plus the mobile drawer and the unmapped-response state. The desktop header measured 72 px. No page-level horizontal overflow, console errors or unexpected requests were observed. Opened the drawer by its named trigger, closed it with Escape and verified focus returned. The network audit saw only locally intercepted authenticated GET requests. Screenshots and the audit are under the ignored .local/phase4a directory.
+
+Lint, strict typecheck, Vitest, Prettier and the production build passed. The 22 tests across four files include six new tests covering the documented read, loading, empty, retry and denied states, local filters, drawer navigation, local search and account sign-out. The production bundle excludes the synthetic dashboard preview and data.

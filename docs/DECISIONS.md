@@ -22,3 +22,9 @@
 - Sign-up reveals password confirmation when a password is entered because the API requires it but the Figma frame does not show it. Remember Me starts unchecked as a privacy choice. Registration Remember Me changes frontend storage only.
 - OAuth and recovery controls disclose their pending status locally. They do not initiate provider, password, or OTP requests.
 - Rubik applies to Navbar and auth wordmarks per the Figma context. Inter continues for the forms and shared components. Existing higher-contrast field and badge colors are retained.
+
+## Phase 4A decisions
+
+- Keep the verified top-navbar composition on desktop and provide a keyboard-operable sidebar drawer on phones.
+- Route the dashboard through the existing auth guard. Keep the view-model specimen in a guarded development entry point and require a sanitized wire response before publishing populated live charts or metrics.
+- Keep local navigation search usable. Link to explicit protected pending states for modules outside Phase 4A. Keep notification, download and AI actions transparent until their data contracts are confirmed.
