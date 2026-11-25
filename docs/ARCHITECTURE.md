@@ -53,3 +53,7 @@ Protected project routes load lazily. Thin route entry points compose project li
 ## Pre-4C locale and dashboard boundary
 
 The locale module owns persistence and language updates. The app applies document language and direction. The central dictionary supplies static strings to the shell, shared controls and feature UI. Server-provided names and arbitrary messages stay in their original language. Dashboard decoding isolates field and section failures so the presentation can retain validated data.
+
+## Phase 4C Tasks
+
+The protected Tasks route lazy loads the same task workspace used by the project Tasks tab. The task feature owns schemas, Axios adapters, query keys, forms and board layouts. It reuses the shared modal, resource feedback, controls, translation dictionary and tokens. Drag-and-drop and the status selector share a single mutation, snapshot and restore the current scoped query on failure and invalidate tasks, projects and dashboard when settled. Attachment writes also invalidate files. Native drag is desktop-oriented while the status selector supports keyboard and touch input.

@@ -1,0 +1,191 @@
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { apiClient } from '@/shared/api/client';
+import { translations } from '@/shared/translations';
+import {
+  assignTask,
+  attachTaskFile,
+  createTask,
+  editTask,
+  readTasks,
+  useTasks,
+} from './api';
+import { decodeTask, decodeTasks, taskCreate } from './model';
+
+const row = {
+  id: 7,
+  name: 'Review layout',
+  priority: 'High',
+  status: 'Pending',
+};
+const board = { pending: [row], in_progress: [], in_review: [], completed: [] };
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('task contracts', () => {
+  it('validates documented dates, identities and enums', () => {
+    const input = { name: ' Layout ', priority: 'High', project_id: '42' };
+    expect(taskCreate.parse(input)).toEqual({
+      name: 'Layout',
+      priority: 'High',
+      project_id: 42,
+    });
+    expect(
+      taskCreate.safeParse({ ...input, due_date: '2026-02-30' }).success,
+    ).toBe(false);
+    expect(
+      taskCreate.safeParse({ ...input, project_id: '0', status: 'Archived' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('keeps known rows and distinguishes unsupported bodies from a genuinely empty set', () => {
+    expect(
+      decodeTasks(
+        { ...board, in_review: [{ name: 'Missing identity' }] },
+        true,
+      ),
+    ).toEqual({
+      tasks: [row],
+      incomplete: true,
+    });
+    expect(decodeTasks({ data: [], success: true }, false)).toEqual({
+      tasks: [],
+      incomplete: false,
+    });
+    expect(decodeTasks({ results: [] }, false)).toEqual({
+      tasks: [],
+      incomplete: true,
+    });
+    expect(() => decodeTasks({ data: [], success: false }, false)).toThrow(
+      'Request rejected',
+    );
+    expect(decodeTask(row, 8)).toBeUndefined();
+  });
+
+  it('calls the documented board and list endpoints with only documented filters', async () => {
+    const get = vi
+      .spyOn(apiClient, 'get')
+      .mockResolvedValue({ status: 200, data: board });
+    expect((await readTasks(42)).tasks).toEqual([row]);
+    expect(get).toHaveBeenCalledWith('/api/v1/projects/42/tasks/kanban', {
+      params: undefined,
+      signal: undefined,
+    });
+    get.mockResolvedValueOnce({ status: 204 });
+    await expect(
+      readTasks(undefined, { assigned_to: 8, overdue: 0 }),
+    ).resolves.toEqual({ tasks: [], incomplete: false });
+    expect(get).toHaveBeenLastCalledWith('/api/v1/tasks', {
+      params: { per_page: 15, assigned_to: 8, overdue: 0 },
+      signal: undefined,
+    });
+  });
+
+  it('sends create, edit, assignment and file payloads without undocumented fields', async () => {
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ status: 201 });
+    const put = vi.spyOn(apiClient, 'put').mockResolvedValue({ status: 204 });
+    const patch = vi
+      .spyOn(apiClient, 'patch')
+      .mockResolvedValue({ status: 200, data: {} });
+    expect(
+      await createTask({ name: 'Review', project_id: 42, priority: 'Low' }),
+    ).toBe('confirmed');
+    expect(post).toHaveBeenCalledWith('/api/v1/tasks', {
+      name: 'Review',
+      project_id: 42,
+      priority: 'Low',
+    });
+    await editTask(7, { name: 'Review', priority: 'Low', status: 'In Review' });
+    expect(put).toHaveBeenCalledWith('/api/v1/tasks/7', {
+      name: 'Review',
+      priority: 'Low',
+      status: 'In Review',
+    });
+    expect(await assignTask(7, '8')).toBe('unconfirmed');
+    expect(patch).toHaveBeenCalledWith('/api/v1/tasks/7/assign', {
+      assigned_to: 8,
+    });
+    const file = new File(['fixture'], 'fixture.txt');
+    await attachTaskFile(7, file);
+    expect(post.mock.calls[1][0]).toBe('/api/v1/files');
+    const body = post.mock.calls[1][1] as FormData;
+    expect(body.get('task_id')).toBe('7');
+    expect(body.get('file')).toBe(file);
+  });
+
+  it.each([true, false])(
+    'moves optimistically and reconciles after the server result (%s)',
+    async (confirmed) => {
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      const invalidate = vi.spyOn(client, 'invalidateQueries');
+      const get = vi
+        .spyOn(apiClient, 'get')
+        .mockResolvedValue({ status: 200, data: board });
+      let resolvePatch: (value: {
+        status: number;
+        data?: object;
+      }) => void = () => {};
+      const patch = vi.spyOn(apiClient, 'patch').mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolvePatch = resolve;
+          }),
+      );
+      const { result, unmount } = renderHook(() => useTasks(42), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      await waitFor(() => expect(result.current.query.isSuccess).toBe(true));
+      act(() =>
+        result.current.move(result.current.query.data!.tasks[0], 'Completed'),
+      );
+      await waitFor(() =>
+        expect(result.current.query.data?.tasks[0].status).toBe('Completed'),
+      );
+      expect(patch).toHaveBeenCalledWith('/api/v1/tasks/7/status', {
+        status: 'Completed',
+      });
+      if (confirmed)
+        get.mockResolvedValue({
+          status: 200,
+          data: {
+            ...board,
+            pending: [],
+            completed: [{ ...row, status: 'Completed' }],
+          },
+        });
+      act(() =>
+        resolvePatch(
+          confirmed
+            ? { status: 204 }
+            : { status: 200, data: { success: false } },
+        ),
+      );
+      await waitFor(() =>
+        expect(result.current.mutation.isPending).toBe(false),
+      );
+      expect(result.current.mutation.isSuccess).toBe(confirmed);
+      expect(result.current.query.data?.tasks[0].status).toBe(
+        confirmed ? 'Completed' : 'Pending',
+      );
+      for (const key of ['tasks', 'projects', 'dashboard'])
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: [key] });
+      unmount();
+      client.clear();
+    },
+  );
+
+  it('preserves the task-specific Arabic and French labels', () => {
+    expect(translations.ar.createTask).toBe(
+      '\u0625\u0646\u0634\u0627\u0621 \u0645\u0647\u0645\u0629',
+    );
+    expect(translations.fr.moveTask).toBe('D\u00e9placer la t\u00e2che');
+    expect(translations.en['In Review']).toBe('In Review');
+  });
+});

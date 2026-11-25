@@ -224,3 +224,11 @@ User-provided QA defines project_overview.data row fields. The dashboard now val
 ## Pre-4C dashboard QA
 
 The Phase 4B dashboard adapter used a single strict schema for counters, timeline and every collection. A nullable pagination object, missing section or invalid counter could reject an otherwise useful HTTP 200. The decoder now validates known fields independently. It preserves numeric and decimal-string zeroes, explicit null and empty collections. Unknown fields remain unmapped at section level. Explicit success=false is an error. Invalid envelopes and denied requests do not offer retry. The exact manual live response was unavailable, so verification used a sanitized partial response locally.
+
+## Phase 4C task coverage
+
+The JSON export and adjacent request YAMLs confirm GET /tasks, GET /projects/:projectId/tasks/kanban, GET /tasks/:taskId, POST /tasks, PUT /tasks/:taskId, PATCH /tasks/:taskId/{status,assign} and POST /files for a task attachment. The list uses the documented per_page value and optional project ID, status, priority, assignee ID, due date and overdue parameters. The text search filters the loaded result. Page and cursor parameters and metadata remain unverified, so there are no next or previous controls.
+
+The Kanban groups are pending, in_progress, in_review and completed. Status requests send Pending, In Progress, In Review or Completed. The server decides which role and transition combinations are permitted. Create sends only documented fields, edit sends the exact sample fields and assign sends the documented assignee ID. The example-only team_id is omitted. Attachments use the existing task ID and binary file. Attachment result rows, policy limits, member lookup and comment endpoints are unavailable. Confirm PUT semantics before extending edit to other fields.
+
+Task reads have no saved response examples. The adapter accepts only recognizable containers and rows with a safe numeric ID, name and known status or documented column. Optional documented fields are validated; unfamiliar or conflicting rows show a contract warning. Direct arrays, items objects and the existing success/data convention are compatibility shapes that still require live confirmation for Tasks. Unknown write responses are shown as unconfirmed. No live API calls were made during this phase.

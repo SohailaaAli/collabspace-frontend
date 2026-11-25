@@ -13,15 +13,17 @@ export function ResourceMutation({
   action,
   invalidate = [],
   destructive = false,
+  onDialogClose,
 }: {
   title: string;
   fields: ReactNode;
   action: (data: FormData) => Promise<'confirmed' | 'unconfirmed' | void>;
   invalidate?: ReadonlyArray<readonly unknown[]>;
   destructive?: boolean;
+  onDialogClose?: () => void;
 }) {
   const { t } = useLocale();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!onDialogClose);
   const client = useQueryClient();
   const mutation = useMutation({
     mutationFn: action,
@@ -39,20 +41,25 @@ export function ResourceMutation({
 
   return (
     <>
-      <Button
-        variant={destructive ? 'outline' : 'primary'}
-        onClick={() => {
-          mutation.reset();
-          setOpen(true);
-        }}
-      >
-        {title}
-      </Button>
+      {!onDialogClose && (
+        <Button
+          variant={destructive ? 'outline' : 'primary'}
+          onClick={() => {
+            mutation.reset();
+            setOpen(true);
+          }}
+        >
+          {title}
+        </Button>
+      )}
       <Modal
         title={title}
         open={open}
         onClose={() => {
-          if (!mutation.isPending) setOpen(false);
+          if (!mutation.isPending) {
+            if (onDialogClose) onDialogClose();
+            else setOpen(false);
+          }
         }}
       >
         {open && (

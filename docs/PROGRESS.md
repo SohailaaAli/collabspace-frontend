@@ -77,3 +77,9 @@ The browser matrix passed 54 route, locale and viewport combinations across Engl
 Git history confirms that Phase 4B stored literal ASCII question marks in Arabic labels and damaged French accents. The pre-4C correction restored the text before this follow-up. Chart months use the browser's locale formatter and bypass the dictionary. The HTML already specifies UTF-8. Arabic now uses an explicit Arabic-capable font stack for both content and navigation.
 
 When generating translation files from Windows PowerShell, use an explicit UTF-8 writer such as `[IO.File]::WriteAllText(path, content, [Text.UTF8Encoding]::new($false))`. If a script passes through a legacy console or native process pipe, use an ASCII-only payload with Unicode escapes and decode it before writing. Writing UTF-8 cannot recover text already replaced with question marks. The regression tests check Arabic script across every Arabic entry, replacement characters in both dictionaries and exact accented French samples.
+
+## Phase 4C Tasks and Kanban
+
+Added standalone Tasks, the Project Tasks tab and a shared localized task creation dialog. The board supports server filters, local search, details, the documented edit and assignment writes, task file upload, and status changes by drag or native selector. Optimistic changes roll back on refusal or unconfirmed results. Task, project and dashboard queries reconcile after writes. See the API and Figma maps for gaps and differences.
+
+Lint, strict typecheck, formatting, 43 tests and the production build passed. Edge captured both boards and creation dialogs in 18 route, locale and viewport combinations at 1440, 768 and 390 pixels. The audit found zero page overflow, encoding artifacts, unexpected requests or console errors. A local intercepted 403 verified an optimistic drag into In Review and restoration to To-do. Screenshots and audit are under ignored .local/phase4c. The run used synthetic transport only.

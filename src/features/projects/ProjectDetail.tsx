@@ -6,6 +6,7 @@ import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { useProject } from './api';
 import { ProjectTeams } from '@/features/teams/ProjectTeams';
 import { ProjectFiles } from '@/features/files/ProjectFiles';
+import { Tasks } from '@/features/tasks/Tasks';
 import styles from './projects.module.css';
 
 export const tabs = [
@@ -57,11 +58,7 @@ export function ProjectDetail({
           </Card>
         </div>
       )}
-      {tab === 'projectTasks' && (
-        <Card>
-          <StateMessage kind="empty" title={t('tasksPending')} />
-        </Card>
-      )}
+      {tab === 'projectTasks' && <Tasks key={id.data} projectId={id.data} />}
       {tab === 'projectTeams' && <ProjectTeams id={id.data} />}
       {tab === 'projectFiles' && <ProjectFiles id={id.data} />}
     </section>

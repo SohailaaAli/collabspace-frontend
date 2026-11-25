@@ -78,15 +78,19 @@ export const router = createBrowserRouter([
                 .ProjectDetailPage,
             }),
           })),
-          ...['tasks', 'chats', 'meetings', 'reports', 'files', 'teams'].map(
-            (path) => ({
-              path,
-              lazy: async () => ({
-                Component: (await import('@/pages/WorkspaceDestinationPage'))
-                  .WorkspaceDestinationPage,
-              }),
+          {
+            path: 'tasks',
+            lazy: async () => ({
+              Component: (await import('@/pages/TasksPage')).TasksPage,
             }),
-          ),
+          },
+          ...['chats', 'meetings', 'reports', 'files', 'teams'].map((path) => ({
+            path,
+            lazy: async () => ({
+              Component: (await import('@/pages/WorkspaceDestinationPage'))
+                .WorkspaceDestinationPage,
+            }),
+          })),
           ...(import.meta.env.DEV
             ? [
                 {

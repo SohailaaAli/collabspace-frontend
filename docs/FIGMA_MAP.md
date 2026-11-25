@@ -499,3 +499,9 @@ MCP session 9364cd6d-5983-4ad0-a650-749dc24ab33d supplied screenshots and detail
 ## Pre-4C language QA
 
 The authenticated Navbar exposes the language dropdown between notifications and the account control. MCP session 2f01f40c-b48c-4d14-b074-72239490de0b confirmed Figma node 139:2996. The shared dropdown reuses the rounded surface, separators and selected check indicator. Labels appear in each language's own spelling.
+
+## Phase 4C implementation evidence
+
+Read-only MCP session d500aa05-dc87-40a0-9891-96d7849ee039 returned screenshots and detailed context for standalone Tasks 107:11473, Project Tasks 181:1418 and Create Task 141:2397. Prototype reactions link the standalone project and task-scope filters to 139:1571 and 139:2654, the creation trigger to 141:2397 and project tabs to the existing destinations. The prototype supplied no drag transition rules.
+
+Both boards follow the four tinted columns, dashed add actions, priority pills and card hierarchy. At tablet the columns wrap to two and at mobile to one. The status selector supplies a keyboard and touch alternative. Data-dependent sample avatars, reviewer names, progress, comments and project completion are omitted pending contracts. The form uses the documented due date and priority, allows a known assignee ID and uploads after task creation from task details. The design depicts a start date, multiple guests and a creation-time attachment picker, which lack equivalent create fields or a verified returned task ID.

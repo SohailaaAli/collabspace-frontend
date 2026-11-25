@@ -36,3 +36,7 @@ Render verified dashboard counter values and empty collections, withhold unknown
 ## Phase 4B
 
 Gate creation on verified exact documented role strings. Leave all endpoint authorization with the server. Use project-scoped team removals and withhold project file deletion while membership cannot be verified. Keep unknown response fields opaque. Dashboards now plot the user-verified timeline fields. Preserve the English, Arabic and French locale preference for new UI.
+
+## Phase 4C
+
+Use the documented board keys to group cards and send only the status PATCH enum on moves. Expose server refusal and unconfirmed results, restore the optimistic snapshot and reconcile affected reads. Leave authorization and transition enforcement to the server because the export provides no task permission matrix. Avoid pagination links, comments, guest selection and attachment previews until the relevant contracts are confirmed.

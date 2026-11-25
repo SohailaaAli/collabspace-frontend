@@ -41,3 +41,7 @@ Request sanitized populated project, overview, team and file responses with IDs,
 ## Pre-4C QA handoff
 
 Capture the sanitized real dashboard response if any section remains unmapped after deploying the corrected build. Confirm populated project, team and file response fields and permissions before wiring those rows. Phase 4C remains outside this checkpoint.
+
+## Phase 4C follow-up
+
+Obtain sanitized populated task list, project Kanban, task detail and mutation responses. Confirm pagination parameters, assignment eligibility, permission and transition rules, PUT semantics, attachment read metadata and upload limits, and whether a comments endpoint exists. Competition AI-use and disclosure rules remain unverified. Phase 5 requires separate authorization.
