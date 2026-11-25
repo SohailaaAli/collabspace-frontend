@@ -1,0 +1,202 @@
+# API contract inventory
+
+The requested base is `https://collabspace.huma-volve.com`. Paths below are relative to `/api/v1`. The attached Postman JSON is the source, since `.local/postman.json` was absent. The requests reference `{{base_url}}`; the export does not resolve it. This is an offline inventory of 86 saved requests across 13 folders (79 unique method/path pairs). Saved examples describe the collection, and runtime behavior remains unverified. Register and three login variants contain test scripts. No scripts were executed.
+
+## Auth and roles
+
+The first nine authentication entries have no explicit auth configuration. Logout and every subsequent request specify Bearer auth. The collection describes Sanctum tokens, but references different token variable names in prose and configuration. Confirm login/register response shape, canonical token binding, role identifiers, expiry, revocation, 401/403 payloads and CORS.
+
+- System roles are Administrator, Project Manager and Team Member. Registration describes Team Member as the default. Project list prose says Administrators see all projects, while PMs and members see projects they created, belong to directly or access via teams.
+- Team creation and project creation are documented for Admin/PM, team update for Admin/Team Lead, team deletion for Admin and project deletion for Admin/project creator. Chat edit is documented for author/Admin. User list and create/update/delete plus AI settings update are documented as Admin only. Member productivity and audit logs are labeled Admin/PM. Confirm remaining endpoint policies and whether resource membership further narrows access.
+- Team roles come from `GET /team-roles`. Send the exact returned `value`. The sample returns `default` and `is_leader`. Team Lead and Tech Lead are leader examples and Member is the default. Confirm project membership role values separately.
+
+## Contract gaps and conflicts
+
+| Area                | Evidence and resolution needed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Response coverage   | Seven saved examples across five request entries. Confirm success/error envelopes, resource schemas and nullability, create/delete statuses, list pagination metadata and 401/403/404/409/422/429 shapes. Project overview, Kanban, dashboard, chat and AI have no saved responses.                                                                                                                                                                                                                                   |
+| Recovery            | The collection documents a six-digit string OTP, shared 10 requests/minute/IP, generic forgot-password response, invalid/expired code errors and token revocation on reset. Confirm timing semantics and 429 response.                                                                                                                                                                                                                                                                                                |
+| OAuth               | Google redirect description allows HTTP 302 or JSON. Callback example posts a token while prose also refers to a provider callback code. Facebook and LinkedIn appear in prose only. Confirm browser redirect, state handling and supported providers.                                                                                                                                                                                                                                                                |
+| Projects and tasks  | Project create uses `teams` and `members[].role`, while later assignment uses `team_ids`. Confirm payloads and project role enum. Task create and assign samples include `team_id` without matching field documentation. Confirm PUT partial-update semantics and permitted Kanban transitions. Kanban response prose names `pending`, `in_progress`, `in_review` and `completed`, while status write examples use display strings.                                                                                   |
+| Meetings            | Schedule example uses `participants`; prose specifies `attendee_ids`. Attendance example uses `attendance[].attended` boolean; prose specifies a single `user_id` and a `status` enum (`attended`, `absent`, `excused`). Summary generation uses `transcript` in JSON and `notes` in prose. Confirm timezone, summary lifecycle and idempotency of creating tasks from action items.                                                                                                                                  |
+| AI assistant        | All three examples use `query`. General request description requires `prompt`. Confirm response fields, citations if supported, error/rate-limit contract, access scope and whether responses are synchronous or streamed.                                                                                                                                                                                                                                                                                            |
+| Lists and filters   | Only teams and projects explicitly show `page`; multiple other lists show `per_page`. Confirm page/cursor semantics, caps, ordering, totals and defaults. Teams describe page 1 and size 15. Projects show `sort=newest`; other sort values are unspecified. Task prose also lists `priority`, `assigned_to`, `due_date`, and `overdue` (1/0). File prose also lists `task_id` and `search`. Personal tasks prose mentions sorting but provides no parameter names. Meeting filters name `upcoming`, `past`, `today`. |
+| Upload and download | Profile POST is multipart. Avatar supports JPG/JPEG/PNG/WebP up to 2 MB and 4000?4000. Profile prose allows `name`, disabled in the sample. Project file upload requires binary `file` and `project_id`, with optional `name` and a documented 20 MB cap. Task upload uses `task_id`; confirm its size/type policy. Confirm accepted MIME types, attachment permissions, and download content type/disposition and filename.                                                                                          |
+| Realtime            | Chat prose names Laravel Reverb and the private channel `private-projects.{id}`. No socket handshake or channel authorization request is saved. Confirm WSS host/path/port and client config, wire channel name, auth endpoint/headers and membership rules, event names and schemas, ordering, reconnect/replay and HTTP reconciliation. Mention notification generation is documented, but no notification subscription contract is supplied.                                                                       |
+| Team validation     | Create team prose limits name to 255 and description to 1000, with an optional member array and default role Member. Assignment documents at least one member and updates existing roles. Validate allowed role values against the endpoint and preserve the example 422 field path.                                                                                                                                                                                                                                  |
+
+## Saved requests
+
+Paths use named resource parameters in place of example IDs. Body fields and types describe the saved payload, with requiredness only established where separately documented. A tilde after a query or multipart field marks a disabled Postman entry. A dash indicates the export supplied no entry in that column.
+
+### 1. Authentication
+
+| Request                                  | Method and path                     | Query | Example body shape                                                           | Responses                                                                                                         |
+| ---------------------------------------- | ----------------------------------- | ----- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Register                                 | `POST /auth/register`               | ?     | `{name:string, email:string, password:string, password_confirmation:string}` | ?                                                                                                                 |
+| Login (Admin)                            | `POST /auth/login`                  | ?     | `{email:string, password:string, remember:boolean}`                          | ?                                                                                                                 |
+| Login (Project Manager)                  | `POST /auth/login`                  | ?     | `{email:string, password:string}`                                            | ?                                                                                                                 |
+| Login (Team Member)                      | `POST /auth/login`                  | ?     | `{email:string, password:string}`                                            | ?                                                                                                                 |
+| Forgot Password                          | `POST /auth/forgot-password`        | ?     | `{email:string}`                                                             | `200 {success:boolean, message:string, data:{expires_in_minutes:number}}`                                         |
+| Verify Reset OTP                         | `POST /auth/verify-reset-otp`       | ?     | `{email:string, otp:string}`                                                 | `200 {success:boolean, message:string, data:null} / 422 {success:boolean, message:string, errors:{otp:[string]}}` |
+| Reset Password                           | `POST /auth/reset-password`         | ?     | `{email:string, otp:string, password:string, password_confirmation:string}`  | `200 {success:boolean, message:string, data:null} / 422 {success:boolean, message:string, errors:{otp:[string]}}` |
+| Social Auth Redirect (Google)            | `GET /auth/social/google/redirect`  | ?     | ?                                                                            | ?                                                                                                                 |
+| Social Auth Callback (Google Mock/Token) | `POST /auth/social/google/callback` | ?     | `{token:string}`                                                             | ?                                                                                                                 |
+| Logout                                   | `POST /auth/logout`                 | ?     | ?                                                                            | ?                                                                                                                 |
+
+### 2. Profile
+
+| Request                                | Method and path               | Query | Example body shape                                                                         | Responses |
+| -------------------------------------- | ----------------------------- | ----- | ------------------------------------------------------------------------------------------ | --------- |
+| Get Profile (/me)                      | `GET /auth/me`                | ?     | ?                                                                                          | ?         |
+| Update Profile with Avatar (form-data) | `POST /auth/profile`          | ?     | `multipart: avatar:file, job_title:text, years_of_experience:text, phone:text, name~:text` | ?         |
+| Remove Avatar                          | `DELETE /auth/profile/avatar` | ?     | ?                                                                                          | ?         |
+| Change Password                        | `PUT /auth/password`          | ?     | `{current_password:string, password:string, password_confirmation:string}`                 | ?         |
+| Get User Tasks                         | `GET /auth/profile/tasks`     | ?     | ?                                                                                          | ?         |
+| Get User Files                         | `GET /auth/profile/files`     | ?     | ?                                                                                          | ?         |
+
+### 3. Teams
+
+| Request                 | Method and path                         | Query                     | Example body shape                                                                   | Responses                                                                                                 |
+| ----------------------- | --------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| List Team Roles         | `GET /team-roles`                       | ?                         | ?                                                                                    | `200 {success:boolean, message:string, data:{roles:[{value:string, is_leader:boolean}], default:string}}` |
+| List Teams              | `GET /teams`                            | `page, per_page, search~` | ?                                                                                    | ?                                                                                                         |
+| Create Team             | `POST /teams`                           | ?                         | `{name:string, description:string, members:[{user_id:number, role_in_team:string}]}` | `422 {success:boolean, message:string, errors:{members.0.role_in_team:[string]}}`                         |
+| Get Team Details        | `GET /teams/:teamId`                    | ?                         | ?                                                                                    | ?                                                                                                         |
+| Update Team             | `PUT /teams/:teamId`                    | ?                         | `{name:string, description:string}`                                                  | ?                                                                                                         |
+| Assign Members to Team  | `POST /teams/:teamId/members`           | ?                         | `{members:[{user_id:number, role_in_team:string}]}`                                  | ?                                                                                                         |
+| Remove Member from Team | `DELETE /teams/:teamId/members/:userId` | ?                         | ?                                                                                    | ?                                                                                                         |
+| Delete Team             | `DELETE /teams/:teamId`                 | ?                         | ?                                                                                    | ?                                                                                                         |
+
+### 4. Projects
+
+| Request                                          | Method and path                             | Query                                               | Example body shape                                                                                                                                               | Responses |
+| ------------------------------------------------ | ------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| List Projects                                    | `GET /projects`                             | `page, per_page, search~, status~, priority~, sort` | ?                                                                                                                                                                | ?         |
+| Create Project                                   | `POST /projects`                            | ?                                                   | `{name:string, description:string, start_date:string, deadline:string, priority:string, status:string, teams:[number], members:[{user_id:number, role:string}]}` | ?         |
+| Get Project Overview                             | `GET /projects/:projectId/overview`         | ?                                                   | ?                                                                                                                                                                | ?         |
+| Get Project Teams & Task Progress (Figma Screen) | `GET /projects/:projectId/teams`            | ?                                                   | ?                                                                                                                                                                | ?         |
+| Update Project                                   | `PUT /projects/:projectId`                  | ?                                                   | `{name:string, priority:string, status:string}`                                                                                                                  | ?         |
+| Assign Teams to Project                          | `POST /projects/:projectId/teams`           | ?                                                   | `{team_ids:[number]}`                                                                                                                                            | ?         |
+| Remove Team from Project                         | `DELETE /projects/:projectId/teams/:teamId` | ?                                                   | ?                                                                                                                                                                | ?         |
+| Delete Project                                   | `DELETE /projects/:projectId`               | ?                                                   | ?                                                                                                                                                                | ?         |
+
+### 5. Tasks & Kanban Board
+
+| Request                                 | Method and path                         | Query                          | Example body shape                                                                                                                          | Responses |
+| --------------------------------------- | --------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| List Tasks (with filters)               | `GET /tasks`                            | `project_id, status, per_page` | ?                                                                                                                                           | ?         |
+| Get Kanban Board for Project            | `GET /projects/:projectId/tasks/kanban` | ?                              | ?                                                                                                                                           | ?         |
+| Create Task                             | `POST /tasks`                           | ?                              | `{name:string, description:string, project_id:number, team_id:number, assigned_to:number, priority:string, status:string, due_date:string}` | ?         |
+| Get Task Details                        | `GET /tasks/:taskId`                    | ?                              | ?                                                                                                                                           | ?         |
+| Update Task                             | `PUT /tasks/:taskId`                    | ?                              | `{name:string, priority:string, status:string}`                                                                                             | ?         |
+| Update Task Status (Kanban Drag & Drop) | `PATCH /tasks/:taskId/status`           | ?                              | `{status:string}`                                                                                                                           | ?         |
+| Assign Task                             | `PATCH /tasks/:taskId/assign`           | ?                              | `{assigned_to:number, team_id:number}`                                                                                                      | ?         |
+| Delete Task                             | `DELETE /tasks/:taskId`                 | ?                              | ?                                                                                                                                           | ?         |
+
+### 6. Meetings & AI Summaries
+
+| Request                                      | Method and path                                  | Query                               | Example body shape                                                                                                                                           | Responses |
+| -------------------------------------------- | ------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| List Meetings (with filters)                 | `GET /meetings`                                  | `project_id, time_filter, per_page` | ?                                                                                                                                                            | ?         |
+| Schedule Meeting                             | `POST /meetings`                                 | ?                                   | `{title:string, description:string, meeting_date:string, start_time:string, end_time:string, meeting_link:string, project_id:number, participants:[number]}` | ?         |
+| Get Meeting Details                          | `GET /meetings/:meetingId`                       | ?                                   | ?                                                                                                                                                            | ?         |
+| Update Meeting / Reschedule                  | `PUT /meetings/:meetingId`                       | ?                                   | `{title:string, meeting_date:string, start_time:string, end_time:string, meeting_link:string}`                                                               | ?         |
+| Mark Attendance                              | `PATCH /meetings/:meetingId/attendance`          | ?                                   | `{attendance:[{user_id:number, attended:boolean}]}`                                                                                                          | ?         |
+| Generate AI Meeting Summary                  | `POST /meetings/:meetingId/summary/generate`     | ?                                   | `{transcript:string}`                                                                                                                                        | ?         |
+| Get Meeting Summary                          | `GET /meetings/:meetingId/summary`               | ?                                   | ?                                                                                                                                                            | ?         |
+| Update Meeting Summary Manually              | `PUT /meetings/:meetingId/summary`               | ?                                   | `{summary:string, decisions_made:[string]}`                                                                                                                  | ?         |
+| Convert Summary Action Items to Kanban Tasks | `POST /meetings/:meetingId/summary/create-tasks` | ?                                   | `{default_priority:string, default_due_date:string}`                                                                                                         | ?         |
+| Delete Meeting                               | `DELETE /meetings/:meetingId`                    | ?                                   | ?                                                                                                                                                            | ?         |
+
+### 7. File Management
+
+| Request                   | Method and path               | Query                  | Example body shape                                 | Responses |
+| ------------------------- | ----------------------------- | ---------------------- | -------------------------------------------------- | --------- |
+| List Files (with filters) | `GET /files`                  | `project_id, per_page` | ?                                                  | ?         |
+| Upload File to Project    | `POST /files`                 | ?                      | `multipart: file:file, project_id:text, name:text` | ?         |
+| Upload File to Task       | `POST /files`                 | ?                      | `multipart: file:file, task_id:text`               | ?         |
+| Get File Details          | `GET /files/:fileId`          | ?                      | ?                                                  | ?         |
+| Download File             | `GET /files/:fileId/download` | ?                      | ?                                                  | ?         |
+| Delete File               | `DELETE /files/:fileId`       | ?                      | ?                                                  | ?         |
+
+### 8. Real-Time Project Chat
+
+| Request                                   | Method and path                                  | Query      | Example body shape                                                             | Responses |
+| ----------------------------------------- | ------------------------------------------------ | ---------- | ------------------------------------------------------------------------------ | --------- |
+| List Project Messages                     | `GET /projects/:projectId/messages`              | `per_page` | ?                                                                              | ?         |
+| Send Message (with Mentions & Attachment) | `POST /projects/:projectId/messages`             | ?          | `{message:string, parent_id:null, file_attachment_id:null, mentions:[number]}` | ?         |
+| Send Thread Reply                         | `POST /projects/:projectId/messages`             | ?          | `{message:string, parent_id:number}`                                           | ?         |
+| Edit Message                              | `PATCH /messages/:messageId`                     | ?          | `{message:string}`                                                             | ?         |
+| Delete Message                            | `DELETE /messages/:messageId`                    | ?          | ?                                                                              | ?         |
+| Mark All Messages as Read                 | `POST /projects/:projectId/messages/mark-read`   | ?          | ?                                                                              | ?         |
+| Get Unread Messages Count                 | `GET /projects/:projectId/messages/unread-count` | ?          | ?                                                                              | ?         |
+
+### 9. Notifications
+
+| Request                        | Method and path                             | Query      | Example body shape | Responses |
+| ------------------------------ | ------------------------------------------- | ---------- | ------------------ | --------- |
+| List User Notifications        | `GET /notifications`                        | `per_page` | ?                  | ?         |
+| List Unread Notifications      | `GET /notifications`                        | `status`   | ?                  | ?         |
+| Get Unread Notifications Count | `GET /notifications/unread-count`           | ?          | ?                  | ?         |
+| Mark Notification as Read      | `PATCH /notifications/:notificationId/read` | ?          | ?                  | ?         |
+| Mark All Notifications as Read | `POST /notifications/mark-all-read`         | ?          | ?                  | ?         |
+| Delete Notification            | `DELETE /notifications/:notificationId`     | ?          | ?                  | ?         |
+
+### 10. Dashboard & AI Assistant
+
+| Request                                  | Method and path  | Query | Example body shape                  | Responses |
+| ---------------------------------------- | ---------------- | ----- | ----------------------------------- | --------- |
+| Get Dashboard Overview                   | `GET /dashboard` | ?     | ?                                   | ?         |
+| Ask AI Assistant (General Workspace Q&A) | `POST /ai/ask`   | ?     | `{query:string}`                    | ?         |
+| Ask AI Assistant (Project-Scoped)        | `POST /ai/ask`   | ?     | `{query:string, project_id:number}` | ?         |
+| Ask AI Assistant (Overdue Tasks Audit)   | `POST /ai/ask`   | ?     | `{query:string}`                    | ?         |
+
+### 11. Reports Module
+
+| Request                               | Method and path              | Query | Example body shape | Responses |
+| ------------------------------------- | ---------------------------- | ----- | ------------------ | --------- |
+| Project Reports                       | `GET /reports/projects`      | ?     | ?                  | ?         |
+| Task Reports & Productivity           | `GET /reports/tasks`         | ?     | ?                  | ?         |
+| Team Performance Reports              | `GET /reports/teams`         | ?     | ?                  | ?         |
+| Personal Productivity Report          | `GET /reports/users`         | ?     | ?                  | ?         |
+| Member Productivity Report (Admin/PM) | `GET /reports/users/:userId` | ?     | ?                  | ?         |
+
+### 12. User Management (Admin)
+
+| Request                  | Method and path         | Query      | Example body shape                                                                                                       | Responses |
+| ------------------------ | ----------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------ | --------- |
+| List Users               | `GET /users`            | `per_page` | ?                                                                                                                        | ?         |
+| Create User (Admin Only) | `POST /users`           | ?          | `{name:string, email:string, password:string, role:string, job_title:string, years_of_experience:number, status:string}` | ?         |
+| Show User Details        | `GET /users/:userId`    | ?          | ?                                                                                                                        | ?         |
+| Update User (Admin Only) | `PUT /users/:userId`    | ?          | `{role:string, status:string, job_title:string}`                                                                         | ?         |
+| Delete User (Admin Only) | `DELETE /users/:userId` | ?          | ?                                                                                                                        | ?         |
+
+### 13. System Administration & Compliance
+
+| Request                         | Method and path    | Query      | Example body shape                        | Responses |
+| ------------------------------- | ------------------ | ---------- | ----------------------------------------- | --------- |
+| Get AI Configuration Settings   | `GET /ai/settings` | ?          | ?                                         | ?         |
+| Update AI Settings (Admin Only) | `PUT /ai/settings` | ?          | `{settings:[{key:string, value:string}]}` | ?         |
+| List Audit Logs (Admin/PM)      | `GET /audit-logs`  | `per_page` | ?                                         | ?         |
+
+## Phase 1 integration
+
+The centralized Axios instance uses the supplied origin via the public Vite configuration. Phase 1 contains no runtime API bindings. The [verified screen inventory](FIGMA_MAP.md) links frames and overlays to the saved endpoints and records missing search, preferences, AI conversation history and native meeting-control contracts. The Phase 0 response and access questions remain open.
+
+## Additional design-to-contract gaps
+
+- The create-project overlay shows an upload area. The collection documents file upload against an existing project ID, so confirm whether creation and upload are a two-step interaction and how failed uploads are retried.
+- Direct inbox and team-channel chat wireframes extend beyond the documented project-message API. Pin, archive and poll controls also need a contract or an explicit scope decision.
+- Report overlays expose period and metric selectors. The listed reports do not include matching request parameters or response examples.
+
+## Phase 3A authentication evidence
+
+| Operation           | Sanitized offline evidence                                                                                                                                                           | Frontend consumption                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| POST /auth/login    | Saved requests send email and password. Admin sample and prose document optional boolean remember. Post-response scripts read data.token.                                            | Validate only the documented Bearer token field.                                                                |
+| POST /auth/register | Saved request sends name, email, password and matching password_confirmation. Prose requires at least eight password characters and describes HTTP 201. Its script reads data.token. | Send the four documented fields. The Remember Me preference controls browser storage.                           |
+| GET /auth/me        | Bearer auth and a user object are documented in prose.                                                                                                                               | Require successful HTTP and an object response. Treat the content as opaque and derive no roles or permissions. |
+| POST /auth/logout   | Bearer auth and HTTP 200 revocation are described.                                                                                                                                   | Send the prior token, clear local session and queries immediately, and report failure to confirm revocation.    |
+
+All four endpoints have zero saved responses. Tests use synthetic Axios responses, which establish client behavior only. The email/password/login status handling and conditional 422 field mapping rely on HTTP status and the collection's comparable saved auth validation errors. Confirm auth-specific validation fields, exact response envelope, token expiry, CORS and logout semantics from sanitized fixtures or authorized disposable accounts. No live backend requests were sent during Phase 3A verification. No credentials from the collection were used.

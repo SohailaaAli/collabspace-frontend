@@ -1,0 +1,45 @@
+﻿# Phase 0 progress
+
+Audit date Nov 24, 2026 (Africa/Cairo). Deadline Nov 27, 2026.
+
+- The workspace `F:\ITITrack\React\collabspace-frontend` started empty, including hidden entries. `git status --short --branch` and `git ls-files` failed because Git found no repository. Branch and tracked status are unavailable. Node reported `v24.14.0` and npm `11.9.0`.
+- The requested `.local/postman.json` was absent. The attached sibling JSON export was readable and used in place, with the adjacent Postman YAML files identified as supplemental exports. The audit parsed 13 sections and 86 saved requests offline. Scripts and backend requests were left unexecuted.
+- Figma MCP session and metadata both returned an access error. Design inventory and screen-to-API links are blocked. See [Figma map](FIGMA_MAP.md).
+- Competition AI-use rules remain unverified. No rule or brief was supplied or found in the empty workspace or adjacent collection file listing. A targeted public search for CollabSpace, Team C and Huma-volve Round 9 produced no applicable official AI-use policy. Obtain rules and disclosure requirements from the organizer.
+- Phase 0 documentation and ignore rules are in place. Git initialization, dependency installation, app scaffolding and UI work remain future-phase activities. Next actions and conditional milestone dates are in [Tasks](TASKS.md).
+
+## Phase 1 progress
+
+Nov 25, 2026 (Africa/Cairo).
+
+- The current folder became a standalone Git repository on main with no commits or remotes. The host filesystem does not report ownership, so Git inspection used an invocation-scoped safe.directory exception. No global Git configuration was changed.
+- The editable Figma duplicate became the active design reference. Metadata verified UX, Design System and UI Design. Read-only inspection supplied prototype links, design styles, explicit overlays and export presets. See [Figma map](FIGMA_MAP.md).
+- The foundation contains a root route, query provider, strict TypeScript, centralized Axios configuration, CSS Modules, design CSS variables and a smoke test. Product feature and asset folders are deferred until they have a consumer.
+- No backend endpoints or collection scripts were executed. Product routes wait for the agreed first slice, sanitized backend fixtures and the organizer's AI-use and disclosure rules. The rules remain unresolved.
+
+### Verification
+
+- The development dependency retry completed using the ignored project-drive npm cache after the system drive returned ENOSPC. npm reported zero audit findings at install time.
+- The Vitest fork pool could not spawn under the Windows sandbox. The smoke test passed outside the sandbox and with the thread pool within it. The project config uses threads so the standard test script also runs in this workspace.
+- Git ignore checks confirmed that .env.local, .local/postman.json, local secrets and standard Postman exports are ignored. The public .env.example remains visible to Git.
+- Final checks passed on Node v24.14.0 and npm 11.9.0. ESLint and TypeScript reported no diagnostics, Vitest passed one smoke test, Prettier passed, and Vite built 143 modules into dist/.
+
+## Phase 2 progress
+
+Implemented primitives, AuthLayout, WorkspaceLayout and Navbar without product routing, authentication logic or API calls. Local Figma assets and Inter are in place. The root smoke test from Phase 1 remains in the suite. The development-only specimen uses local presentation state and source design example labels. The production bundle contains no preview route or preview chunk.
+
+The competition AI-use and disclosure rules and the backend contract gaps remain open. Git remains local on main with no commits or remote. Ignore checks cover real environment files, local Postman exports and secrets.
+
+### Browser verification
+
+Headless Edge captured the workspace and auth specimens at 1440×1024, 768×1024 and 390×844. The desktop navbar was 72 px high and the workspace content started at (64, 96). The sign-in specimen panel measured 601×627 at (419.5, 202.5). The document stayed within the viewport at tablet and mobile widths. At 390 px the workspace navigation scrolls within its row. The modal focused its close button when opened and closed on Escape. Captures and the browser measurements are under the ignored .local/phase2 directory.
+
+Lint, strict typecheck, formatting and the Vite production build passed. Vitest passed eight tests across two files. The tests cover labels and error descriptions, disabled activation, keyboard tab navigation, dropdown selection and focus, dialog semantics, avatar fallback, status announcements and the workspace skip link. The production bundle check found no preview route or preview-only assets.
+
+## Phase 3A progress
+
+Implemented Sign In, Sign Up, guarded routes, login and register integration, session restoration, remembered and tab-scoped storage, 401 handling and logout cache cleanup. The protected root remains the foundation content with a sign-out action. Browser and automated verification use local UI and synthetic transport only. Live auth verification remains blocked pending sanitized fixtures or explicitly authorized test accounts. Competition AI-use rules remain unresolved.
+
+### Phase 3A verification
+
+Vitest passed 16 tests across three files using synthetic responses. Lint, typecheck, Prettier and the Vite production build passed. Auth route modules are lazy-loaded. The capture run rendered both production auth routes at 1440×1024 and 390×844 with no document-level horizontal overflow and no external requests. Captures and geometry are stored under the ignored .local/phase3a directory. Secret and temporary asset URL scans were performed before the local checkpoint.

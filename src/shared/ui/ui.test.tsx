@@ -1,0 +1,201 @@
+﻿import '@testing-library/jest-dom/vitest';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
+import { useState } from 'react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, expect, it, vi } from 'vitest';
+import { WorkspaceLayout } from '@/layouts/WorkspaceLayout';
+import {
+  Avatar,
+  Button,
+  Checkbox,
+  Dropdown,
+  Input,
+  Modal,
+  Select,
+  StateMessage,
+  Tabs,
+} from './index';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+it('wires labels and errors to native form controls', () => {
+  render(
+    <>
+      <Input
+        label="Email"
+        type="email"
+        hint="Use your work address."
+        error="Email is required."
+      />
+      <Checkbox label="Remember me" />
+      <Select label="Language" variant="compact" defaultValue="en">
+        <option value="en">English</option>
+        <option value="fr">French</option>
+      </Select>
+    </>,
+  );
+  const email = screen.getByRole('textbox', { name: 'Email' });
+  expect(email).toHaveAttribute('aria-invalid', 'true');
+  expect(email).toHaveAccessibleDescription(
+    'Use your work address. Email is required.',
+  );
+  const checkbox = screen.getByRole('checkbox', { name: 'Remember me' });
+  fireEvent.click(screen.getByText('Remember me'));
+  expect(checkbox).toBeChecked();
+  const select = screen.getByRole('combobox', { name: 'Language' });
+  fireEvent.change(select, { target: { value: 'fr' } });
+  expect(select).toHaveValue('fr');
+});
+
+it('names icon-only controls and disables native activation', () => {
+  const onClick = vi.fn();
+  render(
+    <Button iconOnly aria-label="Add" onClick={onClick} disabled>
+      +
+    </Button>,
+  );
+  const button = screen.getByRole('button', { name: 'Add' });
+  expect(button).toBeDisabled();
+  button.click();
+  expect(onClick).not.toHaveBeenCalled();
+});
+
+it('moves tab focus and selects its named panel with arrow keys', () => {
+  render(
+    <Tabs
+      label="Views"
+      items={[
+        { id: 'overview', label: 'Overview', content: 'Overview content' },
+        { id: 'tasks', label: 'Tasks', content: 'Tasks content' },
+      ]}
+    />,
+  );
+  const overview = screen.getByRole('tab', { name: 'Overview' });
+  overview.focus();
+  fireEvent.keyDown(overview, { key: 'ArrowRight' });
+  const tasks = screen.getByRole('tab', { name: 'Tasks' });
+  expect(tasks).toHaveFocus();
+  expect(tasks).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tabpanel', { name: 'Tasks' })).toHaveTextContent(
+    'Tasks content',
+  );
+  expect(screen.queryByRole('tabpanel', { name: 'Overview' })).toBeNull();
+  fireEvent.keyDown(tasks, { key: 'Home' });
+  expect(overview).toHaveFocus();
+});
+
+it('selects a dropdown option and returns focus to the trigger', () => {
+  function Controlled() {
+    const [value, setValue] = useState('all');
+    return (
+      <Dropdown
+        label="Project filter"
+        value={value}
+        onChange={setValue}
+        options={[
+          { value: 'all', label: 'All projects' },
+          { value: 'one', label: 'Project one' },
+        ]}
+      />
+    );
+  }
+  const { container } = render(<Controlled />);
+  const details = container.querySelector('details')!;
+  const summary = container.querySelector('summary')!;
+  details.open = true;
+  fireEvent.keyDown(screen.getByRole('radio', { name: 'Project one' }), {
+    key: 'Enter',
+  });
+  expect(summary).toHaveTextContent('Project one');
+  expect(details.open).toBe(false);
+  expect(summary).toHaveFocus();
+  details.open = true;
+  fireEvent.keyDown(summary, { key: 'Escape' });
+  expect(details.open).toBe(false);
+});
+
+it('opens a named native dialog and sends a close request on cancel', () => {
+  const onClose = vi.fn();
+  const { container, rerender } = render(
+    <Modal open={false} title="Details" onClose={onClose}>
+      Dialog contents
+    </Modal>,
+  );
+  const dialog = container.querySelector('dialog')!;
+  const show = vi.fn(() => {
+    dialog.open = true;
+  });
+  Object.assign(dialog, {
+    showModal: show,
+    close: () => {
+      dialog.open = false;
+    },
+  });
+  rerender(
+    <Modal open title="Details" onClose={onClose}>
+      Dialog contents
+    </Modal>,
+  );
+  expect(show).toHaveBeenCalledOnce();
+  expect(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
+  fireEvent(dialog, new Event('cancel', { cancelable: true }));
+  expect(onClose).toHaveBeenCalledOnce();
+  rerender(
+    <Modal open={false} title="Details" onClose={onClose}>
+      Dialog contents
+    </Modal>,
+  );
+  expect(dialog.open).toBe(false);
+});
+
+it('exposes feedback semantics and recovers from an unusable avatar image', () => {
+  const { container } = render(
+    <>
+      <Avatar name="Jane Doe" src="/unavailable.png" />
+      <StateMessage kind="loading" title="Loading" />
+      <StateMessage kind="error" title="Try again" />
+    </>,
+  );
+  fireEvent.error(container.querySelector('img')!);
+  expect(screen.getByRole('img', { name: 'Jane Doe' })).toHaveTextContent('JD');
+  expect(screen.getByRole('status')).toHaveTextContent('Loading');
+  expect(screen.getByRole('alert')).toHaveTextContent('Try again');
+});
+
+it('announces the current workspace link and exposes a skip target', () => {
+  render(
+    <MemoryRouter>
+      <WorkspaceLayout
+        navbar={{
+          brandTo: '/',
+          items: [{ label: 'Dashboard', to: '/' }],
+          active: 'Dashboard',
+          onSearch: vi.fn(),
+        }}
+      >
+        Workspace
+      </WorkspaceLayout>
+    </MemoryRouter>,
+  );
+  expect(
+    within(screen.getByRole('navigation', { name: 'Workspace' })).getByRole(
+      'link',
+      { name: 'Dashboard' },
+    ),
+  ).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute(
+    'href',
+    '#workspace-main',
+  );
+  expect(screen.getByRole('main')).toHaveAttribute('id', 'workspace-main');
+  expect(screen.getByRole('button', { name: 'Search' })).toBeEnabled();
+});

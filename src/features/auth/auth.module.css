@@ -1,0 +1,90 @@
+﻿.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  color: var(--color-field-muted);
+  text-align: center;
+}
+.form p {
+  margin: 0;
+}
+.heading h1 {
+  margin: 0;
+  color: var(--color-auth-heading);
+  font-size: var(--font-size-h4);
+  font-weight: 600;
+  line-height: 37px;
+  transform: translateY(-6px);
+}
+.heading p {
+  line-height: 18px;
+}
+:global([data-auth-variant='sign-up']) .heading {
+  padding-block-end: 8px;
+}
+:global([data-auth-variant='sign-up']) .heading h1 {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 44px;
+  transform: none;
+}
+:global([data-auth-variant='sign-up']) .heading p {
+  margin-block-start: 24px;
+}
+:global([data-auth-variant='sign-up'])
+  .form
+  > button[data-variant='provider']:not(:hover) {
+  background: transparent;
+}
+.form a,
+.textButton {
+  color: var(--color-primary-500);
+  text-decoration: none;
+}
+.form a {
+  font-weight: 700;
+}
+.form a:hover,
+.textButton:hover {
+  text-decoration: underline;
+}
+.textButton {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.options {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-align: start;
+}
+.submit {
+  font-size: var(--font-size-body-small);
+  font-weight: 500;
+}
+.notice {
+  color: var(--color-danger-ink);
+  text-align: start;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.divider span {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+.divider span:last-child {
+  justify-content: end;
+}
+.divider img {
+  flex: none;
+  inline-size: 202.248px;
+  block-size: 1px;
+}

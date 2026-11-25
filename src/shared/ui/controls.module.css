@@ -1,0 +1,201 @@
+﻿.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding: 0 19px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: var(--color-primary-500);
+  color: var(--color-white);
+  cursor: pointer;
+}
+.button[data-start-icon] {
+  padding-inline-start: 11px;
+}
+.button[data-end-icon] {
+  padding-inline-end: 11px;
+}
+.button[data-icon-only] {
+  inline-size: 40px;
+  padding: 0;
+}
+.button[data-full-width] {
+  inline-size: 100%;
+}
+.button:hover:not(:disabled) {
+  background: var(--color-primary-700);
+}
+.button:disabled {
+  background: var(--color-primary-50);
+  cursor: not-allowed;
+}
+.button[data-variant='outline'] {
+  background: var(--color-white);
+  color: var(--color-control-ink);
+  border-color: var(--color-control-line);
+}
+.button[data-variant='secondary'] {
+  background: var(--color-control-fill);
+  color: var(--color-control-ink);
+}
+.button:is([data-variant='outline'], [data-variant='secondary']):hover:not(
+    :disabled
+  ) {
+  background: var(--color-secondary-50);
+}
+.button:is([data-variant='outline'], [data-variant='secondary']):disabled {
+  background: var(--color-control-fill);
+  color: var(--color-control-line);
+  border-color: transparent;
+}
+.button[data-variant='provider'] {
+  min-block-size: 52px;
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-field-muted);
+  border-color: var(--color-field-line);
+  font-weight: 500;
+  gap: 10px;
+}
+.button[data-variant='provider']:hover:not(:disabled) {
+  background: var(--color-background);
+}
+.button[data-variant='provider']:disabled {
+  opacity: 0.65;
+}
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.icon img {
+  display: block;
+}
+.field {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+  color: var(--color-field-muted);
+  font-size: var(--font-size-small-caption);
+}
+.floatingLabel {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-start: 16px;
+  transform: translateY(-50%);
+  background: var(--color-white);
+}
+.inputSurface,
+.selectSurface {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-block-size: 56px;
+  padding-inline: 16px;
+  border: 1px solid var(--color-field-line);
+  border-radius: var(--radius-field);
+  background: var(--color-field-fill);
+}
+.inputSurface:focus-within,
+.selectSurface:focus-within {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+.inputSurface[data-invalid],
+.selectSurface[data-invalid] {
+  border-color: var(--color-danger-ink);
+}
+.inputSurface input,
+.selectSurface select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  align-self: stretch;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+}
+.inputSurface input:focus-visible,
+.selectSurface select:focus-visible {
+  outline: none;
+}
+.inputSurface input::placeholder {
+  color: var(--color-field-muted);
+  opacity: 1;
+}
+.selectSurface select {
+  appearance: none;
+  padding-inline-end: 24px;
+}
+.selectSurface img {
+  position: absolute;
+  inset-inline-end: 12px;
+  pointer-events: none;
+  transform: rotate(180deg);
+}
+.field[data-variant='compact'] .selectSurface {
+  min-block-size: 40px;
+  border-radius: 16px;
+  border-color: var(--color-language-line);
+  background: transparent;
+  padding-inline: 9px;
+}
+.field[data-variant='compact'] select {
+  font-size: var(--font-size-caption);
+}
+.error {
+  color: var(--color-danger-ink);
+}
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-field-muted);
+  cursor: pointer;
+  position: relative;
+}
+.checkbox input {
+  position: absolute;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  opacity: 0;
+}
+.check {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1px solid var(--color-field-line);
+  border-radius: 4px;
+  background: var(--color-white);
+}
+.check img {
+  visibility: hidden;
+}
+.checkbox input:checked + .check {
+  border-color: var(--color-primary-500);
+  background: var(--color-primary-500);
+}
+.checkbox input:checked + .check img {
+  visibility: visible;
+}
+.checkbox input:focus-visible + .check {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+.checkbox:has(input:disabled) {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.inputSurface:has(input:disabled),
+.selectSurface:has(select:disabled) {
+  opacity: 0.65;
+}

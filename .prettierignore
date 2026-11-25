@@ -1,0 +1,13 @@
+﻿dist/
+coverage/
+.local/
+secrets/
+.secrets/
+credentials/
+.env*
+*.env
+*.env.*
+.npmrc
+*.postman_environment.json
+*.postman_collection*.json
+package-lock.json

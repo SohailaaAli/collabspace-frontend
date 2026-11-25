@@ -1,0 +1,105 @@
+﻿.modal {
+  border: 0;
+  padding: 0;
+  border-radius: var(--radius-panel);
+  inline-size: min(100% - 32px, 540px);
+  max-block-size: calc(100% - 32px);
+  color: var(--color-text);
+  background: var(--color-white);
+  box-shadow: var(--shadow-modal);
+}
+.modal::backdrop {
+  background: var(--color-scrim);
+}
+.modalBody {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+}
+.modalBody header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modalBody h2 {
+  font-size: var(--font-size-h5);
+  font-weight: 500;
+  margin: 0;
+}
+.dropdown {
+  position: relative;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+.dropdown summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-block-size: 32px;
+  padding-inline: 4px;
+  color: var(--color-secondary-400);
+  font-size: var(--font-size-small-caption);
+  list-style: none;
+}
+.dropdown:not([open]) summary img {
+  transform: rotate(180deg);
+}
+.dropdown summary::-webkit-details-marker {
+  display: none;
+}
+.options {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 100%;
+  z-index: 2;
+  min-inline-size: 160px;
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  background: var(--color-white);
+  box-shadow: var(--shadow-dropdown);
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-block-size: 28px;
+  border-block-end: 1px solid var(--color-label-background);
+  color: var(--color-secondary-400);
+  font-size: var(--font-size-small-caption);
+  font-weight: 500;
+  cursor: pointer;
+}
+.option:focus-within {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+.option:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.tabList {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  gap: 24px;
+  border-block-end: 1px solid var(--color-label-background);
+  padding: 4px;
+}
+.tabList button {
+  flex: none;
+  background: transparent;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+.tabList button[aria-selected='true'] {
+  color: var(--color-primary-500);
+  border-block-end-color: var(--color-primary-500);
+}
+.tabPanel {
+  margin-block-start: 12px;
+}

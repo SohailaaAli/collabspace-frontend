@@ -1,0 +1,280 @@
+﻿import '@testing-library/jest-dom/vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { AxiosError } from 'axios';
+import type { AxiosAdapter } from 'axios';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { afterEach, expect, it, vi } from 'vitest';
+import { apiClient } from '@/shared/api/client';
+import { AuthForm } from './AuthForm';
+import { GuestOnly, RequireSession } from './RouteGuards';
+import { SessionProvider } from './SessionProvider';
+import { signUpSchema, tokenResponseSchema } from './schemas';
+import { useSession } from './session-context';
+import { sessionStorageKey } from './session-storage';
+
+const adapter = apiClient.defaults.adapter;
+const syntheticToken = 'synthetic-session';
+const queries = new QueryClient();
+
+function useAdapter(
+  handler: (
+    path: string,
+    config: Parameters<AxiosAdapter>[0],
+  ) => { status: number; data: unknown } | undefined,
+) {
+  const spy = vi.fn<AxiosAdapter>(async (config) => {
+    const result = handler(config.url ?? '', config);
+    if (!result)
+      throw new AxiosError(
+        'Synthetic connection failure',
+        AxiosError.ERR_NETWORK,
+        config,
+      );
+    const response = {
+      ...result,
+      config,
+      headers: {},
+      statusText: String(result.status),
+    };
+    if (result.status >= 400)
+      throw new AxiosError(
+        'Synthetic HTTP error',
+        AxiosError.ERR_BAD_REQUEST,
+        config,
+        undefined,
+        response,
+      );
+    return response;
+  });
+  apiClient.defaults.adapter = spy;
+  return spy;
+}
+
+function PrivatePage() {
+  const { signOut } = useSession();
+  return (
+    <main>
+      <h1>Private workspace</h1>
+      <button
+        onClick={() => {
+          void signOut();
+        }}
+      >
+        Sign out
+      </button>
+    </main>
+  );
+}
+
+function renderRoutes(path = '/') {
+  return render(
+    <QueryClientProvider client={queries}>
+      <SessionProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route element={<GuestOnly />}>
+              <Route
+                path="/sign-in"
+                element={<AuthForm key="sign-in" mode="sign-in" />}
+              />
+              <Route
+                path="/sign-up"
+                element={<AuthForm key="sign-up" mode="sign-up" />}
+              />
+            </Route>
+            <Route element={<RequireSession />}>
+              <Route path="/" element={<PrivatePage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </SessionProvider>
+    </QueryClientProvider>,
+  );
+}
+
+async function fillSignIn() {
+  await screen.findByRole('heading', { name: 'Sign In' });
+  fireEvent.change(screen.getByLabelText('Email'), {
+    target: { value: 'person@example.test' },
+  });
+  fireEvent.change(screen.getByLabelText('Password'), {
+    target: { value: 'synthetic-password' },
+  });
+}
+
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+  localStorage.clear();
+  queries.clear();
+  apiClient.defaults.adapter = adapter;
+});
+
+it('validates registration confirmation and the documented token path', () => {
+  const result = signUpSchema.safeParse({
+    name: 'Example',
+    email: 'person@example.test',
+    password: 'test-password',
+    password_confirmation: 'different',
+    remember: false,
+  });
+  expect(result.success).toBe(false);
+  if (!result.success)
+    expect(result.error.issues[0].path).toEqual(['password_confirmation']);
+  expect(tokenResponseSchema.safeParse({ token: syntheticToken }).success).toBe(
+    false,
+  );
+  expect(tokenResponseSchema.safeParse({ data: { token: ' ' } }).success).toBe(
+    false,
+  );
+});
+
+it('redirects guests, validates before requests and explains pending controls', async () => {
+  const requests = useAdapter(() => undefined);
+  renderRoutes();
+  await screen.findByRole('heading', { name: 'Sign In' });
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+  expect(
+    await screen.findByText('Enter a valid email address.'),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign With Google' }));
+  expect(screen.getByRole('status')).toHaveTextContent('pending verification');
+  expect(requests).not.toHaveBeenCalled();
+});
+
+it('maps recognized 422 fields to the sign-up form', async () => {
+  const requests = useAdapter((path, config) => {
+    expect(path).toBe('/api/v1/auth/register');
+    expect(JSON.parse(String(config.data))).toEqual({
+      name: 'Example Person',
+      email: 'person@example.test',
+      password: 'test-password',
+      password_confirmation: 'test-password',
+    });
+    return {
+      status: 422,
+      data: { errors: { email: ['Email is already in use.'] } },
+    };
+  });
+  renderRoutes('/sign-up');
+  await screen.findByRole('heading', { name: 'Sign Up' });
+  for (const [label, value] of [
+    ['Full Name', 'Example Person'],
+    ['Email', 'person@example.test'],
+    ['Password', 'test-password'],
+    ['Confirm Password', 'test-password'],
+  ]) {
+    fireEvent.change(screen.getByLabelText(label, { exact: true }), {
+      target: { value },
+    });
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+  expect(
+    await screen.findByText('Email is already in use.'),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(
+    'Email is already in use.',
+  );
+  expect(requests).toHaveBeenCalledOnce();
+});
+
+it('verifies login before storing the token, logs out and clears user queries', async () => {
+  const requests = useAdapter((path, config) => {
+    if (path.endsWith('/login')) {
+      expect(config.headers.has('Authorization')).toBe(false);
+      expect(JSON.parse(String(config.data)).remember).toBe(true);
+      return { status: 200, data: { data: { token: syntheticToken } } };
+    }
+    expect(config.headers.get('Authorization')).toBe(
+      'Bearer ' + syntheticToken,
+    );
+    return { status: 200, data: {} };
+  });
+  renderRoutes('/sign-in');
+  await fillSignIn();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Remember Me' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+  await screen.findByRole('heading', { name: 'Private workspace' });
+  expect(localStorage.getItem(sessionStorageKey)).toBe(syntheticToken);
+  expect(sessionStorage.getItem(sessionStorageKey)).toBeNull();
+  queries.setQueryData(['private'], 'temporary');
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  await screen.findByRole('heading', { name: 'Sign In' });
+  expect(localStorage.getItem(sessionStorageKey)).toBeNull();
+  expect(queries.getQueryData(['private'])).toBeUndefined();
+  expect(requests.mock.calls.map(([config]) => config.url)).toEqual([
+    '/api/v1/auth/login',
+    '/api/v1/auth/me',
+    '/api/v1/auth/logout',
+  ]);
+});
+
+it('restores a tab session, redirects away from public auth, and invalidates it on a protected 401', async () => {
+  sessionStorage.setItem(sessionStorageKey, syntheticToken);
+  useAdapter((path, config) => {
+    expect(config.headers.get('Authorization')).toBe(
+      'Bearer ' + syntheticToken,
+    );
+    return { status: path.endsWith('/me') ? 200 : 401, data: {} };
+  });
+  renderRoutes('/sign-up');
+  await screen.findByRole('heading', { name: 'Private workspace' });
+  queries.setQueryData(['private'], 'temporary');
+  await expect(apiClient.get('/api/v1/tasks')).rejects.toBeInstanceOf(
+    AxiosError,
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Your session expired',
+  );
+  expect(sessionStorage.getItem(sessionStorageKey)).toBeNull();
+  expect(queries.getQueryData(['private'])).toBeUndefined();
+});
+
+it('retains the remembered token while an offline restore is retryable', async () => {
+  localStorage.setItem(sessionStorageKey, syntheticToken);
+  let available = false;
+  useAdapter(() => (available ? { status: 200, data: {} } : undefined));
+  renderRoutes();
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Unable to verify your session.',
+  );
+  expect(localStorage.getItem(sessionStorageKey)).toBe(syntheticToken);
+  available = true;
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('heading', { name: 'Private workspace' }),
+    ).toBeInTheDocument(),
+  );
+});
+
+it('clears a rejected saved session without exposing protected content', async () => {
+  localStorage.setItem(sessionStorageKey, syntheticToken);
+  useAdapter(() => ({ status: 401, data: {} }));
+  renderRoutes();
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'no longer authorized',
+  );
+  expect(
+    screen.queryByRole('heading', { name: 'Private workspace' }),
+  ).not.toBeInTheDocument();
+  expect(localStorage.getItem(sessionStorageKey)).toBeNull();
+});
+
+it('reports invalid credentials without storing a token', async () => {
+  useAdapter(() => ({ status: 401, data: {} }));
+  renderRoutes('/sign-in');
+  await fillSignIn();
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'email or password was not accepted',
+  );
+  expect(sessionStorage.getItem(sessionStorageKey)).toBeNull();
+});

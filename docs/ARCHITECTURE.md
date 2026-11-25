@@ -1,0 +1,37 @@
+﻿# Frontend architecture
+
+React, strict TypeScript and Vite. The Phase 1 placeholder renders at the root through React Router and TanStack Query. CSS Modules handle component styles and `src/styles/tokens.css` centralizes verified primitive design values.
+
+| Directory       | Responsibility                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `src/app/`      | Router composition, providers, query client and integration smoke test                   |
+| `src/pages/`    | Route entry points that compose features                                                 |
+| `src/layouts/`  | Route shells                                                                             |
+| `src/features/` | Add when the first approved product domain owns UI, hooks and validated contracts        |
+| `src/shared/`   | Shared infrastructure and reusable primitives. The Axios instance lives in `shared/api`. |
+| `src/assets/`   | Add when an approved product slice needs locally shipped assets                          |
+| `src/styles/`   | Global stylesheet and centralized design variables                                       |
+
+App composes pages and layouts. Pages and layouts may consume feature entry points and shared modules. Features consume shared modules. Shared modules stay independent of app, route and feature code. Compose cross-feature workflows at the page or app layer.
+
+- TypeScript uses `strict: true`, and Vite, Vitest and TypeScript share the `@/` alias. Validate consumed response fields at feature boundaries. Use Zod where runtime data needs validation and React Hook Form for approved forms.
+- Copy `.env.example` to `.env.local` to override the public API origin. The Axios instance defaults to the supplied origin when unset. Future feature calls supply `/api/v1` paths and their confirmed auth, payload and download options. Browser-managed multipart boundaries apply.
+- Use TanStack Query for server state, local React state for transient state, and URL parameters for route-level filters. Scoped caching and mutation invalidation belong with the feature contracts.
+- Confirm auth DTOs and expiry before implementing credential persistence or route guards. Server authorization remains authoritative. Confirm Kanban transitions before optimistic updates.
+- Keep a future Reverb adapter in chat until an approved feature shares it. Resolve authorization, reconnect, deduplication and HTTP reconciliation first.
+- Confirm responsive, focus, loading, empty, denied and error states before implementing the first product slice. See [Figma inventory](FIGMA_MAP.md).
+
+Use `npm ci` then `npm run dev`. The project scripts cover lint, typecheck, tests, production build and formatting.
+
+## Phase 2 shared UI
+
+- `src/shared/ui/` exposes native controls, presentation primitives and interactive overlays. Controls accept native React input props and preserve refs. Tabs manage their local selection and keyboard focus. The dropdown uses details and native radios. Modal uses the browser dialog lifecycle. Feature containers own network state and actions when those arrive.
+- `src/layouts/` includes AuthLayout, WorkspaceLayout and Navbar. The Navbar accepts typed route items and optional action callbacks and profile data. WorkspaceLayout supplies a skip link and content landmark. The production router continues to render the foundation root.
+- `src/assets/` contains individual Figma exports and the local Inter variable font with its OFL license. CSS Modules consume centralized variables from `src/styles/tokens.css`.
+- For local verification, run `npm run dev` and open `/__ui` or `/__ui?view=auth`. The lazy route is gated by `import.meta.env.DEV`. The preview, static specimen content and preview-only assets are eliminated from the production build.
+
+## Phase 3A session boundary
+
+Thin sign-in and sign-up pages compose a common AuthForm. The feature owns request schemas, runtime parsing, RHF form feedback, session state and route guards. SessionProvider sits under QueryClientProvider. It restores saved sessions through auth/me and clears private queries on session changes. The Axios interceptors attach Bearer auth only to relative versioned API requests using the configured origin and invalidate the current matching token on authenticated 401. A feature-level 403 remains an access decision and does not end unrelated sessions.
+
+Remember Me is opt-in. An unchecked session uses sessionStorage for reloads in the same tab. A checked session uses localStorage across browser restarts. Both are readable by same-origin JavaScript and are vulnerable to XSS. The current API describes Bearer tokens and supplies no verified cookie replacement, refresh path or lifetime contract. Never log tokens or persist credentials. A failed network restore preserves the token for retry without exposing protected routes. The app validates an opaque profile object and makes no client-side role or permission inference.
