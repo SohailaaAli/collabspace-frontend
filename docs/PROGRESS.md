@@ -71,3 +71,9 @@ The browser audit captured the project routes and create dialog at 1440 and 390 
 Moved locale selection to the Navbar, localized implemented app UI in English, Arabic and French and added locale-aware dashboard and project formatting. Fixed all-or-nothing dashboard decoding, verified zero and nullable fixtures and limited Retry to recoverable requests.
 
 The browser matrix passed 54 route, locale and viewport combinations across English, Arabic and French at 1440 and 390 pixels. The audit verified document language and direction, no page-level horizontal overflow, dropdown open and Escape focus return, and zero console errors or live traffic. Screenshots and the audit are under ignored local storage. Repaired replacement question marks in the Arabic and French dictionary. Lint, typecheck, 34 tests, format checks and the production build passed.
+
+## Localization encoding follow-up
+
+Git history confirms that Phase 4B stored literal ASCII question marks in Arabic labels and damaged French accents. The pre-4C correction restored the text before this follow-up. Chart months use the browser's locale formatter and bypass the dictionary. The HTML already specifies UTF-8. Arabic now uses an explicit Arabic-capable font stack for both content and navigation.
+
+When generating translation files from Windows PowerShell, use an explicit UTF-8 writer such as `[IO.File]::WriteAllText(path, content, [Text.UTF8Encoding]::new($false))`. If a script passes through a legacy console or native process pipe, use an ASCII-only payload with Unicode escapes and decode it before writing. Writing UTF-8 cannot recover text already replaced with question marks. The regression tests check Arabic script across every Arabic entry, replacement characters in both dictionaries and exact accented French samples.

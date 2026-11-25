@@ -29,6 +29,11 @@ body {
   line-height: var(--font-line-height);
 }
 
+:root:lang(ar) {
+  --font-family-ui: 'Segoe UI', Tahoma, Arial, system-ui, sans-serif;
+  --font-family-navigation: var(--font-family-ui);
+}
+
 button,
 input,
 select,
