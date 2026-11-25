@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { fetchDashboard } from '@/features/dashboard/api';
 import { apiClient } from '@/shared/api/client';
-import { LanguageSelect } from '@/shared/locale';
+import { setLocale } from '@/shared/locale';
+import { AuthLayout } from '@/layouts/AuthLayout';
 import { verifySession } from './api';
 import { RecoveryForm } from './RecoveryForm';
 
@@ -117,11 +118,42 @@ it('submits the three documented reset requests without auto sign-in', async () 
 });
 
 it('offers the three verified languages and persists selection', () => {
-  render(<LanguageSelect />);
-  const select = screen.getByRole('combobox');
-  expect(screen.getAllByRole('option')).toHaveLength(3);
-  fireEvent.change(select, { target: { value: 'ar' } });
-  expect(localStorage.getItem('collabspace.locale')).toBe('ar');
-  expect(screen.getByRole('combobox', { name: 'اللغة' })).toHaveValue('ar');
-  fireEvent.change(select, { target: { value: 'en' } });
+  const { container } = render(
+    <AuthLayout>
+      <p>Outside</p>
+    </AuthLayout>,
+  );
+  const trigger = container.querySelector('summary')!;
+  const popup = container.querySelector('details')!;
+  try {
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+    const english = screen.getByRole('button', { name: 'English' });
+    const arabic = screen.getByRole('button', {
+      name: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
+    });
+    expect(english).toHaveFocus();
+    fireEvent.keyDown(english, { key: 'ArrowDown' });
+    expect(arabic).toHaveFocus();
+    fireEvent.click(arabic);
+    expect(localStorage.getItem('collabspace.locale')).toBe('ar');
+    expect(trigger).toHaveFocus();
+    expect(popup.open).toBe(false);
+
+    fireEvent.keyDown(trigger, { key: 'ArrowUp' });
+    const french = screen.getByRole('button', { name: 'Fran\u00e7ais' });
+    expect(french).toHaveFocus();
+    expect(arabic).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(french, { key: 'Escape' });
+    expect(trigger).toHaveFocus();
+    expect(popup.open).toBe(false);
+
+    fireEvent.click(trigger);
+    expect(popup.open).toBe(true);
+    fireEvent.pointerDown(screen.getByText('Outside'));
+    expect(popup.open).toBe(false);
+  } finally {
+    setLocale('en');
+  }
 });

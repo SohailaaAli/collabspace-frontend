@@ -5,7 +5,7 @@ import { isAxiosError } from 'axios';
 import { z } from 'zod';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button, Input } from '@/shared/ui';
-import { LanguageSelect, useLocale } from '@/shared/locale';
+import { useLocale } from '@/shared/locale';
 import { requestReset, resetPassword, verifyReset } from './recovery-api';
 import styles from './auth.module.css';
 
@@ -84,7 +84,7 @@ export function RecoveryForm() {
           ? 'newPassword'
           : 'changed';
   return (
-    <AuthLayout languageControl={<LanguageSelect />}>
+    <AuthLayout>
       <form className={styles.form} onSubmit={submit} noValidate>
         <header className={styles.heading}>
           <h1>{t(title)}</h1>

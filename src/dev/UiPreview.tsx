@@ -50,15 +50,7 @@ export default function UiPreview() {
 
   if (params.get('view') === 'auth') {
     return (
-      <AuthLayout
-        languageControl={
-          <Select label="Language" variant="compact" defaultValue="en">
-            <option value="en">English</option>
-            <option value="ar">Arabic</option>
-            <option value="fr">French</option>
-          </Select>
-        }
-      >
+      <AuthLayout>
         <div className={styles.authSpecimen}>
           <div>
             <h1>Sign In</h1>

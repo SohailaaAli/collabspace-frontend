@@ -55,7 +55,7 @@
   gap: 20px;
   margin-inline-start: auto;
 }
-.actions button {
+.actions > button {
   border: 0;
   cursor: pointer;
 }
@@ -225,7 +225,7 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .actions button {
+  .actions > button {
     min-inline-size: 40px;
     min-block-size: 40px;
     justify-content: center;
@@ -293,26 +293,11 @@
   }
 }
 
-.language {
-  min-inline-size: 0;
-}
-.language > details > div {
-  inset-inline: auto 0;
-}
-.language summary {
-  border-radius: var(--radius-pill);
-  background: var(--color-background);
-  padding-inline: 8px;
-}
 @media (max-width: 600px) {
   .navbar[data-drawer] .actions {
     gap: 2px;
   }
   .navbar[data-drawer] .brand {
     font-size: 1rem;
-  }
-  .language summary {
-    font-size: var(--font-size-small-caption);
-    padding-inline: 4px;
   }
 }

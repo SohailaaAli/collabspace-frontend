@@ -49,6 +49,39 @@
 .dropdown summary::-webkit-details-marker {
   display: none;
 }
+.dropdown[data-variant='language'] {
+  min-inline-size: 0;
+  font-family: var(--font-family-navigation);
+}
+.dropdown[data-variant='language'] summary {
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  padding-inline: 8px;
+}
+.dropdown[data-variant='language'] .options {
+  inset-inline: auto 0;
+}
+.dropdown[data-variant='language'] summary:hover,
+.dropdown[data-variant='language'] .option:hover:not(:disabled) {
+  background: var(--color-label-background);
+}
+.dropdown summary:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown[data-variant='language'] summary img {
+    transition: transform 150ms ease;
+  }
+}
+@media (max-width: 600px) {
+  .dropdown[data-variant='language'] summary {
+    padding-inline: 4px;
+  }
+  .dropdown[data-variant='language'] .option {
+    min-block-size: 40px;
+  }
+}
 .options {
   position: absolute;
   inset-inline-start: 0;

@@ -66,6 +66,7 @@ export function Modal({
 export type DropdownOption = {
   value: string;
   label: string;
+  lang?: string;
   disabled?: boolean;
 };
 
@@ -74,12 +75,33 @@ type DropdownProps = {
   options: readonly DropdownOption[];
   value?: string;
   onChange: (value: string) => void;
+  variant?: 'language';
 };
 
-export function Dropdown({ label, options, value, onChange }: DropdownProps) {
+export function Dropdown({
+  label,
+  options,
+  value,
+  onChange,
+  variant,
+}: DropdownProps) {
   const details = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
-  const selectedLabel = options.find((option) => option.value === value)?.label;
+  const selected = options.find((option) => option.value === value);
+  useEffect(() => {
+    function dismissOutside(event: PointerEvent) {
+      const element = details.current;
+      if (
+        element?.open &&
+        event.target instanceof Node &&
+        !element.contains(event.target)
+      ) {
+        element.open = false;
+      }
+    }
+    document.addEventListener('pointerdown', dismissOutside);
+    return () => document.removeEventListener('pointerdown', dismissOutside);
+  }, []);
   function closeDropdown() {
     if (details.current) details.current.open = false;
     summary.current?.focus();
@@ -88,23 +110,49 @@ export function Dropdown({ label, options, value, onChange }: DropdownProps) {
     <details
       ref={details}
       className={styles.dropdown}
+      data-variant={variant}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget))
           event.currentTarget.open = false;
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && event.currentTarget.open) {
+        const element = event.currentTarget;
+        if (event.key === 'Escape' && element.open) {
           event.preventDefault();
           closeDropdown();
+          return;
         }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
+          return;
+        if (
+          !element.open &&
+          event.key !== 'ArrowDown' &&
+          event.key !== 'ArrowUp'
+        )
+          return;
+        const choices = Array.from(
+          element.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+        );
+        if (!choices.length) return;
+        event.preventDefault();
+        element.open = true;
+        const current = choices.findIndex(
+          (button) => button === document.activeElement,
+        );
+        const last = choices.length - 1;
+        if (event.key === 'Home') choices[0].focus();
+        else if (event.key === 'End') choices[last].focus();
+        else if (event.key === 'ArrowDown')
+          choices[(current + 1) % choices.length].focus();
+        else choices[current <= 0 ? last : current - 1].focus();
       }}
     >
       <summary
         ref={summary}
-        aria-label={selectedLabel ? label + ': ' + selectedLabel : label}
+        aria-label={selected ? label + ': ' + selected.label : label}
       >
         <img src={chevron} alt="" />
-        {selectedLabel ?? label}
+        <span lang={selected?.lang}>{selected?.label ?? label}</span>
       </summary>
       <div className={styles.options} role="group" aria-label={label}>
         {options.map((option) => (
@@ -119,7 +167,7 @@ export function Dropdown({ label, options, value, onChange }: DropdownProps) {
               closeDropdown();
             }}
           >
-            {option.label}
+            <span lang={option.lang}>{option.label}</span>
             {value === option.value && <img src={check} alt="" />}
           </button>
         ))}

@@ -1,5 +1,4 @@
 ﻿import { useSyncExternalStore } from 'react';
-import { Select } from './ui/controls';
 import { translations } from './translations';
 type Locale = keyof typeof translations;
 const key = 'collabspace.locale';
@@ -51,25 +50,4 @@ export function useLocale() {
     },
     t: (key: keyof typeof translations.en) => translations[locale][key],
   };
-}
-export function LanguageSelect() {
-  const { locale, t } = useLocale();
-  return (
-    <Select
-      value={locale}
-      label={t('language')}
-      variant="compact"
-      onChange={(e) => setLocale(e.currentTarget.value)}
-    >
-      <option value="en" lang="en">
-        English
-      </option>
-      <option value="ar" lang="ar">
-        العربية
-      </option>
-      <option value="fr" lang="fr">
-        Français
-      </option>
-    </Select>
-  );
 }

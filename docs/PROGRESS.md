@@ -83,3 +83,9 @@ When generating translation files from Windows PowerShell, use an explicit UTF-8
 Added standalone Tasks, the Project Tasks tab and a shared localized task creation dialog. The board supports server filters, local search, details, the documented edit and assignment writes, task file upload, and status changes by drag or native selector. Optimistic changes roll back on refusal or unconfirmed results. Task, project and dashboard queries reconcile after writes. See the API and Figma maps for gaps and differences.
 
 Lint, strict typecheck, formatting, 43 tests and the production build passed. Edge captured both boards and creation dialogs in 18 route, locale and viewport combinations at 1440, 768 and 390 pixels. The audit found zero page overflow, encoding artifacts, unexpected requests or console errors. A local intercepted 403 verified an optimistic drag into In Review and restoration to To-do. Screenshots and audit are under ignored .local/phase4c. The run used synthetic transport only.
+
+## Auth language consistency
+
+Reused the Navbar's language control across Sign In, Sign Up, Forgot Password and Reset Password through AuthLayout. One switcher supplies the three languages and shares the existing persisted locale, direction and translations. The shared dropdown supports keyboard selection, visible focus, Escape and outside-pointer dismissal.
+
+Lint, strict typecheck, formatting, all 43 tests and the production build passed. Edge verified 36 auth screen, locale and viewport combinations against the matching Navbar computed styles at 1440, 768 and 390 pixels. The audit confirmed Arabic RTL, selected indicators, viewport fit, keyboard selection, dismissal and persistence after reload. Recovery transport was intercepted locally. Screenshots and audit are under ignored .local/auth-language-qa.

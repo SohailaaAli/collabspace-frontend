@@ -1,8 +1,9 @@
-import { setLocale, useLocale } from '@/shared/locale';
+import { useLocale } from '@/shared/locale';
 import { Link } from 'react-router';
 import notificationIcon from '@/assets/notification.svg';
 import searchIcon from '@/assets/search.svg';
-import { Avatar, Dropdown } from '@/shared/ui';
+import { Avatar } from '@/shared/ui';
+import { LanguageSwitcher } from '@/shared/ui/LanguageSwitcher';
 import styles from './layouts.module.css';
 
 export const navigationLabels = [
@@ -39,7 +40,7 @@ export function Navbar({
   onNotifications,
   profile,
 }: NavbarProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   return (
     <header className={styles.navbar} data-drawer={!!onNavigation || undefined}>
       <Link className={styles.brand} to={brandTo}>
@@ -90,18 +91,7 @@ export function Navbar({
             <img src={notificationIcon} alt="" />
           </button>
         )}
-        <div className={styles.language}>
-          <Dropdown
-            label={t('language')}
-            options={[
-              { value: 'en', label: 'English' },
-              { value: 'ar', label: 'العربية' },
-              { value: 'fr', label: 'Français' },
-            ]}
-            value={locale}
-            onChange={setLocale}
-          />
-        </div>
+        <LanguageSwitcher />
         {onAccount && (
           <button
             type="button"

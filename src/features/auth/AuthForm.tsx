@@ -9,7 +9,7 @@ import lock from '@/assets/lock.svg';
 import user from '@/assets/user.svg';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button, Checkbox, Input } from '@/shared/ui';
-import { LanguageSelect, useLocale } from '@/shared/locale';
+import { useLocale } from '@/shared/locale';
 import { authFailure } from './api';
 import { signInSchema, signUpSchema } from './schemas';
 import { useSession } from './session-context';
@@ -85,7 +85,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   }
 
   return (
-    <AuthLayout variant={mode} languageControl={<LanguageSelect />}>
+    <AuthLayout variant={mode}>
       <form className={styles.form} onSubmit={handleSubmit(submit)} noValidate>
         <header className={styles.heading}>
           <h1>{t(creating ? 'signUp' : 'signIn')}</h1>

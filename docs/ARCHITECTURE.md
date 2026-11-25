@@ -57,3 +57,7 @@ The locale module owns persistence and language updates. The app applies documen
 ## Phase 4C Tasks
 
 The protected Tasks route lazy loads the same task workspace used by the project Tasks tab. The task feature owns schemas, Axios adapters, query keys, forms and board layouts. It reuses the shared modal, resource feedback, controls, translation dictionary and tokens. Drag-and-drop and the status selector share a single mutation, snapshot and restore the current scoped query on failure and invalidate tasks, projects and dashboard when settled. Attachment writes also invalidate files. Native drag is desktop-oriented while the status selector supports keyboard and touch input.
+
+## Shared language switcher
+
+AuthLayout and Navbar both render the shared LanguageSwitcher, which supplies language labels and the current locale to the existing Dropdown. The locale store and application-level document direction remain the source of truth. The language presentation uses the same CSS Module, typography, colors, spacing, chevron and selected indicator in both layouts. The dropdown handles keyboard selection, Escape and outside-pointer dismissal. Sign In, Sign Up and all password recovery steps inherit the switcher through AuthLayout.
