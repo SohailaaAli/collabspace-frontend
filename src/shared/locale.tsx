@@ -33,21 +33,16 @@ export function setLocale(value: string) {
   }
   window.dispatchEvent(new Event(event));
 }
-const englishKeys = new Map(
-  Object.entries(translations.en).map(([key, value]) => [
-    value,
-    key as keyof typeof translations.en,
-  ]),
-);
+export type TranslationKey = keyof typeof translations.en;
+
+export function isTranslationKey(value: string): value is TranslationKey {
+  return Object.hasOwn(translations.en, value);
+}
 
 export function useLocale() {
   const locale = useSyncExternalStore(subscribe, getLocale);
   return {
     locale,
-    localize: (message: string | undefined) => {
-      const key = message && englishKeys.get(message);
-      return key ? translations[locale][key] : message;
-    },
-    t: (key: keyof typeof translations.en) => translations[locale][key],
+    t: (key: TranslationKey) => translations[locale][key],
   };
 }

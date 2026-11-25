@@ -5,14 +5,74 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { fetchDashboard } from '@/features/dashboard/api';
 import { apiClient } from '@/shared/api/client';
 import { setLocale } from '@/shared/locale';
+import { translations } from '@/shared/translations';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { verifySession } from './api';
 import { RecoveryForm } from './RecoveryForm';
 
 afterEach(() => {
   cleanup();
+  setLocale('en');
   vi.restoreAllMocks();
   localStorage.clear();
+});
+
+it('retranslates recovery validation in place and keeps the current reset step', async () => {
+  const post = vi
+    .spyOn(apiClient, 'post')
+    .mockResolvedValueOnce({
+      data: { success: true, data: { expires_in_minutes: 10 } },
+    })
+    .mockResolvedValueOnce({ data: { success: true } });
+  const { container } = render(
+    <MemoryRouter>
+      <RecoveryForm />
+    </MemoryRouter>,
+  );
+  const trigger = container.querySelector('summary')!;
+  fireEvent.click(
+    screen.getByRole('button', { name: translations.en.continue }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    translations.en.invalidEmail,
+  );
+  fireEvent.click(trigger);
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
+    }),
+  );
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    translations.ar.invalidEmail,
+  );
+  fireEvent.change(screen.getByLabelText(translations.ar.email), {
+    target: { value: 'person@example.test' },
+  });
+  fireEvent.click(
+    screen.getByRole('button', { name: translations.ar.continue }),
+  );
+  const otp = await screen.findByLabelText(translations.ar.code);
+  expect(otp).toHaveAttribute('dir', 'ltr');
+  fireEvent.change(otp, { target: { value: '012345' } });
+  fireEvent.click(
+    screen.getByRole('button', { name: translations.ar.continue }),
+  );
+  await screen.findByRole('heading', { name: translations.ar.newPassword });
+  fireEvent.click(
+    screen.getByRole('button', { name: translations.ar.continue }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    translations.ar.invalidPassword,
+  );
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole('button', { name: 'Fran\u00e7ais' }));
+  expect(
+    screen.getByRole('heading', { name: translations.fr.newPassword }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    translations.fr.invalidPassword,
+  );
+  expect(post).toHaveBeenCalledTimes(2);
 });
 
 it('accepts the sanitized identity and preserves nullable profile fields', async () => {

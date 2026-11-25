@@ -1,4 +1,4 @@
-﻿import { isAxiosError } from 'axios';
+import { isAxiosError } from 'axios';
 import { apiClient } from '@/shared/api/client';
 import { fieldErrorsSchema, tokenResponseSchema } from './schemas';
 import type { SignInValues, SignUpValues } from './schemas';
@@ -75,21 +75,21 @@ export function authFailure(error: unknown, mode: 'sign-in' | 'sign-up') {
       : null;
   const message =
     error instanceof AuthContractError
-      ? error.message
+      ? ('sessionContract' as const)
       : error instanceof AuthBusyError
-        ? 'An authentication request is already in progress.'
+        ? 'authBusy'
         : status === 429
-          ? 'Too many attempts. Wait a moment and try again.'
+          ? 'authRate'
           : status === 403
-            ? 'The server denied access to this account.'
+            ? 'accountDenied'
             : status === 401 && mode === 'sign-in'
-              ? 'The email or password was not accepted.'
+              ? 'badCredentials'
               : status === 422
-                ? 'Check your details and try again.'
+                ? 'checkDetails'
                 : isAxiosError(error) && !error.response
-                  ? 'Unable to reach the server. Check your connection and try again.'
+                  ? 'authNetwork'
                   : mode === 'sign-up'
-                    ? 'We could not confirm your registration. If your account was created, try signing in.'
-                    : 'Unable to sign in. Try again.';
+                    ? 'registerFailed'
+                    : 'loginFailed';
   return { message, fields: fields?.success ? fields.data.errors : {} };
 }

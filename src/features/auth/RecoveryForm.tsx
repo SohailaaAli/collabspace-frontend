@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button, Input } from '@/shared/ui';
 import { useLocale } from '@/shared/locale';
+import type { TranslationKey } from '@/shared/locale';
 import { requestReset, resetPassword, verifyReset } from './recovery-api';
 import styles from './auth.module.css';
 
@@ -17,19 +18,19 @@ export function RecoveryForm() {
   const [identity, setIdentity] = useState({ email: '', otp: '' });
   const [expires, setExpires] = useState<number>();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<TranslationKey>();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || step === 'done') return;
     const values = new FormData(event.currentTarget);
-    setError('');
+    setError(undefined);
     setBusy(true);
     try {
       if (step === 'email') {
         const email = z.email().safeParse(String(values.get('email')).trim());
         if (!email.success) {
-          setError(t('invalidEmail'));
+          setError('invalidEmail');
           return;
         }
         const result = await requestReset(email.data);
@@ -39,7 +40,7 @@ export function RecoveryForm() {
       } else if (step === 'code') {
         const otp = String(values.get('otp')).trim();
         if (!/^\d{6}$/.test(otp)) {
-          setError(t('invalidCode'));
+          setError('invalidCode');
           return;
         }
         await verifyReset(identity.email, otp);
@@ -49,7 +50,7 @@ export function RecoveryForm() {
         const password = String(values.get('password'));
         const confirmation = String(values.get('confirmation'));
         if (password.length < 8 || password !== confirmation) {
-          setError(t('invalidPassword'));
+          setError('invalidPassword');
           return;
         }
         await resetPassword(
@@ -65,10 +66,10 @@ export function RecoveryForm() {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       setError(
         status === 429
-          ? t('rateLimit')
+          ? 'rateLimit'
           : status === 422 && step !== 'email'
-            ? t('resetRejected')
-            : t('resetFailed'),
+            ? 'resetRejected'
+            : 'resetFailed',
       );
     } finally {
       setBusy(false);
@@ -94,6 +95,7 @@ export function RecoveryForm() {
             name="email"
             label={t('email')}
             type="email"
+            dir="auto"
             autoComplete="email"
           />
         )}
@@ -102,16 +104,17 @@ export function RecoveryForm() {
             <p role="status">
               {t('sent')}{' '}
               {expires !== undefined && (
-                <span>
+                <bdi dir={locale === 'ar' ? 'rtl' : 'ltr'}>
                   ({new Intl.NumberFormat(locale).format(expires)}{' '}
                   {t('minutes')})
-                </span>
+                </bdi>
               )}
             </p>
             <Input
               name="otp"
               label={t('code')}
               inputMode="numeric"
+              dir="ltr"
               autoComplete="one-time-code"
               maxLength={6}
             />
@@ -135,7 +138,7 @@ export function RecoveryForm() {
         )}
         {error && (
           <p role="alert" className={styles.notice}>
-            {error}
+            {t(error)}
           </p>
         )}
         {step !== 'done' && (
@@ -148,7 +151,7 @@ export function RecoveryForm() {
             variant="outline"
             onClick={() => {
               setIdentity({ email: '', otp: '' });
-              setError('');
+              setError(undefined);
               setStep('email');
             }}
           >

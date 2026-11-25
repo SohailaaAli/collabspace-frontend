@@ -8,7 +8,7 @@ export type SessionStatus =
 
 export type SessionContextValue = {
   status: SessionStatus;
-  notice?: string;
+  notice?: 'sessionUnauthorized' | 'sessionExpired' | 'revokeFailed';
   profile?: SessionProfile;
   signIn: (values: SignInValues) => Promise<void>;
   signUp: (values: SignUpValues) => Promise<void>;

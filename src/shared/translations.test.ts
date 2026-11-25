@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { translations } from './translations';
 
 describe('translation encoding', () => {
+  it('provides every English key in Arabic and French', () => {
+    const keys = Object.keys(translations.en).sort();
+    for (const locale of ['ar', 'fr'] as const) {
+      expect(Object.keys(translations[locale]).sort(), locale).toEqual(keys);
+      for (const [key, value] of Object.entries(translations[locale])) {
+        expect(value.trim(), key).not.toBe('');
+      }
+    }
+  });
+
   it('keeps Arabic script in every translated label', () => {
     for (const [key, value] of Object.entries(translations.ar)) {
       expect(value, key).toMatch(/\p{Script=Arabic}/u);

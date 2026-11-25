@@ -73,6 +73,8 @@
     accountDenied: 'The server denied access to this account.',
     badCredentials: 'The email or password was not accepted.',
     checkDetails: 'Check your details and try again.',
+    emailTaken: 'Email is already in use.',
+    fieldRejected: 'The server rejected this value. Check it and try again.',
     authNetwork:
       'Unable to reach the server. Check your connection and try again.',
     registerFailed:
@@ -273,6 +275,8 @@
     accountDenied: 'رفض الخادم الوصول إلى الحساب.',
     badCredentials: 'لم يُقبل البريد الإلكتروني أو كلمة المرور.',
     checkDetails: 'تحقق من بياناتك وحاول مجددًا.',
+    emailTaken: 'البريد الإلكتروني مستخدم بالفعل.',
+    fieldRejected: 'رفض الخادم هذه القيمة. تحقق منها وحاول مجددًا.',
     authNetwork: 'تعذر الاتصال بالخادم. تحقق من اتصالك وحاول مجددًا.',
     registerFailed: 'تعذر تأكيد التسجيل. إذا أُنشئ حسابك، حاول تسجيل الدخول.',
     loginFailed: 'تعذر تسجيل الدخول. حاول مجددًا.',
@@ -367,8 +371,8 @@
     register: 'إنشاء حساب',
     welcome: 'مرحبًا بعودتك!',
     connect: 'تواصل مع كل تطبيق!',
-    google: 'المتابعة باستخدام Google',
-    googlePending: 'تسجيل الدخول عبر Google بانتظار التحقق.',
+    google: 'المتابعة باستخدام \u2066Google\u2069',
+    googlePending: 'تسجيل الدخول عبر \u2066Google\u2069 بانتظار التحقق.',
     or: 'أو',
     name: 'الاسم الكامل',
     email: 'البريد الإلكتروني',
@@ -469,6 +473,9 @@
     accountDenied: 'Le serveur a refusé l’accès au compte.',
     badCredentials: 'L’adresse e-mail ou le mot de passe est incorrect.',
     checkDetails: 'Vérifiez vos informations et réessayez.',
+    emailTaken: 'Cette adresse e-mail est déjà utilisée.',
+    fieldRejected:
+      'Le serveur a refusé cette valeur. Vérifiez-la et réessayez.',
     authNetwork:
       'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.',
     registerFailed:

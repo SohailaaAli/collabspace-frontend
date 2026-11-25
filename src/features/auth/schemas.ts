@@ -1,7 +1,7 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 
-const email = z.string().trim().pipe(z.email('Enter a valid email address.'));
-const password = z.string().min(1, 'Enter your password.');
+const email = z.string().trim().pipe(z.email('invalidEmail'));
+const password = z.string().min(1, 'passwordRequired');
 
 export const signInSchema = z.object({
   email,
@@ -11,15 +11,15 @@ export const signInSchema = z.object({
 
 export const signUpSchema = z
   .object({
-    name: z.string().trim().min(1, 'Enter your full name.'),
+    name: z.string().trim().min(1, 'nameRequired'),
     email,
-    password: z.string().min(8, 'Use at least 8 characters.'),
-    password_confirmation: z.string().min(1, 'Confirm your password.'),
+    password: z.string().min(8, 'passwordMin'),
+    password_confirmation: z.string().min(1, 'confirmRequired'),
     remember: z.boolean(),
   })
   .refine((value) => value.password === value.password_confirmation, {
     path: ['password_confirmation'],
-    message: 'Passwords must match.',
+    message: 'passwordMatch',
   });
 
 export type SignInValues = z.infer<typeof signInSchema>;

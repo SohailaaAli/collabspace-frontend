@@ -9,7 +9,7 @@ import lock from '@/assets/lock.svg';
 import user from '@/assets/user.svg';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button, Checkbox, Input } from '@/shared/ui';
-import { useLocale } from '@/shared/locale';
+import { isTranslationKey, useLocale } from '@/shared/locale';
 import { authFailure } from './api';
 import { signInSchema, signUpSchema } from './schemas';
 import { useSession } from './session-context';
@@ -24,7 +24,7 @@ type Fields = {
 };
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
-  const { t, localize } = useLocale();
+  const { t } = useLocale();
   const creating = mode === 'sign-up';
   const { signIn, signUp, notice } = useSession();
   const [pending, setPending] = useState<'google'>();
@@ -46,6 +46,11 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     },
   });
   const password = useWatch({ control, name: 'password' });
+  const alert = errors.root?.server?.message ?? notice;
+
+  function translatedError(key?: string) {
+    if (key) return t(isTranslationKey(key) ? key : 'checkDetails');
+  }
 
   async function submit(values: Fields) {
     clearErrors();
@@ -76,7 +81,18 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       for (const key of fields) {
         const message = failure.fields[key]?.[0];
         if (message) {
-          setError(key, { type: 'server', message }, { shouldFocus: first });
+          const errorKey =
+            key === 'email' &&
+            /^(?:email is already in use|the email has already been taken)\.?$/i.test(
+              message.trim(),
+            )
+              ? 'emailTaken'
+              : 'fieldRejected';
+          setError(
+            key,
+            { type: 'server', message: errorKey },
+            { shouldFocus: first },
+          );
           first = false;
         }
       }
@@ -89,11 +105,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       <form className={styles.form} onSubmit={handleSubmit(submit)} noValidate>
         <header className={styles.heading}>
           <h1>{t(creating ? 'signUp' : 'signIn')}</h1>
-          <p>
-            {creating
-              ? 'Connect with every application!'
-              : 'Welcome back, you’ve been missed!'}
-          </p>
+          <p>{t(creating ? 'connect' : 'welcome')}</p>
         </header>
         <Button
           variant="provider"
@@ -120,17 +132,18 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             autoComplete="name"
             placeholder={t('name')}
             startIcon={<img src={user} alt="" />}
-            error={localize(errors.name?.message)}
+            error={translatedError(errors.name?.message)}
             {...register('name')}
           />
         )}
         <Input
           label={t('email')}
           type="email"
+          dir="auto"
           autoComplete="email"
           placeholder={t('emailHint')}
           startIcon={<img src={emailIcon} alt="" />}
-          error={localize(errors.email?.message)}
+          error={translatedError(errors.email?.message)}
           {...register('email')}
         />
         <Input
@@ -139,7 +152,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           autoComplete={creating ? 'new-password' : 'current-password'}
           placeholder={t('password')}
           startIcon={<img src={lock} alt="" />}
-          error={localize(errors.password?.message)}
+          error={translatedError(errors.password?.message)}
           {...register('password')}
         />
         {creating && !!password && (
@@ -149,7 +162,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             autoComplete="new-password"
             placeholder={t('confirm')}
             startIcon={<img src={lock} alt="" />}
-            error={localize(errors.password_confirmation?.message)}
+            error={translatedError(errors.password_confirmation?.message)}
             {...register('password_confirmation')}
           />
         )}
@@ -164,9 +177,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         <div id={pendingId} role="status" hidden={!pending}>
           {pending ? t('googlePending') : null}
         </div>
-        {(errors.root?.server?.message || notice) && (
+        {alert && (
           <p className={styles.notice} role="alert">
-            {localize(errors.root?.server?.message ?? notice)}
+            {translatedError(alert)}
           </p>
         )}
         <Button
@@ -178,7 +191,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           {t(isSubmitting ? 'working' : creating ? 'register' : 'login')}
         </Button>
         <p>
-          {creating ? 'Already have an account?' : 'Don’t have an account yet?'}{' '}
+          {t(creating ? 'haveAccount' : 'noAccount')}{' '}
           <Link to={creating ? '/sign-in' : '/sign-up'}>
             {t(creating ? 'signIn' : 'signUp')}
           </Link>

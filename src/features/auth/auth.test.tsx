@@ -12,6 +12,8 @@ import type { AxiosAdapter } from 'axios';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/client';
+import { setLocale } from '@/shared/locale';
+import { translations } from '@/shared/translations';
 import { AuthForm } from './AuthForm';
 import { GuestOnly, RequireSession } from './RouteGuards';
 import { SessionProvider } from './SessionProvider';
@@ -111,11 +113,59 @@ async function fillSignIn() {
 
 afterEach(() => {
   cleanup();
+  setLocale('en');
   sessionStorage.clear();
   localStorage.clear();
   queries.clear();
   apiClient.defaults.adapter = adapter;
 });
+
+it.each([
+  {
+    route: 'sign-in',
+    title: 'signIn',
+    subtitle: 'welcome',
+    prompt: 'noAccount',
+    submit: 'login',
+  },
+  {
+    route: 'sign-up',
+    title: 'signUp',
+    subtitle: 'connect',
+    prompt: 'haveAccount',
+    submit: 'register',
+  },
+] as const)(
+  'translates all $route copy and existing validation after switching',
+  async ({ route, title, subtitle, prompt, submit }) => {
+    const requests = useAdapter(() => undefined);
+    const { container } = renderRoutes('/' + route);
+    await screen.findByRole('heading', { name: translations.en[title] });
+    fireEvent.click(
+      screen.getByRole('button', { name: translations.en[submit] }),
+    );
+    await screen.findByText(translations.en.invalidEmail);
+
+    for (const [locale, label] of [
+      ['ar', '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],
+      ['fr', 'Fran\u00e7ais'],
+      ['en', 'English'],
+    ] as const) {
+      fireEvent.click(container.querySelector('summary')!);
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      const copy = translations[locale];
+      expect(
+        screen.getByRole('heading', { name: copy[title] }),
+      ).toBeInTheDocument();
+      expect(screen.getByText(copy[subtitle])).toBeInTheDocument();
+      expect(screen.getByText(copy[prompt])).toBeInTheDocument();
+      expect(screen.getByLabelText(copy.email)).toHaveAccessibleDescription(
+        copy.invalidEmail,
+      );
+    }
+    expect(requests).not.toHaveBeenCalled();
+  },
+);
 
 it('validates registration confirmation and the documented token path', () => {
   const result = signUpSchema.safeParse({

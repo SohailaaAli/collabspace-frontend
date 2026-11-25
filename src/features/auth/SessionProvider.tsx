@@ -1,4 +1,4 @@
-﻿import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -15,7 +15,7 @@ import {
 import type { SignInValues, SignUpValues } from './schemas';
 import { SessionContext } from './session-context';
 import type { SessionProfile } from './profile';
-import type { SessionStatus } from './session-context';
+import type { SessionContextValue, SessionStatus } from './session-context';
 import {
   clearSession,
   readSession,
@@ -30,10 +30,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signingIn = useRef(false);
   const [status, setStatus] = useState<SessionStatus>('checking');
   const [profile, setProfile] = useState<SessionProfile>();
-  const [notice, setNotice] = useState<string>();
+  const [notice, setNotice] = useState<SessionContextValue['notice']>();
 
   const becomeGuest = useCallback(
-    (message?: string, removeStored = true) => {
+    (message?: SessionContextValue['notice'], removeStored = true) => {
       activeRequest.current?.abort();
       token.current = null;
       setProfile(undefined);
@@ -66,8 +66,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setStatus('authenticated');
     } catch (error) {
       if (controller.signal.aborted) return;
-      if (isAccessDenied(error))
-        becomeGuest('Your session is no longer authorized. Sign in again.');
+      if (isAccessDenied(error)) becomeGuest('sessionUnauthorized');
       else setStatus('unavailable');
     }
   }, [becomeGuest, queryClient]);
@@ -109,7 +108,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           error.config?.headers.get('Authorization') ===
             'Bearer ' + token.current
         )
-          becomeGuest('Your session expired. Sign in again.');
+          becomeGuest('sessionExpired');
         return Promise.reject(error);
       },
     );
@@ -163,9 +162,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await revokeSession(previous);
     } catch (error) {
       if (!isUnauthorized(error) && !token.current && !signingIn.current) {
-        setNotice(
-          'Signed out on this device. Server sign-out could not be confirmed.',
-        );
+        setNotice('revokeFailed');
       }
     }
   }
