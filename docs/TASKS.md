@@ -37,3 +37,7 @@ Obtain sanitized non-empty dashboard response samples, especially timeline point
 ## Phase 4B handoff
 
 Request sanitized populated project, overview, team and file responses with IDs, field types, pagination and permission examples. Confirm role representation for creation and project-file membership before enabling deletion. Then connect verified rows and evaluate Phase 4C Kanban contracts under separate authorization.
+
+## Pre-4C QA handoff
+
+Capture the sanitized real dashboard response if any section remains unmapped after deploying the corrected build. Confirm populated project, team and file response fields and permissions before wiring those rows. Phase 4C remains outside this checkpoint.

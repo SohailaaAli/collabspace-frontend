@@ -119,7 +119,8 @@
 }
 .skip {
   position: absolute;
-  inset: 8px auto auto 8px;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
   z-index: 3;
   padding: 8px;
   background: var(--color-white);
@@ -289,5 +290,29 @@
   .authMain {
     margin-block-start: 0;
     align-items: start;
+  }
+}
+
+.language {
+  min-inline-size: 0;
+}
+.language > details > div {
+  inset-inline: auto 0;
+}
+.language summary {
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  padding-inline: 8px;
+}
+@media (max-width: 600px) {
+  .navbar[data-drawer] .actions {
+    gap: 2px;
+  }
+  .navbar[data-drawer] .brand {
+    font-size: 1rem;
+  }
+  .language summary {
+    font-size: var(--font-size-small-caption);
+    padding-inline: 4px;
   }
 }

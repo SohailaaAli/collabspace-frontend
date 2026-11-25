@@ -10,7 +10,7 @@ import { requestReset, resetPassword, verifyReset } from './recovery-api';
 import styles from './auth.module.css';
 
 export function RecoveryForm() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [step, setStep] = useState<'email' | 'code' | 'password' | 'done'>(
     'email',
   );
@@ -101,7 +101,12 @@ export function RecoveryForm() {
           <>
             <p role="status">
               {t('sent')}{' '}
-              {expires !== undefined && <span>({expires} min)</span>}
+              {expires !== undefined && (
+                <span>
+                  ({new Intl.NumberFormat(locale).format(expires)}{' '}
+                  {t('minutes')})
+                </span>
+              )}
             </p>
             <Input
               name="otp"

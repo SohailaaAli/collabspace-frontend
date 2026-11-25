@@ -1,7 +1,8 @@
-﻿import { Link } from 'react-router';
+import { setLocale, useLocale } from '@/shared/locale';
+import { Link } from 'react-router';
 import notificationIcon from '@/assets/notification.svg';
 import searchIcon from '@/assets/search.svg';
-import { Avatar } from '@/shared/ui';
+import { Avatar, Dropdown } from '@/shared/ui';
 import styles from './layouts.module.css';
 
 export const navigationLabels = [
@@ -38,19 +39,20 @@ export function Navbar({
   onNotifications,
   profile,
 }: NavbarProps) {
+  const { t, locale } = useLocale();
   return (
     <header className={styles.navbar} data-drawer={!!onNavigation || undefined}>
       <Link className={styles.brand} to={brandTo}>
         Collabspace
       </Link>
-      <nav className={styles.navigation} aria-label="Workspace">
+      <nav className={styles.navigation} aria-label={t('workspace')}>
         {items.map(({ label, to }) => (
           <Link
-            key={label}
+            key={t(label)}
             to={to}
             aria-current={active === label ? 'page' : undefined}
           >
-            {label}
+            {t(label)}
           </Link>
         ))}
       </nav>
@@ -62,45 +64,57 @@ export function Navbar({
             aria-haspopup="dialog"
             onClick={onNavigation}
           >
-            Menu
+            {t('menu')}
           </button>
         )}
         {onSearch && (
           <button
             type="button"
             className={styles.search}
-            aria-label="Search"
+            aria-label={t('search')}
             onClick={onSearch}
           >
             <span className={styles.searchIcon}>
               <img src={searchIcon} alt="" />
             </span>
-            <span>Search</span>
+            <span>{t('search')}</span>
           </button>
         )}
         {onNotifications && (
           <button
             type="button"
             className={styles.notifications}
-            aria-label="Notifications"
+            aria-label={t('notifications')}
             onClick={onNotifications}
           >
             <img src={notificationIcon} alt="" />
           </button>
         )}
+        <div className={styles.language}>
+          <Dropdown
+            label={t('language')}
+            options={[
+              { value: 'en', label: 'English' },
+              { value: 'ar', label: 'العربية' },
+              { value: 'fr', label: 'Français' },
+            ]}
+            value={locale}
+            onChange={setLocale}
+          />
+        </div>
         {onAccount && (
           <button
             type="button"
             className={styles.profileButton}
             aria-haspopup="dialog"
-            aria-label="Account"
+            aria-label={t('account')}
             onClick={onAccount}
           >
             <span className={styles.profileLabel}>
-              {identity?.name ?? 'Account'}
+              {identity?.name ?? t('account')}
             </span>
             <Avatar
-              name={identity?.name ?? 'Account'}
+              name={identity?.name ?? t('account')}
               src={identity?.avatarSrc}
               decorative
             />

@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+import { useLocale } from '@/shared/locale';
+import { useState } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import styles from './display.module.css';
 
@@ -61,10 +62,11 @@ export function Card({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
   );
 }
 
-export function Spinner({ label = 'Loading' }: { label?: string }) {
+export function Spinner({ label }: { label?: string }) {
+  const { t } = useLocale();
   return (
     <span className={styles.spinner} role="status">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? t('loading')}</span>
     </span>
   );
 }

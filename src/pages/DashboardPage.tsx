@@ -1,6 +1,6 @@
 ﻿import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { fetchDashboard } from '@/features/dashboard/api';
+import { DashboardRejection, fetchDashboard } from '@/features/dashboard/api';
 import { DashboardView } from '@/features/dashboard/DashboardView';
 
 export function DashboardPage() {
@@ -16,12 +16,23 @@ export function DashboardPage() {
     : dashboard.isError
       ? { kind: forbidden ? ('forbidden' as const) : ('error' as const) }
       : dashboard.data;
+  const status = isAxiosError(dashboard.error)
+    ? dashboard.error.response?.status
+    : undefined;
+  const recoverable =
+    state.kind === 'error' &&
+    !(dashboard.error instanceof DashboardRejection) &&
+    (status === undefined || status === 408 || status >= 500);
   return (
     <DashboardView
       state={state}
-      retry={() => {
-        void dashboard.refetch();
-      }}
+      retry={
+        recoverable
+          ? () => {
+              void dashboard.refetch();
+            }
+          : undefined
+      }
     />
   );
 }

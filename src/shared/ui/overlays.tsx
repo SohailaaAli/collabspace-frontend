@@ -1,4 +1,5 @@
-﻿import { useEffect, useId, useRef, useState } from 'react';
+import { useLocale } from '@/shared/locale';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import close from '@/assets/close.svg';
 import chevron from '@/assets/chevron.svg';
@@ -21,6 +22,7 @@ export function Modal({
   onClose,
   placement = 'center',
 }: ModalProps) {
+  const { t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -49,7 +51,7 @@ export function Modal({
           <Button
             variant="secondary"
             iconOnly
-            aria-label="Close dialog"
+            aria-label={t('close')}
             onClick={onClose}
           >
             <img src={close} alt="" />

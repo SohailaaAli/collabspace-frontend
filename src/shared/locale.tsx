@@ -1,5 +1,5 @@
 ﻿import { useSyncExternalStore } from 'react';
-import { Select } from '@/shared/ui';
+import { Select } from './ui/controls';
 import { translations } from './translations';
 type Locale = keyof typeof translations;
 const key = 'collabspace.locale';
@@ -24,10 +24,31 @@ function subscribe(listener: () => void) {
     window.removeEventListener('storage', listener);
   };
 }
+export function setLocale(value: string) {
+  if (value !== 'en' && value !== 'ar' && value !== 'fr') return;
+  fallback = value;
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* Storage is optional. */
+  }
+  window.dispatchEvent(new Event(event));
+}
+const englishKeys = new Map(
+  Object.entries(translations.en).map(([key, value]) => [
+    value,
+    key as keyof typeof translations.en,
+  ]),
+);
+
 export function useLocale() {
   const locale = useSyncExternalStore(subscribe, getLocale);
   return {
     locale,
+    localize: (message: string | undefined) => {
+      const key = message && englishKeys.get(message);
+      return key ? translations[locale][key] : message;
+    },
     t: (key: keyof typeof translations.en) => translations[locale][key],
   };
 }
@@ -38,17 +59,7 @@ export function LanguageSelect() {
       value={locale}
       label={t('language')}
       variant="compact"
-      onChange={(e) => {
-        const value = e.currentTarget.value;
-        if (value !== 'en' && value !== 'ar' && value !== 'fr') return;
-        fallback = value;
-        try {
-          localStorage.setItem(key, value);
-        } catch {
-          /* Browser storage is optional. */
-        }
-        window.dispatchEvent(new Event(event));
-      }}
+      onChange={(e) => setLocale(e.currentTarget.value)}
     >
       <option value="en" lang="en">
         English

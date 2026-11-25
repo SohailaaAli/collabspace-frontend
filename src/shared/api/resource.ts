@@ -42,3 +42,9 @@ export function mutationResult({
 export function forbidden(error: unknown) {
   return isAxiosError(error) && error.response?.status === 403;
 }
+
+export function recoverable(error: unknown) {
+  if (!isAxiosError(error)) return false;
+  const status = error.response?.status;
+  return !status || status === 408 || status >= 500;
+}

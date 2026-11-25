@@ -1,24 +1,26 @@
-﻿import { Link, useLocation } from 'react-router';
+import { useLocale } from '@/shared/locale';
+import { Link, useLocation } from 'react-router';
 import { workspaceItems } from '@/layouts/AuthenticatedLayout';
 import { Card, StateMessage } from '@/shared/ui';
 
 export function WorkspaceDestinationPage() {
+  const { t } = useLocale();
   const { pathname } = useLocation();
   const title =
     workspaceItems.find((item) => item.to === pathname)?.label ??
     (pathname === '/files'
-      ? 'Files'
+      ? 'projectFiles'
       : pathname === '/teams'
-        ? 'Teams'
-        : 'Workspace');
+        ? 'projectTeams'
+        : 'workspace');
   return (
     <Card>
-      <h1>{title}</h1>
+      <h1>{t(title)}</h1>
       <StateMessage
         kind="empty"
-        title="This workspace area is pending"
-        description="The dashboard is available in this phase."
-        action={<Link to="/">Back to dashboard</Link>}
+        title={t('areaPending')}
+        description={t('dashboardAvailable')}
+        action={<Link to="/">{t('backDashboard')}</Link>}
       />
     </Card>
   );

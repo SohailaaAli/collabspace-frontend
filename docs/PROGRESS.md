@@ -65,3 +65,9 @@ Verification passed lint, strict typecheck, formatting, 26 tests in five files a
 Added protected project listing with URL-backed filters and page requests, basic project creation, overview and linked Tasks, Teams and Files tabs. Wired documented team assignment and removal, project file upload and binary download. Added chart parsing with future markers, translations and lazy loading. Missing populated response contracts remain explicit blockers. Verification uses local synthetic transport only.
 
 The browser audit captured the project routes and create dialog at 1440 and 390 pixels. It recorded no page-level overflow, console errors, live requests or mutations. The dashboard chart capture used verified-type synthetic timeline points. Format scripts target project source, docs, public files and root configuration to avoid locked local browser profiles.
+
+## Pre-4C QA correction
+
+Moved locale selection to the Navbar, localized implemented app UI in English, Arabic and French and added locale-aware dashboard and project formatting. Fixed all-or-nothing dashboard decoding, verified zero and nullable fixtures and limited Retry to recoverable requests.
+
+The browser matrix passed 54 route, locale and viewport combinations across English, Arabic and French at 1440 and 390 pixels. The audit verified document language and direction, no page-level horizontal overflow, dropdown open and Escape focus return, and zero console errors or live traffic. Screenshots and the audit are under ignored local storage. Repaired replacement question marks in the Arabic and French dictionary. Lint, typecheck, 34 tests, format checks and the production build passed.

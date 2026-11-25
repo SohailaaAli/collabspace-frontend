@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
-import { LanguageSelect } from '@/shared/locale';
+import { useLocale } from '@/shared/locale';
 import { avatarSource } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/session-context';
 import { Button, Input, Modal, StateMessage } from '@/shared/ui';
@@ -22,14 +22,18 @@ export const workspaceItems = navigationLabels.map((label, index) => ({
 }));
 type Panel = 'navigation' | 'search' | 'notifications' | 'account';
 
-const titles: Record<Panel, string> = {
-  navigation: 'Workspace navigation',
-  search: 'Search navigation',
-  notifications: 'Notifications',
-  account: 'Account',
+const titles: Record<
+  Panel,
+  'navigation' | 'searchNavigation' | 'notifications' | 'account'
+> = {
+  navigation: 'navigation',
+  search: 'searchNavigation',
+  notifications: 'notifications',
+  account: 'account',
 };
 
 export function AuthenticatedLayout() {
+  const { t, locale } = useLocale();
   const { signOut, profile } = useSession();
   const location = useLocation();
   const [panel, setPanel] = useState<Panel>();
@@ -46,7 +50,9 @@ export function AuthenticatedLayout() {
   const links =
     panel === 'search'
       ? workspaceItems.filter((item) =>
-          item.label.toLowerCase().includes(search.trim().toLowerCase()),
+          t(item.label)
+            .toLocaleLowerCase(locale)
+            .includes(search.trim().toLocaleLowerCase(locale)),
         )
       : workspaceItems;
 
@@ -75,12 +81,12 @@ export function AuthenticatedLayout() {
       <Modal
         open={!!panel}
         placement={panel === 'navigation' ? 'start' : 'center'}
-        title={panel ? titles[panel] : 'Workspace'}
+        title={t(panel ? titles[panel] : 'workspace')}
         onClose={() => setPanel(undefined)}
       >
         {panel === 'search' && (
           <Input
-            label="Find a workspace page"
+            label={t('findPage')}
             type="search"
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
@@ -88,11 +94,9 @@ export function AuthenticatedLayout() {
           />
         )}
         {(panel === 'search' || panel === 'navigation') && (
-          <aside className={styles.drawer} aria-label="Workspace sidebar">
+          <aside className={styles.drawer} aria-label={t('sidebar')}>
             <nav
-              aria-label={
-                panel === 'search' ? 'Matching pages' : 'Workspace pages'
-              }
+              aria-label={t(panel === 'search' ? 'matching' : 'workspacePages')}
             >
               {links.map((item) => (
                 <Link
@@ -101,21 +105,20 @@ export function AuthenticatedLayout() {
                   aria-current={active === item.label ? 'page' : undefined}
                   onClick={() => setPanel(undefined)}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               ))}
             </nav>
-            {!links.length && <p role="status">No matching workspace pages.</p>}
+            {!links.length && <p role="status">{t('noMatch')}</p>}
           </aside>
         )}
         {panel === 'notifications' && (
           <StateMessage
             kind="empty"
-            title="Notifications are pending"
-            description="The notification feed is awaiting a verified response contract."
+            title={t('notificationPending')}
+            description={t('notificationContract')}
           />
         )}
-        {panel === 'account' && <LanguageSelect />}
         {panel === 'account' && (
           <Button
             variant="outline"
@@ -124,7 +127,7 @@ export function AuthenticatedLayout() {
               void signOut();
             }}
           >
-            Sign out
+            {t('signOut')}
           </Button>
         )}
       </Modal>

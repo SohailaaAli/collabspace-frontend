@@ -1,4 +1,5 @@
-﻿import '@testing-library/jest-dom/vitest';
+﻿import { setLocale } from '@/shared/locale';
+import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   cleanup,
@@ -194,4 +195,24 @@ it('keeps search local and routes account sign-out through the session provider'
     ),
   );
   expect(signOut).toHaveBeenCalledOnce();
+});
+
+it('switches the Navbar language with the dropdown without opening Account', () => {
+  renderShell();
+  const summary = document.querySelector('header details summary');
+  expect(summary).not.toBeNull();
+  fireEvent.click(summary!);
+  try {
+    const french = screen.getByRole('radio', { name: 'Français' });
+    fireEvent.keyDown(french, { key: 'Enter' });
+    expect(localStorage.getItem('collabspace.locale')).toBe('fr');
+    expect(
+      screen.getByRole('link', { name: 'Tableau de bord' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(summary).toHaveFocus();
+  } finally {
+    setLocale('en');
+    localStorage.removeItem('collabspace.locale');
+  }
 });

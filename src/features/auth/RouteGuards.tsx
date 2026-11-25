@@ -1,28 +1,30 @@
-﻿import { Navigate, Outlet } from 'react-router';
+import { useLocale } from '@/shared/locale';
+import { Navigate, Outlet } from 'react-router';
 import { Button, StateMessage } from '@/shared/ui';
 import { useSession } from './session-context';
 
 function SessionStatus() {
+  const { t } = useLocale();
   const { status, retry, signOut } = useSession();
   return (
     <main>
       {status === 'checking' ? (
-        <StateMessage kind="loading" title="Checking your session" />
+        <StateMessage kind="loading" title={t('checking')} />
       ) : (
         <StateMessage
           kind="error"
-          title="Unable to verify your session."
-          description="Check your connection and try again."
+          title={t('verifyFailed')}
+          description={t('checkConnection')}
           action={
             <>
-              <Button onClick={retry}>Try again</Button>{' '}
+              <Button onClick={retry}>{t('retry')}</Button>{' '}
               <Button
                 variant="outline"
                 onClick={() => {
                   void signOut();
                 }}
               >
-                Sign in again
+                {t('signAgain')}
               </Button>
             </>
           }

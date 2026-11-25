@@ -1,4 +1,4 @@
-﻿import { forbidden } from '@/shared/api/resource';
+﻿import { forbidden, recoverable } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
 import { Button } from './controls';
 import { StateMessage } from './display';
@@ -24,7 +24,7 @@ export function ResourceFeedback({
         kind="error"
         title={t(denied ? 'accessDenied' : 'loadFailed')}
         action={
-          !denied && (
+          recoverable(query.error) && (
             <Button
               variant="outline"
               onClick={() => {

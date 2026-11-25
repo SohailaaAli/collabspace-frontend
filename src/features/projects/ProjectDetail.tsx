@@ -21,7 +21,7 @@ export function ProjectDetail({
 }: {
   tab?: (typeof tabs)[number];
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const id = resourceId.safeParse(useParams().projectId);
   const project = useProject(
     id.success ? id.data : 0,
@@ -36,7 +36,7 @@ export function ProjectDetail({
         <Link to="/projects">{t('allProjects')}</Link>
       </nav>
       <h1>
-        {t('projectId')} {id.data}
+        {t('projectId')} {new Intl.NumberFormat(locale).format(id.data)}
       </h1>
       <nav className={styles.tabs} aria-label={t('overview')}>
         {tabs.map((key, i) => (

@@ -24,7 +24,7 @@ type Fields = {
 };
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
-  const { t } = useLocale();
+  const { t, localize } = useLocale();
   const creating = mode === 'sign-up';
   const { signIn, signUp, notice } = useSession();
   const [pending, setPending] = useState<'google'>();
@@ -120,7 +120,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             autoComplete="name"
             placeholder={t('name')}
             startIcon={<img src={user} alt="" />}
-            error={errors.name?.message}
+            error={localize(errors.name?.message)}
             {...register('name')}
           />
         )}
@@ -130,7 +130,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           autoComplete="email"
           placeholder={t('emailHint')}
           startIcon={<img src={emailIcon} alt="" />}
-          error={errors.email?.message}
+          error={localize(errors.email?.message)}
           {...register('email')}
         />
         <Input
@@ -139,7 +139,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           autoComplete={creating ? 'new-password' : 'current-password'}
           placeholder={t('password')}
           startIcon={<img src={lock} alt="" />}
-          error={errors.password?.message}
+          error={localize(errors.password?.message)}
           {...register('password')}
         />
         {creating && !!password && (
@@ -149,7 +149,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             autoComplete="new-password"
             placeholder={t('confirm')}
             startIcon={<img src={lock} alt="" />}
-            error={errors.password_confirmation?.message}
+            error={localize(errors.password_confirmation?.message)}
             {...register('password_confirmation')}
           />
         )}
@@ -166,7 +166,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         </div>
         {(errors.root?.server?.message || notice) && (
           <p className={styles.notice} role="alert">
-            {errors.root?.server?.message ?? notice}
+            {localize(errors.root?.server?.message ?? notice)}
           </p>
         )}
         <Button

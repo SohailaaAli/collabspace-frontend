@@ -1,4 +1,4 @@
-import { timelinePoints } from './api';
+﻿import { timelinePoints } from './api';
 import { useLocale } from '@/shared/locale';
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -22,7 +22,7 @@ import { Avatar, Badge, Button, Card, Modal, StateMessage } from '@/shared/ui';
 import type { ChartSeries, DashboardState, Summary } from './model';
 import styles from './dashboard.module.css';
 
-const labels = ['Pending Tasks', 'In Progress', 'Completed'] as const;
+const labels = ['pendingTasks', 'In Progress', 'Completed'] as const;
 const metrics = ['pending', 'inProgress', 'completed'] as const;
 const icons = [pending, inProgressIcon, completedIcon];
 const fileIcons = { pdf: filePdf, code: fileCode, sql: fileSql };
@@ -48,20 +48,25 @@ function Progress({
 }
 
 function Change({ value }: { value: number }) {
+  const { t, locale } = useLocale();
   return (
     <span className={styles.change}>
       <img src={trend} alt="" />
       {value > 0 ? '+' : ''}
-      {value}% from last month
+      {new Intl.NumberFormat(locale, { style: 'percent' }).format(
+        value / 100,
+      )}{' '}
+      {t('lastMonth')}
     </span>
   );
 }
 
 function Metric({ index, summary }: { index: number; summary?: Summary }) {
+  const { t } = useLocale();
   return (
     <Card className={styles.metric} data-tone={metrics[index]}>
       <div className={styles.heading}>
-        <h2>{labels[index]}</h2>
+        <h2>{t(labels[index])}</h2>
         <span className={styles.metricIcon}>
           <img src={icons[index]} alt="" />
         </span>
@@ -76,13 +81,13 @@ function Metric({ index, summary }: { index: number; summary?: Summary }) {
             {summary.count}/{summary.total}
           </div>
           <Progress
-            label={labels[index]}
+            label={t(labels[index])}
             value={summary.count}
             max={summary.total}
           />
         </>
       ) : (
-        <p className={styles.muted}>Unavailable</p>
+        <p className={styles.muted}>{t('fieldsPending')}</p>
       )}
     </Card>
   );
@@ -101,6 +106,7 @@ function Panel({
   className?: string;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   const id = useId();
   return (
     <section aria-labelledby={id} className={className}>
@@ -109,8 +115,8 @@ function Panel({
           <h2 id={id}>{title}</h2>
           {toolbar}
           {to && (
-            <Link to={to} aria-label={'View all ' + title}>
-              View All
+            <Link to={to} aria-label={t('viewAll') + ' ' + title}>
+              {t('viewAll')}
             </Link>
           )}
         </div>
@@ -195,19 +201,19 @@ function ProjectChart({
   const gradient = useId();
   return (
     <Panel
-      title={live ? t('overview') : 'Project overview'}
+      title={t('overview')}
       className={styles.overview}
       toolbar={
         <div className={styles.filters}>
           <Filter
-            label={live ? t('chartMetric') : 'Project filter'}
+            label={t(live ? 'chartMetric' : 'projectFilter')}
             options={projects}
             value={activeProject}
             change={setProject}
           />
           {!live && (
             <Filter
-              label="Period filter"
+              label={t('periodFilter')}
               options={periods}
               value={activePeriod}
               change={setPeriod}
@@ -299,19 +305,19 @@ function ProjectChart({
           </figcaption>
         </figure>
       ) : (
-        <p className={styles.empty}>No verified project timeline to display.</p>
+        <p className={styles.empty}>{t('timelineEmpty')}</p>
       )}
     </Panel>
   );
 }
 
 const feedback = {
-  loading: 'Loading dashboard',
-  empty: 'No dashboard data was returned.',
-  unmapped: 'Dashboard data is awaiting a verified contract.',
-  error: 'The dashboard could not be loaded.',
-  forbidden: 'You do not have access to this dashboard.',
-};
+  loading: 'dashboardLoading',
+  empty: 'dashboardEmpty',
+  unmapped: 'dashboardContract',
+  error: 'dashboardError',
+  forbidden: 'dashboardDenied',
+} as const;
 
 export function DashboardView({
   state,
@@ -320,6 +326,8 @@ export function DashboardView({
   state: DashboardState;
   retry?: () => void;
 }) {
+  const { t, locale } = useLocale();
+  const format = new Intl.NumberFormat(locale);
   const live = state.kind === 'live' ? state.data : undefined;
   const data = state.kind === 'ready' ? state.data : undefined;
   const [team, setTeam] = useState('');
@@ -330,11 +338,11 @@ export function DashboardView({
   if (live) return <LiveOverview data={live} />;
   return (
     <div aria-busy={state.kind === 'loading'}>
-      <h1 className="sr-only">Dashboard</h1>
+      <h1 className="sr-only">{t('Dashboard')}</h1>
       {state.kind !== 'ready' && state.kind !== 'live' && (
         <Card className={styles.feedback}>
           {state.kind === 'loading' ? (
-            <StateMessage kind="loading" title={feedback.loading} />
+            <StateMessage kind="loading" title={t(feedback.loading)} />
           ) : (
             <StateMessage
               kind={
@@ -342,17 +350,12 @@ export function DashboardView({
                   ? 'error'
                   : 'empty'
               }
-              title={feedback[state.kind]}
-              description={
-                state.kind === 'unmapped'
-                  ? 'The server responded, but the dashboard fields are undocumented.'
-                  : undefined
-              }
+              title={t(feedback[state.kind])}
               action={
                 retry &&
                 state.kind !== 'forbidden' && (
                   <Button variant="outline" onClick={retry}>
-                    Retry dashboard
+                    {t('retryDashboard')}
                   </Button>
                 )
               }
@@ -360,274 +363,275 @@ export function DashboardView({
           )}
         </Card>
       )}
-      <div className={styles.grid}>
-        {metrics.map((key, index) => (
-          <Metric key={key} index={index} summary={data?.[key]} />
-        ))}
-        <Card className={styles.metric}>
-          <div className={styles.completion}>
-            <div>
-              <h2>Completion Rate</h2>
-              {completion ? (
-                <>
-                  <strong>{completion.percent}%</strong>
-                  <Change value={completion.change} />
-                </>
-              ) : (
-                <p className={styles.muted}>Unavailable</p>
+      {state.kind === 'ready' && (
+        <div className={styles.grid}>
+          {metrics.map((key, index) => (
+            <Metric key={key} index={index} summary={data?.[key]} />
+          ))}
+          <Card className={styles.metric}>
+            <div className={styles.completion}>
+              <div>
+                <h2>{t('completionRate')}</h2>
+                {completion ? (
+                  <>
+                    <strong>{completion.percent}%</strong>
+                    <Change value={completion.change} />
+                  </>
+                ) : (
+                  <p className={styles.muted}>{t('fieldsPending')}</p>
+                )}
+              </div>
+              {completion && (
+                <svg
+                  className={styles.gauge}
+                  viewBox="0 0 96 58"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 52a45 45 0 0 1 90 0"
+                    pathLength="100"
+                    stroke="var(--color-secondary-50)"
+                  />
+                  <path
+                    d="M3 52a45 45 0 0 1 90 0"
+                    pathLength="100"
+                    stroke="var(--color-secondary-500)"
+                    strokeDasharray={
+                      Math.max(0, Math.min(100, completion.percent)) + ' 100'
+                    }
+                  />
+                  <path
+                    d="M48 52V24"
+                    stroke="var(--color-secondary-500)"
+                    transform={
+                      'rotate(' + (completion.percent * 1.8 - 90) + ' 48 52)'
+                    }
+                  />
+                  <circle
+                    cx="48"
+                    cy="52"
+                    r="3"
+                    fill="var(--color-white)"
+                    stroke="var(--color-secondary-500)"
+                  />
+                </svg>
               )}
             </div>
-            {completion && (
-              <svg
-                className={styles.gauge}
-                viewBox="0 0 96 58"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3 52a45 45 0 0 1 90 0"
-                  pathLength="100"
-                  stroke="var(--color-secondary-50)"
-                />
-                <path
-                  d="M3 52a45 45 0 0 1 90 0"
-                  pathLength="100"
-                  stroke="var(--color-secondary-500)"
-                  strokeDasharray={
-                    Math.max(0, Math.min(100, completion.percent)) + ' 100'
-                  }
-                />
-                <path
-                  d="M48 52V24"
-                  stroke="var(--color-secondary-500)"
-                  transform={
-                    'rotate(' + (completion.percent * 1.8 - 90) + ' 48 52)'
-                  }
-                />
-                <circle
-                  cx="48"
-                  cy="52"
-                  r="3"
-                  fill="var(--color-white)"
-                  stroke="var(--color-secondary-500)"
-                />
-              </svg>
-            )}
-          </div>
-        </Card>
-        <ProjectChart data={data?.series ?? []} />
-        <Panel title="Active Projects" to="/projects" className={styles.middle}>
-          {data?.projects.length ? (
-            <ul className={styles.list}>
-              {data.projects.map((item, i) => (
-                <li
-                  key={item.name}
-                  className={styles.listCard}
-                  data-project-tone={i % 2 ? 'teal' : 'violet'}
-                >
-                  <div className={styles.row}>
-                    <span className={styles.projectIcon}>
-                      <img src={i % 2 ? projectTeal : projectViolet} alt="" />
-                    </span>
-                    {item.name}
-                  </div>
-                  <Progress
-                    label={item.name + ' task progress'}
-                    value={item.completed}
-                    max={item.total}
-                  />
-                  <small>
-                    Task: {item.completed}/{item.total}
-                  </small>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.empty}>No verified projects to display.</p>
-          )}
-        </Panel>
-        <Panel title="Recent Files" to="/files" className={styles.middle}>
-          {data?.files.length ? (
-            <ul className={styles.files}>
-              {data.files.map((item) => (
-                <li key={item.name}>
-                  <img src={fileIcons[item.kind]} alt="" />
-                  <div>
-                    <span>{item.name}</span>
-                    <small>{item.byline}</small>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={'Download ' + item.name}
-                    onClick={() => setAction('download')}
+          </Card>
+          <ProjectChart data={data?.series ?? []} />
+          <Panel
+            title={t('activeProjects')}
+            to="/projects"
+            className={styles.middle}
+          >
+            {data?.projects.length ? (
+              <ul className={styles.list}>
+                {data.projects.map((item, i) => (
+                  <li
+                    key={item.name}
+                    className={styles.listCard}
+                    data-project-tone={i % 2 ? 'teal' : 'violet'}
                   >
-                    <img src={download} alt="" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.empty}>No verified files to display.</p>
-          )}
-        </Panel>
-        <Panel title="Tasks" to="/tasks" className={styles.bottom}>
-          {data?.tasks.length ? (
-            <ul className={styles.list}>
-              {data.tasks.map((item) => (
-                <li key={item.name} className={styles.listCard}>
-                  <div className={styles.row}>
-                    {item.name}
-                    <Badge tone={priority[item.priority]}>
-                      {item.priority}
-                    </Badge>
-                  </div>
-                  <div className={styles.row}>
-                    <small>{item.due}</small>
-                    <small>{item.percent}%</small>
-                  </div>
-                  <Progress
-                    label={item.name + ' task progress'}
-                    value={item.percent}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.empty}>No verified tasks to display.</p>
-          )}
-        </Panel>
-        <Panel
-          title="Teams"
-          className={styles.bottom}
-          toolbar={
-            <Filter
-              label="Team filter"
-              value={selectedTeam?.name ?? ''}
-              options={data?.teams.map((item) => item.name) ?? []}
-              change={setTeam}
-            />
-          }
-        >
-          {selectedTeam?.members.length ? (
-            <>
-              <div className={styles.row}>
-                <small>Name</small>
-                <small>Tasks</small>
-              </div>
-              <ul className={styles.members}>
-                {selectedTeam.members.map((item) => (
-                  <li key={item.name}>
-                    <Avatar
-                      name={item.name}
-                      src={item.avatarSrc}
-                      size="small"
-                      decorative
-                    />
-                    <div>
-                      {item.name} {item.leader && <small>Leader</small>}
-                      <Progress
-                        label={item.name + ' task progress'}
-                        value={item.completed}
-                        max={item.total}
-                      />
+                    <div className={styles.row}>
+                      <span className={styles.projectIcon}>
+                        <img src={i % 2 ? projectTeal : projectViolet} alt="" />
+                      </span>
+                      {item.name}
                     </div>
+                    <Progress
+                      label={item.name + ' ' + t('progressLabel')}
+                      value={item.completed}
+                      max={item.total}
+                    />
                     <small>
-                      {item.completed}/{item.total}
+                      Task: {item.completed}/{item.total}
                     </small>
                   </li>
                 ))}
               </ul>
-            </>
-          ) : (
-            <p className={styles.empty}>
-              No verified team activity to display.
-            </p>
-          )}
-        </Panel>
-        <Panel
-          title="Upcoming meetings"
-          to="/meetings"
-          className={styles.bottom}
-        >
-          {data?.meetings.length ? (
-            <ul className={styles.list}>
-              {data.meetings.map((item) => (
-                <li key={item.name} className={styles.listCard}>
-                  <div className={styles.row}>
-                    {item.name}
-                    <small className={styles.date}>
-                      {item.date}
-                      <img src={calendar} alt="" />
-                    </small>
-                  </div>
-                  <div className={styles.row}>
-                    <span className={styles.attendees}>
-                      {item.attendees.map((person) => (
-                        <Avatar
-                          key={person.name}
-                          name={person.name}
-                          src={person.avatarSrc}
-                        />
-                      ))}
-                      {!!item.more && (
-                        <span
-                          className={styles.attendeeMore}
-                          aria-label={item.more + ' more attendees'}
-                        >
-                          +{item.more}
-                        </span>
-                      )}
-                    </span>
-                    <small>{item.time}</small>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.empty}>No verified meetings to display.</p>
-          )}
-        </Panel>
-        <Panel title="Ask AI" className={styles.assistant}>
-          <img className={styles.washStart} src={assistantWashStart} alt="" />
-          <img className={styles.washEnd} src={assistantWashEnd} alt="" />
-          <div className={styles.assistantIntro}>
-            <img src={assistant} alt="" />
-            <p>Ask me anything about…</p>
-          </div>
-          <button
-            type="button"
-            className={styles.prompt}
-            onClick={() => setAction('ai')}
+            ) : (
+              <p className={styles.empty}>{t('noEntries')}</p>
+            )}
+          </Panel>
+          <Panel title={t('recentFiles')} to="/files" className={styles.middle}>
+            {data?.files.length ? (
+              <ul className={styles.files}>
+                {data.files.map((item) => (
+                  <li key={item.name}>
+                    <img src={fileIcons[item.kind]} alt="" />
+                    <div>
+                      <span>{item.name}</span>
+                      <small>{item.byline}</small>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={t('downloadFile') + ' ' + item.name}
+                      onClick={() => setAction('download')}
+                    >
+                      <img src={download} alt="" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.empty}>{t('noEntries')}</p>
+            )}
+          </Panel>
+          <Panel title={t('Tasks')} to="/tasks" className={styles.bottom}>
+            {data?.tasks.length ? (
+              <ul className={styles.list}>
+                {data.tasks.map((item) => (
+                  <li key={item.name} className={styles.listCard}>
+                    <div className={styles.row}>
+                      {item.name}
+                      <Badge tone={priority[item.priority]}>
+                        {item.priority}
+                      </Badge>
+                    </div>
+                    <div className={styles.row}>
+                      <small>{item.due}</small>
+                      <small>{item.percent}%</small>
+                    </div>
+                    <Progress
+                      label={item.name + ' ' + t('progressLabel')}
+                      value={item.percent}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.empty}>{t('noEntries')}</p>
+            )}
+          </Panel>
+          <Panel
+            title={t('projectTeams')}
+            className={styles.bottom}
+            toolbar={
+              <Filter
+                label={t('teamFilter')}
+                value={selectedTeam?.name ?? ''}
+                options={data?.teams.map((item) => item.name) ?? []}
+                change={setTeam}
+              />
+            }
           >
-            Ask AI availability <img src={send} alt="" />
-          </button>
-        </Panel>
-      </div>
+            {selectedTeam?.members.length ? (
+              <>
+                <div className={styles.row}>
+                  <small>{t('name')}</small>
+                  <small>{t('Tasks')}</small>
+                </div>
+                <ul className={styles.members}>
+                  {selectedTeam.members.map((item) => (
+                    <li key={item.name}>
+                      <Avatar
+                        name={item.name}
+                        src={item.avatarSrc}
+                        size="small"
+                        decorative
+                      />
+                      <div>
+                        {item.name}{' '}
+                        {item.leader && <small>{t('leader')}</small>}
+                        <Progress
+                          label={item.name + ' ' + t('progressLabel')}
+                          value={item.completed}
+                          max={item.total}
+                        />
+                      </div>
+                      <small>
+                        {item.completed}/{item.total}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className={styles.empty}>{t('noEntries')}</p>
+            )}
+          </Panel>
+          <Panel title={t('upcoming')} to="/meetings" className={styles.bottom}>
+            {data?.meetings.length ? (
+              <ul className={styles.list}>
+                {data.meetings.map((item) => (
+                  <li key={item.name} className={styles.listCard}>
+                    <div className={styles.row}>
+                      {item.name}
+                      <small className={styles.date}>
+                        {item.date}
+                        <img src={calendar} alt="" />
+                      </small>
+                    </div>
+                    <div className={styles.row}>
+                      <span className={styles.attendees}>
+                        {item.attendees.map((person) => (
+                          <Avatar
+                            key={person.name}
+                            name={person.name}
+                            src={person.avatarSrc}
+                          />
+                        ))}
+                        {!!item.more && (
+                          <span
+                            className={styles.attendeeMore}
+                            aria-label={
+                              format.format(item.more) +
+                              ' ' +
+                              t('moreAttendees')
+                            }
+                          >
+                            +{item.more}
+                          </span>
+                        )}
+                      </span>
+                      <small>{item.time}</small>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.empty}>{t('noEntries')}</p>
+            )}
+          </Panel>
+          <Panel title={t('askAI')} className={styles.assistant}>
+            <img className={styles.washStart} src={assistantWashStart} alt="" />
+            <img className={styles.washEnd} src={assistantWashEnd} alt="" />
+            <div className={styles.assistantIntro}>
+              <img src={assistant} alt="" />
+              <p>{t('askPrompt')}</p>
+            </div>
+            <button
+              type="button"
+              className={styles.prompt}
+              onClick={() => setAction('ai')}
+            >
+              {t('aiAvailability')} <img src={send} alt="" />
+            </button>
+          </Panel>
+        </div>
+      )}
       <Modal
         open={!!action}
-        title={action === 'download' ? 'File download' : 'Ask AI'}
+        title={t(action === 'download' ? 'fileDownload' : 'askAI')}
         onClose={() => setAction(undefined)}
       >
-        <p>
-          {action === 'download'
-            ? 'Downloads are pending verified file identifiers from the dashboard response.'
-            : 'Ask AI is pending confirmation of its request and response contract.'}
-        </p>
+        <p>{action === 'download' ? t('downloadPending') : t('aiPending')}</p>
       </Modal>
     </div>
   );
 }
 
 function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const sections = [
-    ['Active Projects', data.active_projects.items, '/projects'],
-    ['Tasks', data.tasks.items, '/tasks'],
-    ['Teams', data.teams.items, '/teams'],
-    ['Recent Files', data.recent_files.items, '/files'],
-    ['Upcoming meetings', data.upcoming_meetings.items, '/meetings'],
-    ['Recent activity', data.recent_activity.items, undefined],
+    ['activeProjects', data.active_projects, '/projects'],
+    ['Tasks', data.tasks, '/tasks'],
+    ['projectTeams', data.teams, '/teams'],
+    ['recentFiles', data.recent_files, '/files'],
+    ['upcoming', data.upcoming_meetings, '/meetings'],
+    ['recentActivity', data.recent_activity, undefined],
   ] as const;
-  const timeline = data.project_overview;
+  const timeline = data.project_overview ?? {};
   const points = timelinePoints.safeParse(timeline.data);
   const period =
     typeof timeline.period === 'string'
@@ -646,7 +650,15 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
         points: [...points.data]
           .sort((a, b) => a.year - b.year || a.month_number - b.month_number)
           .map((point) => ({
-            label: point.label,
+            label:
+              locale === 'en'
+                ? point.label
+                : new Intl.DateTimeFormat(locale, {
+                    month: 'short',
+                    timeZone: 'UTC',
+                  }).format(
+                    new Date(Date.UTC(point.year, point.month_number - 1, 1)),
+                  ),
             value: point[key],
             future: point.is_future,
           })),
@@ -660,14 +672,32 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
       Object.keys(timeline.data).length === 0);
   return (
     <>
-      <h1 className="sr-only">Dashboard</h1>
+      <h1 className="sr-only">{t('Dashboard')}</h1>
       <div className={styles.grid}>
-        {Object.entries(data.overview).map(([label, value]) => (
-          <Card key={label} className={styles.metric}>
-            <h2>{label[0].toUpperCase() + label.slice(1)}</h2>
-            <strong>{new Intl.NumberFormat().format(value)}</strong>
-          </Card>
-        ))}
+        {(['projects', 'tasks', 'meetings', 'teams'] as const)
+          .map((label) => [label, data.overview[label]] as const)
+          .filter(([, value]) => value !== undefined)
+          .map(([label, value]) => (
+            <Card key={label} className={styles.metric}>
+              <h2>
+                {t(
+                  (
+                    {
+                      projects: 'Projects',
+                      tasks: 'Tasks',
+                      meetings: 'Meetings',
+                      teams: 'projectTeams',
+                    } as const
+                  )[label],
+                )}
+              </h2>
+              <strong>
+                {value == null
+                  ? '—'
+                  : new Intl.NumberFormat(locale).format(value)}
+              </strong>
+            </Card>
+          ))}
         {points.success && points.data.length ? (
           <ProjectChart data={series} live />
         ) : (
@@ -679,26 +709,25 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
               </p>
             )}
             <p className={styles.empty}>
-              {emptyTimeline
-                ? 'No project activity in this period.'
-                : 'Timeline values are awaiting verified point fields.'}
+              {emptyTimeline ? t('timelineEmpty') : t('timelineUnknown')}
             </p>
           </Panel>
         )}
         {sections.map(([title, items, to]) => (
-          <Panel key={title} title={title} to={to} className={styles.middle}>
+          <Panel key={title} title={t(title)} to={to} className={styles.middle}>
             <p className={styles.empty}>
-              {items.length === 0
-                ? 'No entries to display.'
-                : items.length +
-                  ' returned. Item details are awaiting verified fields.'}
+              {items === undefined
+                ? t('fieldsPending')
+                : items?.items?.length
+                  ? new Intl.NumberFormat(locale).format(items.items.length) +
+                    ' ? ' +
+                    t('partialItems')
+                  : t('noEntries')}
             </p>
           </Panel>
         ))}
-        <Panel title="Ask AI" className={styles.middle}>
-          <p className={styles.empty}>
-            Ask AI is pending confirmation of its request and response contract.
-          </p>
+        <Panel title={t('askAI')} className={styles.middle}>
+          <p className={styles.empty}>{t('aiPending')}</p>
         </Panel>
       </div>
     </>

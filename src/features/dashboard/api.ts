@@ -1,49 +1,74 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 import { apiClient } from '@/shared/api/client';
 import type { DashboardState } from './model';
 
-const metric = z.number().int().nonnegative();
+const metric = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+const count = z.union([
+  metric,
+  z.string().regex(/^\d+$/).transform(Number).pipe(metric),
+]);
 export const timelinePoints = z.array(
   z.object({
     label: z.string(),
-    month: z.union([z.string(), z.number()]),
-    month_number: z.number().int().min(1).max(12),
-    year: z.number().int(),
+    month: z.union([z.string(), z.number()]).nullish(),
+    month_number: count.pipe(z.number().min(1).max(12)),
+    year: count,
     is_future: z.boolean(),
-    projects: metric,
-    created_tasks: metric,
-    completed_tasks: metric,
+    projects: count,
+    created_tasks: count,
+    completed_tasks: count,
   }),
 );
-const items = z.object({ items: z.array(z.unknown()) });
-const paginated = items.extend({ pagination: z.object({}).passthrough() });
-const dashboard = z.object({
-  success: z.literal(true),
-  data: z.object({
-    overview: z.object({
-      projects: metric,
-      tasks: metric,
-      meetings: metric,
-      teams: metric,
-    }),
-    project_overview: z.object({
-      period: z.unknown(),
-      year: z.unknown(),
-      from: z.unknown(),
-      to: z.unknown(),
-      group_by: z.unknown(),
-      data: z.unknown(),
-    }),
-    active_projects: paginated,
-    tasks: paginated,
-    teams: paginated,
-    recent_files: paginated,
-    recent_activity: paginated,
-    upcoming_meetings: items,
-  }),
+const object = z.record(z.string(), z.unknown());
+const collection = z.object({
+  items: z.array(z.unknown()).nullable(),
+  pagination: z.unknown().optional(),
 });
+const envelope = z.object({ success: z.boolean(), data: object.nullish() });
+const counters = ['projects', 'tasks', 'meetings', 'teams'] as const;
+const collections = [
+  'active_projects',
+  'tasks',
+  'teams',
+  'recent_files',
+  'recent_activity',
+  'upcoming_meetings',
+] as const;
+type Counter = (typeof counters)[number];
+type Collection = (typeof collections)[number];
+type Items = z.infer<typeof collection>;
+export type LiveDashboard = {
+  overview: Partial<Record<Counter, number | null>>;
+  project_overview?: Record<string, unknown> | null;
+} & Partial<Record<Collection, Items | null>>;
 
-export type LiveDashboard = z.infer<typeof dashboard>['data'];
+export class DashboardRejection extends Error {}
+
+export function decodeDashboard(body: unknown): DashboardState {
+  const result = envelope.safeParse(body);
+  if (!result.success) return { kind: 'unmapped' };
+  if (!result.data.success) throw new DashboardRejection();
+  const raw = result.data.data;
+  if (raw === undefined) return { kind: 'unmapped' };
+  if (raw === null) return { kind: 'empty' };
+  const overview = object.safeParse(raw.overview);
+  const data: LiveDashboard = { overview: {} };
+  if (overview.success) {
+    for (const key of counters) {
+      const parsed = count.nullable().safeParse(overview.data[key]);
+      if (parsed.success) data.overview[key] = parsed.data;
+    }
+  }
+  const timeline = object.nullable().safeParse(raw.project_overview);
+  if (timeline.success) data.project_overview = timeline.data;
+  for (const key of collections) {
+    const parsed = collection.nullable().safeParse(raw[key]);
+    if (parsed.success) data[key] = parsed.data;
+  }
+  return Object.keys(data.overview).length || Object.keys(data).length > 1
+    ? { kind: 'live', data }
+    : { kind: 'unmapped' };
+}
 
 export async function fetchDashboard(
   signal: AbortSignal,
@@ -51,9 +76,7 @@ export async function fetchDashboard(
   const response = await apiClient.get<unknown>('/api/v1/dashboard', {
     signal,
   });
-  if (response.status === 204) return { kind: 'empty' };
-  const parsed = dashboard.safeParse(response.data);
-  return parsed.success
-    ? { kind: 'live', data: parsed.data.data }
-    : { kind: 'unmapped' };
+  return response.status === 204
+    ? { kind: 'empty' }
+    : decodeDashboard(response.data);
 }

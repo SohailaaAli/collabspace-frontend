@@ -49,3 +49,7 @@ SessionProvider carries validated profile data in memory and clears it with the 
 ## Phase 4B
 
 Protected project routes load lazily. Thin route entry points compose project list, detail, teams and files features. Query hooks use cancellation and contracts at the API boundary. A shared feedback component exposes transport and contract states. Explicit mutation dialogs provide pending, denied, confirmed and unconfirmed results and invalidate affected project, file and dashboard queries. CSS Modules use logical directions and the shared translation dictionary. Validation code is split out of the main entry.
+
+## Pre-4C locale and dashboard boundary
+
+The locale module owns persistence and language updates. The app applies document language and direction. The central dictionary supplies static strings to the shell, shared controls and feature UI. Server-provided names and arbitrary messages stay in their original language. Dashboard decoding isolates field and section failures so the presentation can retain validated data.

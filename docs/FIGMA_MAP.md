@@ -495,3 +495,7 @@ The existing language overlay reference 139:2996 supplies English, Arabic and Fr
 ## Phase 4B
 
 MCP session 9364cd6d-5983-4ad0-a650-749dc24ab33d supplied screenshots and detailed context for Projects 114:1915, Overview 181:1158, Tasks 181:1418, Teams 181:1982, Files 181:2367 and Create Project 139:2255. The implementation follows the table headings, breadcrumb, tab selection, responsive overview grid and creation modal pattern. The populated data rows, gauges, avatars, guest picker and creation-time attachments require verified response fields or additional contracts. Project Tasks exposes a pending tab for Phase 4C. The Figma tables and cards were not copied as fixture data.
+
+## Pre-4C language QA
+
+The authenticated Navbar exposes the language dropdown between notifications and the account control. MCP session 2f01f40c-b48c-4d14-b074-72239490de0b confirmed Figma node 139:2996. The shared dropdown reuses the rounded surface, separators and selected check indicator. Labels appear in each language's own spelling.

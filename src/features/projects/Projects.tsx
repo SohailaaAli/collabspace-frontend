@@ -11,7 +11,7 @@ import styles from './projects.module.css';
 export function Projects() {
   const [params, update] = useSearchParams();
   const navigate = useNavigate();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { profile } = useSession();
   const allowed = profile?.user.roles.some(
     (role) => role === 'Administrator' || role === 'Project Manager',
@@ -157,7 +157,7 @@ export function Projects() {
           {t('previous')}
         </Button>
         <span>
-          {t('pageNumber')} {current}
+          {t('pageNumber')} {new Intl.NumberFormat(locale).format(current)}
         </span>
         <Button
           variant="outline"

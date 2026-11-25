@@ -426,3 +426,7 @@
     gap: 4px;
   }
 }
+
+:global([dir='rtl']) .chart svg {
+  transform: scaleX(-1);
+}
