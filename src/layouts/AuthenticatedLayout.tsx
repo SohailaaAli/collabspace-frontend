@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 import { useLocale } from '@/shared/locale';
 import { avatarSource } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/session-context';
+import { usePermission } from '@/features/authorization/usePermission';
 import { Button, Input, Modal, StateMessage } from '@/shared/ui';
 import { navigationLabels } from './Navbar';
 import { WorkspaceLayout } from './WorkspaceLayout';
@@ -35,11 +36,18 @@ const titles: Record<
 export function AuthenticatedLayout() {
   const { t, locale } = useLocale();
   const { signOut, profile } = useSession();
+  const canManageUsers = usePermission('manageUsers');
+  const items = canManageUsers
+    ? [
+        ...workspaceItems,
+        { label: 'userManagement' as const, to: '/admin/users' },
+      ]
+    : workspaceItems;
   const location = useLocation();
   const [panel, setPanel] = useState<Panel>();
   const [search, setSearch] = useState('');
   const active =
-    workspaceItems.find(
+    items.find(
       (item) =>
         item.to === location.pathname ||
         (item.to !== '/' && location.pathname.startsWith(item.to + '/')),
@@ -49,12 +57,12 @@ export function AuthenticatedLayout() {
       : undefined);
   const links =
     panel === 'search'
-      ? workspaceItems.filter((item) =>
+      ? items.filter((item) =>
           t(item.label)
             .toLocaleLowerCase(locale)
             .includes(search.trim().toLocaleLowerCase(locale)),
         )
-      : workspaceItems;
+      : items;
 
   function open(next: Panel) {
     if (next === 'search') setSearch('');
@@ -66,7 +74,7 @@ export function AuthenticatedLayout() {
       navbar={{
         brandTo: '/',
         active,
-        items: workspaceItems,
+        items,
         onSearch: () => open('search'),
         onNotifications: () => open('notifications'),
         onNavigation: () => open('navigation'),

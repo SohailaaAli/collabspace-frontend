@@ -2,8 +2,13 @@
 import { isAxiosError } from 'axios';
 import { DashboardRejection, fetchDashboard } from '@/features/dashboard/api';
 import { DashboardView } from '@/features/dashboard/DashboardView';
+import { Access } from '@/features/authorization/Access';
+import { useLocale } from '@/shared/locale';
+import { Link } from 'react-router';
+import styles from '@/features/dashboard/dashboard.module.css';
 
 export function DashboardPage() {
+  const { t } = useLocale();
   const dashboard = useQuery({
     queryKey: ['dashboard', 'overview'],
     queryFn: ({ signal }) => fetchDashboard(signal),
@@ -24,15 +29,22 @@ export function DashboardPage() {
     !(dashboard.error instanceof DashboardRejection) &&
     (status === undefined || status === 408 || status >= 500);
   return (
-    <DashboardView
-      state={state}
-      retry={
-        recoverable
-          ? () => {
-              void dashboard.refetch();
-            }
-          : undefined
-      }
-    />
+    <>
+      <DashboardView
+        state={state}
+        retry={
+          recoverable
+            ? () => {
+                void dashboard.refetch();
+              }
+            : undefined
+        }
+      />
+      <Access permission="manageUsers">
+        <p className={styles.adminAction}>
+          <Link to="/admin/users">{t('userManagement')}</Link>
+        </p>
+      </Access>
+    </>
   );
 }

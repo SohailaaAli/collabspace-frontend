@@ -1,5 +1,5 @@
 ﻿import { useSearchParams, useNavigate } from 'react-router';
-import { useSession } from '@/features/auth/session-context';
+import { usePermission } from '@/features/authorization/usePermission';
 import { resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
 import { Button, Card, Input, Select } from '@/shared/ui';
@@ -12,10 +12,7 @@ export function Projects() {
   const [params, update] = useSearchParams();
   const navigate = useNavigate();
   const { t, locale } = useLocale();
-  const { profile } = useSession();
-  const allowed = profile?.user.roles.some(
-    (role) => role === 'Administrator' || role === 'Project Manager',
-  );
+  const allowed = usePermission('createProject');
   const page = resourceId.safeParse(params.get('page') ?? '1');
   const current = page.success ? page.data : 1;
   const search = params.get('search') ?? '';

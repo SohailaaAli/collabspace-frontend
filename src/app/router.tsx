@@ -1,6 +1,7 @@
 ﻿import { createBrowserRouter } from 'react-router';
 import { useLocale } from '@/shared/locale';
 import { GuestOnly, RequireSession } from '@/features/auth/RouteGuards';
+import { RequirePermission } from '@/features/authorization/Access';
 
 function RouteLoading() {
   const { t } = useLocale();
@@ -54,6 +55,17 @@ export const router = createBrowserRouter([
             .AuthenticatedLayout,
         }),
         children: [
+          {
+            element: <RequirePermission permission="manageUsers" />,
+            children: [
+              {
+                path: 'admin/users',
+                lazy: async () => ({
+                  Component: (await import('@/pages/UsersPage')).UsersPage,
+                }),
+              },
+            ],
+          },
           {
             index: true,
             lazy: async () => ({

@@ -15,7 +15,10 @@ export const navigationLabels = [
   'Reports',
 ] as const;
 
-export type NavItem = { label: (typeof navigationLabels)[number]; to: string };
+export type NavItem = {
+  label: (typeof navigationLabels)[number] | 'userManagement';
+  to: string;
+};
 
 export type NavbarProps = {
   brandTo: string;

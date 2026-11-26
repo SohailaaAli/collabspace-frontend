@@ -89,3 +89,9 @@ Lint, strict typecheck, formatting, 43 tests and the production build passed. Ed
 Reused the Navbar's language control across Sign In, Sign Up, Forgot Password and Reset Password through AuthLayout. One switcher supplies the three languages and shares the existing persisted locale, direction and translations. The shared dropdown supports keyboard selection, visible focus, Escape and outside-pointer dismissal.
 
 Lint, strict typecheck, formatting, all 43 tests and the production build passed. Edge verified 36 auth screen, locale and viewport combinations against the matching Navbar computed styles at 1440, 768 and 390 pixels. The audit confirmed Arabic RTL, selected indicators, viewport fit, keyboard selection, dismissal and persistence after reload. Recovery transport was intercepted locally. Screenshots and audit are under ignored .local/auth-language-qa.
+
+## Phase 4D Administration and RBAC
+
+Added a lazy Administrator-only user directory and localized create, detail, edit and delete-confirmation flows. The shared policy governs the route, navigation, dashboard link and project creation. Unknown team roles, role objects and permission entries confer no system-role privileges. Account edits refresh affected queries and revalidate the signed-in session when the current account changes. Google OAuth remains pending.
+
+Lint, strict typecheck, formatting, 57 tests and the production build passed. Edge checked 81 role, screen, locale and viewport combinations at 1440, 900 and 390 pixels. Only Administrator fixtures made user directory requests. The final audit recorded no page overflow, unexpected requests or console errors. Verification used isolated transport with no live mutations. See ignored .local/phase4d for screenshots and the browser audit.

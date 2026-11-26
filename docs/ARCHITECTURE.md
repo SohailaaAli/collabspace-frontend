@@ -61,3 +61,7 @@ The protected Tasks route lazy loads the same task workspace used by the project
 ## Shared language switcher
 
 AuthLayout and Navbar both render the shared LanguageSwitcher, which supplies language labels and the current locale to the existing Dropdown. The locale store and application-level document direction remain the source of truth. The language presentation uses the same CSS Module, typography, colors, spacing, chevron and selected indicator in both layouts. The dropdown handles keyboard selection, Escape and outside-pointer dismissal. Sign In, Sign Up and all password recovery steps inherit the switcher through AuthLayout.
+
+## Phase 4D authorization
+
+The authorization feature exposes typed policy checks, a session-backed hook and reusable access and route guards. Only exact documented system-role strings from auth/me enter the policy. A shared check gates the administrator route, shell navigation and dashboard link. The project creation interaction uses the same policy. Existing authenticated workspace reads and membership-scoped writes remain backend decisions. The users feature owns contracts, queries and mutation dialogs. Updating or deleting the current account reuses session restoration and private cache cleanup. Other account writes invalidate user and dependent workspace data. The existing authenticated 401 interceptor ends the matching session, while 403 remains resource-specific.

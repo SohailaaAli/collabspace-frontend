@@ -45,3 +45,7 @@ Capture the sanitized real dashboard response if any section remains unmapped af
 ## Phase 4C follow-up
 
 Obtain sanitized populated task list, project Kanban, task detail and mutation responses. Confirm pagination parameters, assignment eligibility, permission and transition rules, PUT semantics, attachment read metadata and upload limits, and whether a comments endpoint exists. Competition AI-use and disclosure rules remain unverified. Phase 5 requires separate authorization.
+
+## Phase 4D follow-up
+
+Request sanitized populated directory and account detail responses and canonical 401, 403 and 422 examples. Confirm production role representation, transition and membership permissions for existing workspace writes, and effects of deactivation or self-role changes. Live verification remains pending authorized access. Phase 5A requires separate authorization.

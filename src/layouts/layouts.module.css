@@ -8,8 +8,10 @@
   font-family: var(--font-family-navigation);
   display: flex;
   align-items: center;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   min-block-size: 72px;
+  padding-block: 8px;
   padding-inline: var(--workspace-gutter);
   background: var(--color-white);
   box-shadow: var(--shadow-navbar);
@@ -27,6 +29,8 @@
 }
 .navigation {
   display: flex;
+  max-inline-size: 100%;
+  overflow-x: auto;
   align-items: center;
   gap: 19px;
   padding: 4px 8px 4px 4px;
@@ -177,7 +181,7 @@
   }
   .navbar,
   .actions {
-    gap: 16px;
+    column-gap: 16px;
   }
   .navigation {
     gap: 6px;

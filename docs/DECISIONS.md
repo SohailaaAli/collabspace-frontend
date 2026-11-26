@@ -40,3 +40,14 @@ Gate creation on verified exact documented role strings. Leave all endpoint auth
 ## Phase 4C
 
 Use the documented board keys to group cards and send only the status PATCH enum on moves. Expose server refusal and unconfirmed results, restore the optimistic snapshot and reconcile affected reads. Leave authorization and transition enforcement to the server because the export provides no task permission matrix. Avoid pagination links, comments, guest selection and attachment previews until the relevant contracts are confirmed.
+
+## Phase 4D
+
+| Frontend action                                                 | Administrator                      | Project Manager             | Team Member                 |
+| --------------------------------------------------------------- | ---------------------------------- | --------------------------- | --------------------------- |
+| User directory, creation, edit, activation and confirmed delete | Allowed by documented admin policy | Denied                      | Denied                      |
+| Create project                                                  | Allowed                            | Allowed                     | Denied                      |
+| Read projects                                                   | Backend documents all projects     | Backend limits by access    | Backend limits by access    |
+| Existing project team, task and file actions                    | Server decides per resource        | Server decides per resource | Server decides per resource |
+
+The collection documents team creation for Admin/PM, team update for Admin or the specific Team Lead, team deletion for Admin, and project deletion for Admin or creator. The current project-team actions assign or remove a team from a project. They do not manage the team record itself. No system privilege is inferred from a team role, a role object with an unknown representation, opaque permissions, or a successful read. Existing task and file actions gain no new role claims. Google OAuth stays pending.

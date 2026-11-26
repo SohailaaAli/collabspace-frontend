@@ -430,3 +430,6 @@
 :global([dir='rtl']) .chart svg {
   transform: scaleX(-1);
 }
+.adminAction {
+  margin-block: 24px 0;
+}

@@ -1,0 +1,21 @@
+export const systemRoles = [
+  'Administrator',
+  'Project Manager',
+  'Team Member',
+] as const;
+
+export type SystemRole = (typeof systemRoles)[number];
+
+const policies = {
+  manageUsers: ['Administrator'],
+  createProject: ['Administrator', 'Project Manager'],
+} as const satisfies Record<string, readonly SystemRole[]>;
+
+export type Permission = keyof typeof policies;
+
+export function canAccess(
+  permission: Permission,
+  roles: readonly unknown[] = [],
+) {
+  return policies[permission].some((role) => roles.includes(role));
+}

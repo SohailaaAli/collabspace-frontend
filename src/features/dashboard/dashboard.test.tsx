@@ -51,9 +51,19 @@ afterEach(() => {
 function renderDashboard() {
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>
+      <SessionContext
+        value={{
+          status: 'authenticated',
+          signIn: vi.fn(),
+          signUp: vi.fn(),
+          signOut: vi.fn(),
+          retry: vi.fn(),
+        }}
+      >
+        <MemoryRouter>
+          <DashboardPage />
+        </MemoryRouter>
+      </SessionContext>
     </QueryClientProvider>,
   );
 }
