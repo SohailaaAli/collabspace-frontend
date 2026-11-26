@@ -10,6 +10,38 @@ export const statuses = [
   'Completed',
 ] as const;
 export const priorities = ['Low', 'Medium', 'High', 'Critical'] as const;
+const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+const positive = count.min(1);
+const projectRow = z.object({
+  id: positive,
+  name: z.string().trim().min(1),
+  description: z.string().nullish(),
+  start_date: z.iso.date().nullish(),
+  deadline: z.iso.date().nullish(),
+  status: z.string().nullish(),
+  priority: z.string().nullish(),
+  progress_percentage: z.number().min(0).max(100),
+  files_count: count,
+  teams: z.array(z.unknown()),
+});
+const projectPage = z.object({
+  success: z.literal(true),
+  data: z.object({
+    data: z.array(projectRow),
+    meta: z.object({
+      current_page: positive,
+      last_page: positive,
+      per_page: positive,
+      total: count,
+    }),
+  }),
+});
+
+export function decodeProjectPage(payload: unknown) {
+  return projectPage.parse(payload).data;
+}
+
+export type ProjectRow = z.infer<typeof projectRow>;
 export const projectInput = z
   .object({
     name: z.string().trim().min(1).max(255),
@@ -37,15 +69,20 @@ export function useProjects(filters: ProjectFilters) {
   return useQuery({
     queryKey: ['projects', 'list', filters],
     retry: false,
-    queryFn: ({ signal }) =>
-      readResource('/api/v1/projects', signal, {
-        page: filters.page,
-        per_page: 15,
-        sort: 'newest',
-        search: filters.search || undefined,
-        status: filters.status || undefined,
-        priority: filters.priority || undefined,
-      }),
+    queryFn: async ({ signal }) => {
+      const result = await apiClient.get<unknown>('/api/v1/projects', {
+        signal,
+        params: {
+          page: filters.page,
+          per_page: 15,
+          sort: 'newest',
+          search: filters.search || undefined,
+          status: filters.status || undefined,
+          priority: filters.priority || undefined,
+        },
+      });
+      return result.status === 204 ? null : decodeProjectPage(result.data);
+    },
   });
 }
 

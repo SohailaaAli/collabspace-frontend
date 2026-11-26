@@ -34,18 +34,29 @@
 }
 .table table {
   inline-size: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 8px;
 }
-.table th {
+.table :is(th, td) {
   padding: 16px 8px;
-  border-block-end: 1px solid var(--color-control-line);
   font-weight: 500;
   white-space: nowrap;
   text-align: start;
 }
-.note {
-  color: var(--color-field-muted);
-  margin: 0;
+.table thead th {
+  border-block-end: 1px solid var(--color-control-line);
+}
+.table tbody tr {
+  background: var(--color-white);
+  cursor: pointer;
+}
+.table tbody tr:hover,
+.table tbody tr:focus-within {
+  background: var(--color-primary-50);
+}
+.table a {
+  color: var(--color-primary-700);
+  text-decoration: underline;
 }
 .tabs {
   display: flex;

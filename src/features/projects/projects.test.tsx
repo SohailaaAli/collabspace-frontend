@@ -1,18 +1,28 @@
 ﻿import '@testing-library/jest-dom/vitest';
-import { cleanup, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { fetchDashboard } from '@/features/dashboard/api';
 import { DashboardView } from '@/features/dashboard/DashboardView';
 import { uploadProjectFile, maxUploadBytes } from '@/features/files/api';
 import { assignTeam } from '@/features/teams/api';
-import { createProject, projectInput } from './api';
+import { createProject, decodeProjectPage, projectInput } from './api';
+import { Projects } from './Projects';
+import { SessionContext } from '@/features/auth/session-context';
 import { apiClient } from '@/shared/api/client';
-import { readResource, resourceId } from '@/shared/api/resource';
+import { resourceId } from '@/shared/api/resource';
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
 });
 
 it('rejects unsafe identifiers and inverted project dates', () => {
@@ -29,24 +39,177 @@ it('rejects unsafe identifiers and inverted project dates', () => {
   ).toBe(false);
 });
 
-it('preserves read contract uncertainty and distinguishes HTTP 204', async () => {
+const sample = {
+  id: 45,
+  name: 'Sample Project',
+  description: 'Sample description',
+  start_date: '2026-11-24',
+  deadline: '2026-11-27',
+  status: 'In Progress',
+  priority: 'Medium',
+  progress_percentage: 0,
+  files_count: 0,
+  teams: [],
+  created_at: '2026-11-26T01:56:02+00:00',
+};
+
+function response(rows = [sample], current = 1, last = 1) {
+  return {
+    status: 200,
+    data: {
+      success: true,
+      message: 'Projects retrieved successfully.',
+      data: {
+        data: rows,
+        links: { first: '/ignored', last: '/ignored', prev: null, next: null },
+        meta: {
+          current_page: current,
+          last_page: last,
+          per_page: 15,
+          from: 1,
+          to: rows.length,
+          total: last === 1 ? rows.length : 16,
+        },
+      },
+    },
+  };
+}
+
+function renderProjects(role = 'Team Member', path = '/projects') {
+  const client = new QueryClient();
+  return render(
+    <QueryClientProvider client={client}>
+      <SessionContext
+        value={{
+          status: 'authenticated',
+          profile: {
+            user: {
+              id: 7,
+              name: 'Example Operator',
+              email: 'operator@example.test',
+              avatar_url: null,
+              roles: [role],
+              permissions: [],
+              status: 'active',
+            },
+            stats: null,
+            recent_activities: [],
+            teams: [],
+            projects: [],
+          },
+          signIn: vi.fn(),
+          signUp: vi.fn(),
+          signOut: vi.fn(),
+          retry: vi.fn(),
+        }}
+      >
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/projects" element={<Projects />} />
+            <Route
+              path="/projects/:projectId"
+              element={<h1>Project details</h1>}
+            />
+          </Routes>
+        </MemoryRouter>
+      </SessionContext>
+    </QueryClientProvider>,
+  );
+}
+
+it('decodes the nested Laravel page and preserves zeros and date-only values', () => {
+  const page = decodeProjectPage(response().data);
+  expect(page.data[0]).toMatchObject({
+    progress_percentage: 0,
+    files_count: 0,
+    teams: [],
+    start_date: '2026-11-24',
+  });
+  expect(page.meta).toMatchObject({ current_page: 1, last_page: 1, total: 1 });
+  expect(() => decodeProjectPage({ success: true, data: [sample] })).toThrow();
+});
+
+it('renders project rows and follows server pagination and detail routes', async () => {
   const get = vi
     .spyOn(apiClient, 'get')
-    .mockResolvedValueOnce({
-      status: 200,
-      data: { success: true, data: [{ name: 'unknown' }] },
-    })
-    .mockResolvedValueOnce({ status: 204, data: '' });
-  const signal = new AbortController().signal;
-  const filters = { page: 2, search: 'Alpha', priority: 'High' };
-  expect(await readResource('/api/v1/projects', signal, filters)).toBe(
-    'unmapped',
+    .mockResolvedValueOnce(response([sample], 1, 2))
+    .mockResolvedValueOnce(
+      response([{ ...sample, id: 46, name: 'Next Project' }], 2, 2),
+    );
+  renderProjects('Team Member', '/projects?search=Sample');
+  const row = (await screen.findByRole('link', { name: sample.name })).closest(
+    'tr',
+  )!;
+  expect(within(row).getByText('Nov 24, 2026')).toBeInTheDocument();
+  expect(within(row).getByText('Nov 27, 2026')).toBeInTheDocument();
+  expect(within(row).getByText('0%')).toBeInTheDocument();
+  expect(within(row).getAllByText('0')).toHaveLength(2);
+  expect(within(row).getByText('Medium')).toBeInTheDocument();
+  expect(within(row).getByText('In Progress')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Project ID')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Add Project' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  const link = await screen.findByRole('link', { name: 'Next Project' });
+  expect(link).toHaveAttribute('href', '/projects/46');
+  expect(get).toHaveBeenLastCalledWith(
+    '/api/v1/projects',
+    expect.objectContaining({
+      params: expect.objectContaining({ page: 2, search: 'Sample' }),
+    }),
   );
-  expect(get).toHaveBeenCalledWith('/api/v1/projects', {
-    signal,
-    params: filters,
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
+  fireEvent.click(within(link.closest('tr')!).getByText('Medium'));
+  expect(
+    screen.getByRole('heading', { name: 'Project details' }),
+  ).toBeInTheDocument();
+});
+
+it('uses friendly feedback for empty and invalid project responses', async () => {
+  const get = vi.spyOn(apiClient, 'get').mockResolvedValueOnce(response([]));
+  const view = renderProjects();
+  expect(await screen.findByText('No entries to display.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  view.unmount();
+  get.mockResolvedValueOnce({ status: 200, data: { success: true, data: {} } });
+  renderProjects();
+  expect(
+    await screen.findByText('The request could not be loaded.'),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText('Response fields are awaiting verification.'),
+  ).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+});
+
+it('refetches the active project list after a Project Manager creates a project', async () => {
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.open = true;
+    },
   });
-  expect(await readResource('/api/v1/projects', signal)).toBe('empty');
+  const get = vi
+    .spyOn(apiClient, 'get')
+    .mockResolvedValueOnce(response([]))
+    .mockResolvedValueOnce(response());
+  const post = vi
+    .spyOn(apiClient, 'post')
+    .mockResolvedValue({ status: 201, data: { success: true } });
+  renderProjects('Project Manager');
+  await screen.findByText('No entries to display.');
+  fireEvent.click(screen.getByRole('button', { name: 'Add Project' }));
+  const dialog = screen.getByRole('dialog', { name: 'Add Project' });
+  fireEvent.change(within(dialog).getByLabelText('Project name'), {
+    target: { value: sample.name },
+  });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Continue' }));
+  expect(
+    await screen.findByRole('link', { name: sample.name }),
+  ).toBeInTheDocument();
+  expect(post).toHaveBeenCalledOnce();
+  expect(get).toHaveBeenCalledTimes(2);
 });
 
 it('sends documented create and assignment bodies while refusing unconfirmed success', async () => {

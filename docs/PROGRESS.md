@@ -95,3 +95,9 @@ Lint, strict typecheck, formatting, all 43 tests and the production build passed
 Added a lazy Administrator-only user directory and localized create, detail, edit and delete-confirmation flows. The shared policy governs the route, navigation, dashboard link and project creation. Unknown team roles, role objects and permission entries confer no system-role privileges. Account edits refresh affected queries and revalidate the signed-in session when the current account changes. Google OAuth remains pending.
 
 Lint, strict typecheck, formatting, 57 tests and the production build passed. Edge checked 81 role, screen, locale and viewport combinations at 1440, 900 and 390 pixels. Only Administrator fixtures made user directory requests. The final audit recorded no page overflow, unexpected requests or console errors. Verification used isolated transport with no live mutations. See ignored .local/phase4d for screenshots and the browser audit.
+
+## Phase 4E.1 Projects
+
+Replaced the generic project list reader with the verified Laravel page decoder. Projects now shows clickable rows, localized dates and counts, visible zero progress and server-controlled paging. The create dialog refetches the active list through existing invalidation. Removed the manual Project ID control and redundant denial copy while preserving the creation role gate. Audited team and task reads separately and left their response contracts unchanged.
+
+Browser verification used isolated responses matching the supplied contract. Edge checked all three languages at desktop and mobile widths, confirmed visible zeroes, page boundaries, preserved filters and project row navigation, and recorded no console errors, unexpected requests or page overflow.

@@ -49,3 +49,7 @@ Obtain sanitized populated task list, project Kanban, task detail and mutation r
 ## Phase 4D follow-up
 
 Request sanitized populated directory and account detail responses and canonical 401, 403 and 422 examples. Confirm production role representation, transition and membership permissions for existing workspace writes, and effects of deactivation or self-role changes. Live verification remains pending authorized access. Phase 5A requires separate authorization.
+
+## Phase 4E.1 follow-up
+
+Verify populated GET /projects/:projectId/overview, GET /projects/:projectId/teams, GET /tasks and GET /projects/:projectId/tasks/kanban responses independently. The confirmed Projects pagination envelope applies only to GET /projects.

@@ -1,16 +1,16 @@
-﻿import { useSearchParams, useNavigate } from 'react-router';
+import { Link, useSearchParams, useNavigate } from 'react-router';
 import { usePermission } from '@/features/authorization/usePermission';
 import { resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
-import { Button, Card, Input, Select } from '@/shared/ui';
+import { Badge, Button, Card, Input, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import { createProject, priorities, statuses, useProjects } from './api';
+import type { ProjectRow } from './api';
 import styles from './projects.module.css';
 
 export function Projects() {
   const [params, update] = useSearchParams();
-  const navigate = useNavigate();
   const { t, locale } = useLocale();
   const allowed = usePermission('createProject');
   const page = resourceId.safeParse(params.get('page') ?? '1');
@@ -20,6 +20,19 @@ export function Projects() {
   const priority =
     priorities.find((value) => value === params.get('priority')) ?? '';
   const query = useProjects({ page: current, search, status, priority });
+  const pageData = query.isError ? undefined : query.data;
+  const rows = pageData?.data;
+  const meta = pageData?.meta;
+  const number = new Intl.NumberFormat(locale);
+
+  function goToPage(value: number) {
+    update((old) => {
+      const next = new URLSearchParams(old);
+      if (value === 1) next.delete('page');
+      else next.set('page', String(value));
+      return next;
+    });
+  }
 
   return (
     <section className={styles.stack}>
@@ -72,7 +85,6 @@ export function Projects() {
           />
         )}
       </header>
-      {!allowed && <p className={styles.note}>{t('creationAccess')}</p>}
       <form
         key={search + ':' + status + ':' + priority}
         className={styles.filters}
@@ -113,89 +125,144 @@ export function Projects() {
           {t('apply')}
         </Button>
       </form>
-      <div className={styles.table} tabIndex={0} aria-label={t('allProjects')}>
-        <table>
-          <thead>
-            <tr>
-              {(
-                [
-                  'projectName',
-                  'startDate',
-                  'deadline',
-                  'status',
-                  'projectFiles',
-                  'projectTeams',
-                  'priority',
-                ] as const
-              ).map((key) => (
-                <th key={key} scope="col">
-                  {t(key)}
-                </th>
+      {rows?.length ? (
+        <div
+          className={styles.table}
+          role="region"
+          tabIndex={0}
+          aria-label={t('allProjects')}
+        >
+          <table>
+            <thead>
+              <tr>
+                {(
+                  [
+                    'projectName',
+                    'startDate',
+                    'deadline',
+                    'status',
+                    'progress',
+                    'projectFiles',
+                    'projectTeams',
+                    'priority',
+                  ] as const
+                ).map((key) => (
+                  <th key={key} scope="col">
+                    {t(key)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <ProjectTableRow key={row.id} project={row} />
               ))}
-            </tr>
-          </thead>
-        </table>
-      </div>
-      <Card>
-        <ResourceFeedback query={query} />
-      </Card>
-      <div className={styles.heading}>
-        <Button
-          variant="outline"
-          disabled={current <= 1 || query.isFetching}
-          onClick={() =>
-            update((old) => {
-              const next = new URLSearchParams(old);
-              next.set('page', String(current - 1));
-              return next;
-            })
-          }
-        >
-          {t('previous')}
-        </Button>
-        <span>
-          {t('pageNumber')} {new Intl.NumberFormat(locale).format(current)}
-        </span>
-        <Button
-          variant="outline"
-          disabled={
-            query.isFetching ||
-            query.isError ||
-            query.data === 'empty' ||
-            current === Number.MAX_SAFE_INTEGER
-          }
-          onClick={() =>
-            update((old) => {
-              const next = new URLSearchParams(old);
-              next.set('page', String(current + 1));
-              return next;
-            })
-          }
-        >
-          {t('next')}
-        </Button>
-      </div>
-      <form
-        className={styles.filters}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const id = resourceId.safeParse(
-            new FormData(event.currentTarget).get('id'),
-          );
-          if (id.success) void navigate('/projects/' + id.data);
-        }}
-      >
-        <Input
-          label={t('projectId')}
-          name="id"
-          inputMode="numeric"
-          required
-          pattern="[1-9][0-9]*"
-        />
-        <Button type="submit" variant="outline">
-          {t('openProject')}
-        </Button>
-      </form>
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <Card>
+          <ResourceFeedback query={{ ...query, data: 'empty' }} />
+        </Card>
+      )}
+      {(meta || query.isPending) && (
+        <div className={styles.heading}>
+          <Button
+            variant="outline"
+            disabled={!meta || meta.current_page <= 1 || query.isFetching}
+            onClick={() => {
+              if (meta)
+                goToPage(Math.min(meta.current_page - 1, meta.last_page));
+            }}
+          >
+            {t('previous')}
+          </Button>
+          <span>
+            {t('pageNumber')} {number.format(meta?.current_page ?? current)}
+            {meta && <> / {number.format(meta.last_page)}</>}
+          </span>
+          <Button
+            variant="outline"
+            disabled={
+              !meta || query.isFetching || meta.current_page >= meta.last_page
+            }
+            onClick={() => {
+              if (meta) goToPage(meta.current_page + 1);
+            }}
+          >
+            {t('next')}
+          </Button>
+        </div>
+      )}
     </section>
+  );
+}
+
+function ProjectTableRow({ project }: { project: ProjectRow }) {
+  const { t, locale } = useLocale();
+  const navigate = useNavigate();
+  const path = '/projects/' + project.id;
+  const number = new Intl.NumberFormat(locale);
+  const percent = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 2,
+  });
+  const date = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  });
+  const status = statuses.find((value) => value === project.status);
+  const priority = priorities.find((value) => value === project.priority);
+  const tone = {
+    Low: 'neutral',
+    Medium: 'warning',
+    High: 'danger',
+    Critical: 'danger',
+  } as const;
+
+  function displayDate(value?: string | null) {
+    return value ? (
+      <time dateTime={value}>{date.format(new Date(value))}</time>
+    ) : (
+      t('unspecified')
+    );
+  }
+
+  return (
+    <tr
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          !event.target.closest('a') &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey &&
+          !window.getSelection()?.toString()
+        )
+          void navigate(path);
+      }}
+    >
+      <th scope="row">
+        <Link to={path}>
+          <bdi>{project.name}</bdi>
+        </Link>
+      </th>
+      <td>{displayDate(project.start_date)}</td>
+      <td>{displayDate(project.deadline)}</td>
+      <td>
+        <Badge tone={status === 'Completed' ? 'success' : 'neutral'}>
+          {status ? t(status) : project.status || t('unspecified')}
+        </Badge>
+      </td>
+      <td>{percent.format(project.progress_percentage / 100)}</td>
+      <td>{number.format(project.files_count)}</td>
+      <td>{number.format(project.teams.length)}</td>
+      <td>
+        <Badge tone={priority ? tone[priority] : 'neutral'}>
+          {priority ? t(priority) : project.priority || t('unspecified')}
+        </Badge>
+      </td>
+    </tr>
   );
 }
