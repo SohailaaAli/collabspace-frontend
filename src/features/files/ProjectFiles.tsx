@@ -30,7 +30,7 @@ export function ProjectFiles({ id }: { id: number }) {
     <section className={styles.stack}>
       <h2>{t('recentFiles')}</h2>
       <Card>
-        <ResourceFeedback query={query} />
+        <ResourceFeedback query={query} unavailable="projectFilesUnavailable" />
       </Card>
       <div className={styles.row}>
         <h2>{t('allFiles')}</h2>
@@ -66,7 +66,6 @@ export function ProjectFiles({ id }: { id: number }) {
               fields={fileId}
               action={(data) => downloadFile(resourceId.parse(data.get('id')))}
             />
-            <p>{t('fileDeletePending')}</p>
           </div>
         )}
       </div>
@@ -87,7 +86,7 @@ export function ProjectFiles({ id }: { id: number }) {
         </Button>
       </form>
       <Card>
-        <ResourceFeedback query={query} />
+        <ResourceFeedback query={query} unavailable="projectFilesUnavailable" />
       </Card>
     </section>
   );

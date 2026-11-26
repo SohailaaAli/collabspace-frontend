@@ -1,10 +1,12 @@
 ﻿import { forbidden, recoverable } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
+import type { TranslationKey } from '@/shared/locale';
 import { Button } from './controls';
 import { StateMessage } from './display';
 
 export function ResourceFeedback({
   query,
+  unavailable = 'fieldsPending',
 }: {
   query: {
     isPending: boolean;
@@ -13,6 +15,7 @@ export function ResourceFeedback({
     data?: 'empty' | 'unmapped';
     refetch: () => unknown;
   };
+  unavailable?: TranslationKey;
 }) {
   const { t } = useLocale();
   if (query.isPending)
@@ -41,7 +44,7 @@ export function ResourceFeedback({
   return (
     <StateMessage
       kind="empty"
-      title={t(query.data === 'empty' ? 'noEntries' : 'fieldsPending')}
+      title={t(query.data === 'empty' ? 'noEntries' : unavailable)}
     />
   );
 }

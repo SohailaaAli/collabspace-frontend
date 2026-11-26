@@ -101,3 +101,9 @@ Lint, strict typecheck, formatting, 57 tests and the production build passed. Ed
 Replaced the generic project list reader with the verified Laravel page decoder. Projects now shows clickable rows, localized dates and counts, visible zero progress and server-controlled paging. The create dialog refetches the active list through existing invalidation. Removed the manual Project ID control and redundant denial copy while preserving the creation role gate. Audited team and task reads separately and left their response contracts unchanged.
 
 Browser verification used isolated responses matching the supplied contract. Edge checked all three languages at desktop and mobile widths, confirmed visible zeroes, page boundaries, preserved filters and project row navigation, and recorded no console errors, unexpected requests or page overflow.
+
+## Phase 4E.2 project workspace and teams
+
+Project tabs reuse the verified Projects list for the workspace name and basic details. Added a searchable Teams request and role-gated team creation. Project team and task-assignee forms no longer accept manually entered IDs in the project workspace. These writes remain gated pending a verified roster and selector. Scoped task and file actions continue to use the existing central transport. User-facing feedback explains unavailable data and development logs omit response bodies.
+
+Edge verified the shared header and all four project tabs in 24 desktop and mobile locale combinations using isolated list and empty-response fixtures. The run recorded no horizontal page overflow, console errors or unexpected requests.

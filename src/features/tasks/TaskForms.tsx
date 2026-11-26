@@ -36,10 +36,12 @@ export function TaskCreateDialog({
   projectId,
   status,
   onClose,
+  allowAssignee = true,
 }: {
   projectId?: number;
   status: TaskStatus;
   onClose: () => void;
+  allowAssignee?: boolean;
 }) {
   const { t } = useLocale();
   const [invalid, setInvalid] = useState(false);
@@ -107,12 +109,16 @@ export function TaskCreateDialog({
           </div>
           <div className={styles.fields}>
             <Input name="due_date" label={t('taskDueDate')} type="date" />
-            <Input
-              name="assigned_to"
-              label={t('assigneeId')}
-              inputMode="numeric"
-              pattern="[1-9][0-9]*"
-            />
+            {allowAssignee ? (
+              <Input
+                name="assigned_to"
+                label={t('assigneeId')}
+                inputMode="numeric"
+                pattern="[1-9][0-9]*"
+              />
+            ) : (
+              <p>{t('projectAssigneesUnavailable')}</p>
+            )}
           </div>
           <Button type="submit" fullWidth>
             {t(mutation.isPending ? 'working' : 'createTask')}
@@ -143,10 +149,12 @@ export function TaskDetailDialog({
   id,
   onClose,
   onAction,
+  allowAssignee = true,
 }: {
   id: number;
   onClose: () => void;
   onAction: (action: 'edit' | 'assign' | 'attach') => void;
+  allowAssignee?: boolean;
 }) {
   const { t, locale } = useLocale();
   const query = useTaskDetail(id);
@@ -176,16 +184,20 @@ export function TaskDetailDialog({
             >
               {t('editTask')}
             </Button>
-            <Button variant="outline" onClick={() => onAction('assign')}>
-              {t('assignTask')}
-            </Button>
+            {allowAssignee && (
+              <Button variant="outline" onClick={() => onAction('assign')}>
+                {t('assignTask')}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => onAction('attach')}>
               {t('uploadFile')}
             </Button>
           </div>
+          {!allowAssignee && <p>{t('projectAssigneesUnavailable')}</p>}
         </div>
       ) : (
         <ResourceFeedback
+          unavailable="projectTasksUnavailable"
           query={{
             ...query,
             data: typeof data === 'string' ? data : undefined,

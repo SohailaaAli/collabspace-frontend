@@ -146,6 +146,7 @@ export function Tasks({ projectId }: { projectId?: number }) {
       {(!data || data.incomplete) && (
         <Card>
           <ResourceFeedback
+            unavailable="projectTasksUnavailable"
             query={{
               ...query,
               data: data?.incomplete ? 'unmapped' : undefined,
@@ -293,6 +294,7 @@ export function Tasks({ projectId }: { projectId?: number }) {
       {createFor && (
         <TaskCreateDialog
           projectId={projectId ?? filters.project_id}
+          allowAssignee={!projectId}
           status={createFor}
           onClose={() => setCreateFor(undefined)}
         />
@@ -300,6 +302,7 @@ export function Tasks({ projectId }: { projectId?: number }) {
       {detail && !operation && (
         <TaskDetailDialog
           id={detail}
+          allowAssignee={!projectId}
           onClose={() => setDetail(undefined)}
           onAction={setOperation}
         />

@@ -509,3 +509,7 @@ Both boards follow the four tinted columns, dashed add actions, priority pills a
 ## Phase 4D administration evidence
 
 Read-only MCP session f555e413-521c-4b46-b077-f7e740b83995 inspected UX, Design System and UI Design metadata and the screenshot and detailed context for Projects 114:1915. No dedicated User Management screen was found. The administrator directory adapts the verified workspace list hierarchy, Inter typography, table rows, shared modal and controls. Role badges, detail actions and horizontal scrolling on narrow screens are implementation decisions.
+
+## Phase 4E.2 project workspace
+
+Read-only session de96b728-e3bc-4782-aed9-a004b622910c returned screenshots and design context for Overview 181:1158, Tasks 181:1418, Teams 181:1982 and Files 181:2367. The shared header follows the observed project identity, completion, schedule and tab layout. Overview uses card surfaces for the verified description and metrics. The chart, task ratios, roster cards and file metadata in the frames require independently verified data.

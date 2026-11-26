@@ -1,5 +1,5 @@
 ﻿import { z } from 'zod';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/shared/api/client';
 import { mutationResult, readResource } from '@/shared/api/resource';
 
@@ -65,9 +65,15 @@ export type ProjectFilters = {
   priority: string;
 };
 
-export function useProjects(filters: ProjectFilters) {
+const projectLists = ['projects', 'list'] as const;
+
+export function useProjects(
+  filters: ProjectFilters,
+  options?: { enabled: boolean; refetchOnMount: boolean },
+) {
   return useQuery({
-    queryKey: ['projects', 'list', filters],
+    queryKey: [...projectLists, filters],
+    ...options,
     retry: false,
     queryFn: async ({ signal }) => {
       const result = await apiClient.get<unknown>('/api/v1/projects', {
@@ -84,6 +90,31 @@ export function useProjects(filters: ProjectFilters) {
       return result.status === 204 ? null : decodeProjectPage(result.data);
     },
   });
+}
+
+export function useProjectSummary(id: number | undefined) {
+  const client = useQueryClient();
+  const match = client
+    .getQueriesData<ReturnType<typeof decodeProjectPage> | null>({
+      queryKey: projectLists,
+    })
+    .filter(([key]) => client.getQueryState(key)?.status === 'success')
+    .sort(
+      ([a], [b]) =>
+        (client.getQueryState(b)?.dataUpdatedAt ?? 0) -
+        (client.getQueryState(a)?.dataUpdatedAt ?? 0),
+    )
+    .find(([, page]) => page?.data.some((row) => row.id === id));
+  // This cache prefix is written only by useProjects with the filters at index 2.
+  const filters = match?.[0][2] as ProjectFilters | undefined;
+  const directory = useProjects(
+    filters ?? { page: 1, search: '', status: '', priority: '' },
+    {
+      enabled: id !== undefined,
+      refetchOnMount: !match || !!client.getQueryState(match[0])?.isInvalidated,
+    },
+  );
+  return directory;
 }
 
 export function useProject(id: number, enabled: boolean) {

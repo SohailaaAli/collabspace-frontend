@@ -9,6 +9,7 @@ export type SystemRole = (typeof systemRoles)[number];
 const policies = {
   manageUsers: ['Administrator'],
   createProject: ['Administrator', 'Project Manager'],
+  createTeam: ['Administrator', 'Project Manager'],
 } as const satisfies Record<string, readonly SystemRole[]>;
 
 export type Permission = keyof typeof policies;

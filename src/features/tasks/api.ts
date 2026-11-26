@@ -38,9 +38,18 @@ export async function readTasks(
       : '/api/v1/tasks',
     { signal, params: projectId ? undefined : { per_page: 15, ...filters } },
   );
-  return status === 204
-    ? { tasks: [], incomplete: false }
-    : decodeTasks(data, !!projectId);
+  if (status === 204) return { tasks: [], incomplete: false };
+  const result = decodeTasks(data, !!projectId);
+  if (
+    import.meta.env.DEV &&
+    import.meta.env.MODE !== 'test' &&
+    result.incomplete
+  )
+    console.debug(
+      'Some task data could not be decoded.',
+      projectId ? 'Kanban' : 'Tasks list',
+    );
+  return result;
 }
 
 export function useTasks(projectId?: number, filters?: TaskFilters) {

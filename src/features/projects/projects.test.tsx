@@ -7,14 +7,17 @@ import {
   within,
 } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { fetchDashboard } from '@/features/dashboard/api';
 import { DashboardView } from '@/features/dashboard/DashboardView';
 import { uploadProjectFile, maxUploadBytes } from '@/features/files/api';
-import { assignTeam } from '@/features/teams/api';
+import { assignTeam, createTeam } from '@/features/teams/api';
+import { canAccess } from '@/features/authorization/policy';
 import { createProject, decodeProjectPage, projectInput } from './api';
 import { Projects } from './Projects';
+import { ProjectDetail } from './ProjectDetail';
 import { SessionContext } from '@/features/auth/session-context';
 import { apiClient } from '@/shared/api/client';
 import { resourceId } from '@/shared/api/resource';
@@ -52,6 +55,18 @@ const sample = {
   teams: [],
   created_at: '2026-11-26T01:56:02+00:00',
 };
+
+function renderProjectDetail(client: QueryClient) {
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={['/projects/45']}>
+        <Routes>
+          <Route path="/projects/:projectId" element={<ProjectDetail />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
 
 function response(rows = [sample], current = 1, last = 1) {
   return {
@@ -116,6 +131,66 @@ function renderProjects(role = 'Team Member', path = '/projects') {
     </QueryClientProvider>,
   );
 }
+
+it('uses a verified cached project to populate the workspace without exposing unverified analytics', async () => {
+  const client = new QueryClient();
+  client.setQueryData(
+    ['projects', 'list', { page: 2, search: '', status: '', priority: '' }],
+    decodeProjectPage(response().data),
+  );
+  const get = vi.spyOn(apiClient, 'get').mockResolvedValue({
+    status: 200,
+    data: { success: true, data: { stats: { unknown: 73 } } },
+  });
+  renderProjectDetail(client);
+  expect(
+    await screen.findByRole('heading', { name: sample.name }),
+  ).toBeInTheDocument();
+  expect(screen.getByText(sample.description)).toBeInTheDocument();
+  expect(
+    screen.getAllByRole('progressbar').map((el) => el.getAttribute('value')),
+  ).toEqual(['0', '0']);
+  expect(
+    screen.queryByText('Response fields are awaiting verification.'),
+  ).toBeNull();
+  expect(get).toHaveBeenCalledTimes(1);
+  expect(get).toHaveBeenCalledWith(
+    '/api/v1/projects/45/overview',
+    expect.anything(),
+  );
+});
+
+it('uses a matching list result on direct entry and suppresses the summary if overview is denied', async () => {
+  const denial = Object.assign(new AxiosError('Denied'), {
+    response: { status: 403 },
+  });
+  const get = vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+    if (path === '/api/v1/projects') return response();
+    throw denial;
+  });
+  renderProjectDetail(new QueryClient());
+  expect(await screen.findByText('Access denied.')).toBeInTheDocument();
+  expect(screen.queryByText(sample.name)).toBeNull();
+  expect(get).toHaveBeenCalledWith('/api/v1/projects', expect.anything());
+});
+
+it('creates teams only with validated documented fields and recognizes the documented role policy', async () => {
+  expect(canAccess('createTeam', ['Administrator'])).toBe(true);
+  expect(canAccess('createTeam', ['Project Manager'])).toBe(true);
+  expect(canAccess('createTeam', ['Team Member', 'Team Lead'])).toBe(false);
+  const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ status: 201 });
+  await expect(
+    createTeam({ name: ' ', description: 'Example' }),
+  ).rejects.toThrow();
+  expect(post).not.toHaveBeenCalled();
+  await expect(
+    createTeam({ name: ' Example Team ', description: 'Build together' }),
+  ).resolves.toBe('confirmed');
+  expect(post).toHaveBeenCalledWith('/api/v1/teams', {
+    name: 'Example Team',
+    description: 'Build together',
+  });
+});
 
 it('decodes the nested Laravel page and preserves zeros and date-only values', () => {
   const page = decodeProjectPage(response().data);
