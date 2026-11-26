@@ -73,6 +73,7 @@ export function Input({
   hint,
   error,
   startIcon,
+  dir,
   'aria-describedby': externalDescription,
   'aria-invalid': invalid,
   ...props
@@ -99,6 +100,7 @@ export function Input({
         )}
         <input
           {...props}
+          dir={dir ?? (props.type === 'email' ? 'ltr' : undefined)}
           id={fieldId}
           aria-describedby={description || undefined}
           aria-invalid={error ? true : invalid}

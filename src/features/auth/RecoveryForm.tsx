@@ -3,6 +3,8 @@ import type { FormEvent } from 'react';
 import { Link } from 'react-router';
 import { isAxiosError } from 'axios';
 import { z } from 'zod';
+import emailIcon from '@/assets/email.svg';
+import lock from '@/assets/lock.svg';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button, Input } from '@/shared/ui';
 import { useLocale } from '@/shared/locale';
@@ -95,8 +97,9 @@ export function RecoveryForm() {
             name="email"
             label={t('email')}
             type="email"
-            dir="auto"
             autoComplete="email"
+            placeholder={t('emailHint')}
+            startIcon={<img src={emailIcon} alt="" />}
           />
         )}
         {step === 'code' && (
@@ -127,12 +130,16 @@ export function RecoveryForm() {
               label={t('password')}
               type="password"
               autoComplete="new-password"
+              placeholder={t('password')}
+              startIcon={<img src={lock} alt="" />}
             />
             <Input
               name="confirmation"
               label={t('confirm')}
               type="password"
               autoComplete="new-password"
+              placeholder={t('confirm')}
+              startIcon={<img src={lock} alt="" />}
             />
           </>
         )}

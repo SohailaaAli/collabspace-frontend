@@ -44,6 +44,7 @@ it('wires labels and errors to native form controls', () => {
     </>,
   );
   const email = screen.getByRole('textbox', { name: 'Email' });
+  expect(email).toHaveAttribute('dir', 'ltr');
   expect(email).toHaveAttribute('aria-invalid', 'true');
   expect(email).toHaveAccessibleDescription(
     'Use your work address. Email is required.',
@@ -54,6 +55,24 @@ it('wires labels and errors to native form controls', () => {
   const select = screen.getByRole('combobox', { name: 'Language' });
   fireEvent.change(select, { target: { value: 'fr' } });
   expect(select).toHaveValue('fr');
+});
+
+it('keeps an email value left-to-right inside a right-to-left field', () => {
+  render(
+    <div dir="rtl">
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        defaultValue="person+tag@example.test"
+      />
+    </div>,
+  );
+  const input = screen.getByLabelText('Email');
+  expect(input).toHaveAttribute('dir', 'ltr');
+  expect(input.parentElement?.closest('[dir]')).toHaveAttribute('dir', 'rtl');
+  expect(input).toHaveValue('person+tag@example.test');
+  expect(input).toHaveAttribute('autocomplete', 'email');
 });
 
 it('names icon-only controls and disables native activation', () => {

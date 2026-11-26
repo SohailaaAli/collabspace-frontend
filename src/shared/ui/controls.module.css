@@ -125,6 +125,15 @@
 .selectSurface select:focus-visible {
   outline: none;
 }
+.inputSurface input[type='email'] {
+  text-align: left;
+}
+.inputSurface:dir(rtl) input[type='email'] {
+  text-align: right;
+}
+.inputSurface input[type='password'] {
+  text-align: start;
+}
 .inputSurface input::placeholder {
   color: var(--color-field-muted);
   opacity: 1;

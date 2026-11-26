@@ -139,7 +139,6 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         <Input
           label={t('email')}
           type="email"
-          dir="auto"
           autoComplete="email"
           placeholder={t('emailHint')}
           startIcon={<img src={emailIcon} alt="" />}

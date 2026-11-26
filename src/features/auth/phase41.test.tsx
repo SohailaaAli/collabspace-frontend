@@ -141,7 +141,11 @@ it('submits the three documented reset requests without auto sign-in', async () 
       <RecoveryForm />
     </MemoryRouter>,
   );
-  fireEvent.change(screen.getByLabelText('Email'), {
+  const emailField = screen.getByLabelText('Email');
+  expect(emailField).toHaveAttribute('dir', 'ltr');
+  expect(emailField).toHaveAttribute('autocomplete', 'email');
+  expect(emailField).toHaveAttribute('placeholder', translations.en.emailHint);
+  fireEvent.change(emailField, {
     target: { value: 'person@example.test' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
@@ -149,7 +153,15 @@ it('submits the three documented reset requests without auto sign-in', async () 
     target: { value: '012345' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  fireEvent.change(await screen.findByLabelText('Password', { exact: true }), {
+  const passwordField = await screen.findByLabelText('Password', {
+    exact: true,
+  });
+  expect(passwordField).toHaveAttribute('autocomplete', 'new-password');
+  expect(passwordField).toHaveAttribute(
+    'placeholder',
+    translations.en.password,
+  );
+  fireEvent.change(passwordField, {
     target: { value: 'synthetic-pass' },
   });
   fireEvent.change(screen.getByLabelText('Confirm Password'), {
