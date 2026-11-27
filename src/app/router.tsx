@@ -1,4 +1,4 @@
-﻿import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { useLocale } from '@/shared/locale';
 import { GuestOnly, RequireSession } from '@/features/auth/RouteGuards';
 import { RequirePermission } from '@/features/authorization/Access';
@@ -115,7 +115,20 @@ export const router = createBrowserRouter([
                 .Meetings,
             }),
           },
-          ...['reports', 'files'].map((path) => ({
+          {
+            path: 'reports',
+            lazy: async () => ({
+              Component: (await import('@/features/reports/Reports')).Reports,
+            }),
+          },
+          {
+            path: 'ask-ai',
+            lazy: async () => ({
+              Component: (await import('@/features/assistant/Assistant'))
+                .Assistant,
+            }),
+          },
+          ...['files'].map((path) => ({
             path,
             lazy: async () => ({
               Component: (await import('@/pages/WorkspaceDestinationPage'))

@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useState } from 'react';
 import { systemRoles } from '@/features/authorization/policy';
 import { useSession } from '@/features/auth/session-context';
@@ -259,7 +260,10 @@ export function Users() {
                     </Badge>
                   </td>
                   <td>
-                    <bdi>{user.jobTitle || t('unspecified')}</bdi>
+                    <bdi>{user.jobTitle || t('unspecified')}</bdi>{' '}
+                    <Link to={'/reports?member=' + user.id}>
+                      {t('reportMemberProductivity')}
+                    </Link>
                   </td>
                 </tr>
               ))}

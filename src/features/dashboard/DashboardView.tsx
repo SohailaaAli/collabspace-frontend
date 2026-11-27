@@ -1,4 +1,4 @@
-﻿import { timelinePoints } from './api';
+import { timelinePoints } from './api';
 import { useLocale } from '@/shared/locale';
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -331,7 +331,7 @@ export function DashboardView({
   const live = state.kind === 'live' ? state.data : undefined;
   const data = state.kind === 'ready' ? state.data : undefined;
   const [team, setTeam] = useState('');
-  const [action, setAction] = useState<'download' | 'ai'>();
+  const [action, setAction] = useState<'download'>();
   const selectedTeam =
     data?.teams.find((item) => item.name === team) ?? data?.teams[0];
   const completion = data?.completionRate;
@@ -600,22 +600,18 @@ export function DashboardView({
               <img src={assistant} alt="" />
               <p>{t('askPrompt')}</p>
             </div>
-            <button
-              type="button"
-              className={styles.prompt}
-              onClick={() => setAction('ai')}
-            >
-              {t('aiAvailability')} <img src={send} alt="" />
-            </button>
+            <Link className={styles.prompt} to="/ask-ai">
+              {t('askAI')} <img src={send} alt="" />
+            </Link>
           </Panel>
         </div>
       )}
       <Modal
         open={!!action}
-        title={t(action === 'download' ? 'fileDownload' : 'askAI')}
+        title={t('fileDownload')}
         onClose={() => setAction(undefined)}
       >
-        <p>{action === 'download' ? t('downloadPending') : t('aiPending')}</p>
+        <p>{t('downloadPending')}</p>
       </Modal>
     </div>
   );
@@ -727,7 +723,7 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
           </Panel>
         ))}
         <Panel title={t('askAI')} className={styles.middle}>
-          <p className={styles.empty}>{t('aiPending')}</p>
+          <Link to="/ask-ai">{t('askAI')}</Link>
         </Panel>
       </div>
     </>

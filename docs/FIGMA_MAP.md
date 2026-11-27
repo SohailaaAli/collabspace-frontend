@@ -525,3 +525,9 @@ MCP returned detailed contexts and screenshots for Meetings 114:2597, Join Meeti
 ## Meetings, Teams and Chat correction
 
 Read-only Figma screenshots and context were requested before edits for Meetings 114:2597, Join 114:3107, Add Meeting 139:2808, Project Teams 181:1982, Chats 126:2481 and chat variants 127:745, 127:1403, 127:1654, 127:1135, 127:2532 and 127:1561. The Design System page 42:162 returned no selected layer. The weekly calendar now uses seven day columns, hourly rows, compact cards, participant avatars and Join controls. Chat uses sender-aligned bubbles, and the Teams view uses named selection and roster cards. Dialog pixel parity and undocumented Join and Chat variants remain unverified.
+
+## Phase 6A visual evidence
+
+Figma MCP returned screenshot and design context before edits for Reports 104:2653, Ask AI 225:9992 and AI Conversation 229:5948. Reports uses the three KPI panels and two-column chart/detail layout. Ask AI uses the centered greeting and wide composer. Localized suggestions and project selection extend the empty frame. Populated charts, detailed report fields, and the conversation bubble view could not be verified against live data. The existing authenticated Navbar is shared.
+
+Local Chromium captures at 1440 × 1024 were compared against the Figma frame geometry. The report panel grid aligns with the reference; the data and form areas show empty or unavailable states. The Ask AI greeting and composer align with the empty reference, with project scope and suggestions added below the prompt. Mobile 390 × 844 uses stacked report panels and wrapped composer controls. Both routes were captured in EN, AR and FR in ignored local artifacts.

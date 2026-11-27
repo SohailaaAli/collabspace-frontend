@@ -1,0 +1,40 @@
+.reports,
+.metrics,
+.charts {
+  display: grid;
+  gap: 24px;
+}
+.metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.charts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+}
+.metric,
+.chart {
+  padding: 16px;
+}
+.metric {
+  min-block-size: 174px;
+}
+.chart {
+  min-block-size: 324px;
+}
+.metric h2,
+.chart h2 {
+  font-size: var(--font-size-h5);
+  font-weight: var(--font-weight-medium);
+  margin: 0 0 12px;
+}
+@media (max-width: 750px) {
+  .metrics,
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart,
+  .metric {
+    min-block-size: auto;
+  }
+}

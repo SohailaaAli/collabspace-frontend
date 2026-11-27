@@ -108,6 +108,7 @@ it.each([
   async (role, admin, create) => {
     expect(canAccess('manageUsers', [role])).toBe(admin);
     expect(canAccess('createProject', [role])).toBe(create);
+    expect(canAccess('viewMemberProductivity', [role])).toBe(create);
     const get = vi.spyOn(apiClient, 'get').mockResolvedValue({
       status: 200,
       data: { success: true, data: [user] },

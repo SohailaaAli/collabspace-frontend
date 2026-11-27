@@ -129,3 +129,7 @@ Mapped the live Meetings list, added date-grouped calendar and list views, serve
 ## Meetings, Teams and Chat correction
 
 The meeting schedule has a weekly time grid and displays calendar results across list pages. The team directory renders paginated roster data with a searchable assignment control. Chat displays paginated messages using authenticated sender identity, server timestamps, read and edit indicators, and polling. Project-team read evidence and an authorized member candidate directory remain open. Organizer AI-use and disclosure rules remain unverified.
+
+## Phase 6A
+
+Added guarded lazy routes for Reports and Ask AI. Reports fetches documented endpoints without interpreting undocumented values; the Assistant page prepares workspace or project drafts without sending. See the API map for evidence needed to activate real charts and answers. Organizer AI-use and disclosure policy remains unverified.

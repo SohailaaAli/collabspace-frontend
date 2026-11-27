@@ -7,6 +7,7 @@ export const systemRoles = [
 export type SystemRole = (typeof systemRoles)[number];
 
 const policies = {
+  viewMemberProductivity: ['Administrator', 'Project Manager'],
   manageUsers: ['Administrator'],
   createProject: ['Administrator', 'Project Manager'],
   createTeam: ['Administrator', 'Project Manager'],

@@ -1,0 +1,69 @@
+.assistant {
+  position: relative;
+}
+.assistant h1 {
+  font-size: var(--font-size-h4);
+  margin: 15px 0 0;
+}
+.greeting {
+  text-align: center;
+  padding-block-start: clamp(64px, 29dvh, 265px);
+  margin-block-end: clamp(24px, 8dvh, 96px);
+}
+.greeting img {
+  display: block;
+  margin-inline: auto;
+}
+.greeting h2 {
+  margin: 18px 0 8px;
+  font-size: var(--font-size-h4);
+}
+.greeting p {
+  font-size: var(--font-size-h6);
+  margin: 0;
+}
+.composer {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  background: var(--color-white);
+  border: 1px solid var(--color-secondary-50);
+  border-radius: var(--radius-panel);
+}
+.composer textarea {
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  border: 0;
+  inline-size: 100%;
+  resize: vertical;
+}
+.controls,
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.controls {
+  justify-content: space-between;
+}
+.suggestions {
+  margin-block-start: 12px;
+}
+.availability {
+  color: var(--color-field-muted);
+  font-size: var(--font-size-body-small);
+}
+@media (max-width: 600px) {
+  .greeting {
+    padding-block-start: 48px;
+  }
+}
+
+@media (min-width: 601px) {
+  .assistant {
+    background:
+      url('./wash-start.svg') no-repeat calc(50% + 7px) -72px,
+      url('./wash-end.svg') no-repeat calc(50% - 57px) -49px;
+  }
+}

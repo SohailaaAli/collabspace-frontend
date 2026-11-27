@@ -310,3 +310,9 @@ Details show the verified list snapshot while GET /meetings/:id loads. The detai
 ## Meetings, Teams and Chat correction
 
 Team directory and project chat now parse the endpoint-specific Laravel `data.data` and `data.meta` envelopes using the supplied response evidence. Team details can render from the directory roster. Project-team reads still need an independently verified populated response, and adding new members requires an authorized candidate source. Chat reads recognize nullable parent and attachment fields. Rendering nested attachment, mention and parent metadata requires separate populated examples. Existing controlled polling remains in place. No live mutations were performed.
+
+## Phase 6A report and assistant evidence
+
+The Postman export supplied five report GET requests, no query filters and zero response examples. Each report read runs independently. A 204 gives an empty state, 403 gives access denied and an unverified successful response remains unavailable. Aggregate cards, charts and tables need one sanitized populated and empty response per endpoint, including definitions, units, reporting period, and row fields. The member endpoint is scoped to Administrator and Project Manager and still enforces server authorization. The Administrator directory links to individual reports. A Project Manager can follow an authorized member report link without querying the Administrator directory.
+
+All three AI request examples send `query`; the request description says `prompt`. Obtain an accepted request for both workspace and project scope, a populated answer envelope, and the error/rate-limit contract. The draft composer is available; it sends no POST. Detailed report submission, voice, attachments, feedback, streaming and conversation persistence have no approved contract.
