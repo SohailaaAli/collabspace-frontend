@@ -1,4 +1,4 @@
-﻿import { Link, NavLink, useParams } from 'react-router';
+import { Link, NavLink, useParams } from 'react-router';
 import { forbidden, resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
 import { Badge, Card, StateMessage } from '@/shared/ui';
@@ -55,19 +55,28 @@ export function ProjectDetail({
   const path = '/projects/' + id.data;
   return (
     <section className={styles.stack}>
-      <nav aria-label={t('allProjects')}>
-        <Link to="/projects">{t('allProjects')}</Link>
-      </nav>
       <header className={styles.heading}>
-        <div className={styles.identity}>
-          <h1>
-            <bdi>{summary?.name ?? t('projectDetails')}</bdi>
-          </h1>
-          {summary && (
-            <Badge tone="success">
-              {percent.format(summary.progress_percentage / 100)}
-            </Badge>
-          )}
+        <div className={styles.projectTitle}>
+          <nav aria-label={t('allProjects')}>
+            <Link to="/projects">{t('Projects')}</Link>
+            {summary && (
+              <>
+                {' '}
+                <span aria-hidden="true">&rsaquo;</span>{' '}
+                <bdi>{summary.name}</bdi>
+              </>
+            )}
+          </nav>
+          <div className={styles.identity}>
+            <h1>
+              <bdi>{summary?.name ?? t('projectDetails')}</bdi>
+            </h1>
+            {summary && (
+              <Badge tone="success">
+                {percent.format(summary.progress_percentage / 100)}
+              </Badge>
+            )}
+          </div>
         </div>
         {summary && (
           <Card className={styles.schedule}>
@@ -99,6 +108,16 @@ export function ProjectDetail({
               <p dir="auto">
                 {summary.description || t('projectNoDescription')}
               </p>
+            </Card>
+            <Card className={styles.projectChart}>
+              <h2>{t('overview')}</h2>
+              <ResourceFeedback
+                query={project}
+                unavailable="projectDetailsUnavailable"
+              />
+            </Card>
+            <Card className={styles.projectFacts}>
+              <h2>{t('projectDetails')}</h2>
               <dl className={styles.facts}>
                 <div>
                   <dt>{t('status')}</dt>
@@ -124,9 +143,23 @@ export function ProjectDetail({
                 </div>
               </dl>
             </Card>
-            <Card>
+            <Card className={styles.projectProgress}>
               <h2>{t('progress')}</h2>
-              <p>{percent.format(summary.progress_percentage / 100)}</p>
+              <svg
+                className={styles.gauge}
+                viewBox="0 0 128 72"
+                aria-hidden="true"
+              >
+                <path d="M 8 64 A 56 56 0 0 1 120 64" pathLength="100" />
+                <path
+                  d="M 8 64 A 56 56 0 0 1 120 64"
+                  pathLength="100"
+                  strokeDasharray={summary.progress_percentage + ' 100'}
+                />
+              </svg>
+              <p className={styles.progressValue}>
+                {percent.format(summary.progress_percentage / 100)}
+              </p>
               <progress
                 aria-label={t('progress')}
                 max={100}
@@ -148,7 +181,7 @@ export function ProjectDetail({
         ))}
       {tab === 'projectTasks' && <Tasks key={id.data} projectId={id.data} />}
       {tab === 'projectTeams' && <ProjectTeams id={id.data} />}
-      {tab === 'projectFiles' && <ProjectFiles id={id.data} />}
+      {tab === 'projectFiles' && <ProjectFiles key={id.data} id={id.data} />}
     </section>
   );
 }

@@ -12,6 +12,7 @@ type ModalProps = {
   title: string;
   children: ReactNode;
   onClose: () => void;
+  wide?: boolean;
   placement?: 'center' | 'start';
 };
 
@@ -21,6 +22,7 @@ export function Modal({
   children,
   onClose,
   placement = 'center',
+  wide,
 }: ModalProps) {
   const { t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -35,6 +37,7 @@ export function Modal({
     <dialog
       ref={dialog}
       data-placement={placement}
+      data-wide={wide || undefined}
       aria-labelledby={titleId}
       className={styles.modal}
       onCancel={(event) => {

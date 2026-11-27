@@ -37,7 +37,7 @@ export function ProjectTeams({ id }: { id: number }) {
         )}
       </header>
       {rows?.length ? (
-        <div className={styles.grid}>
+        <div className={styles.projectGrid}>
           {rows.map((team) => (
             <TeamCard
               key={team.id}

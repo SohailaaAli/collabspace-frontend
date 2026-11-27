@@ -1,4 +1,4 @@
-﻿import '@testing-library/jest-dom/vitest';
+import '@testing-library/jest-dom/vitest';
 import {
   cleanup,
   fireEvent,
@@ -354,7 +354,7 @@ it('refetches the active project list after a Project Manager creates a project'
   fireEvent.change(within(dialog).getByLabelText('Project name'), {
     target: { value: sample.name },
   });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Continue' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Add Project' }));
   expect(
     await screen.findByRole('link', { name: sample.name }),
   ).toBeInTheDocument();

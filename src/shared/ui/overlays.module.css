@@ -154,3 +154,7 @@
 :global([dir='rtl']) .modal[data-placement='start'] {
   inset: 0 0 0 auto;
 }
+
+.modal[data-wide] {
+  inline-size: min(720px, calc(100% - 32px));
+}

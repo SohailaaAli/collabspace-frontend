@@ -1,4 +1,4 @@
-﻿import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FormEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import { forbidden } from '@/shared/api/resource';
@@ -17,6 +17,8 @@ export function ResourceMutation({
   destructive = false,
   onDialogClose,
   validationMessage,
+  submitLabel,
+  wide,
 }: {
   title: string;
   fields: ReactNode;
@@ -25,6 +27,8 @@ export function ResourceMutation({
   destructive?: boolean;
   onDialogClose?: () => void;
   validationMessage?: string;
+  submitLabel?: string;
+  wide?: boolean;
 }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(!!onDialogClose);
@@ -58,6 +62,7 @@ export function ResourceMutation({
       )}
       <Modal
         title={title}
+        wide={wide}
         open={open}
         onClose={() => {
           if (!mutation.isPending) {
@@ -75,7 +80,9 @@ export function ResourceMutation({
               {fields}
               {destructive && <p>{t('confirmChange')}</p>}
               <Button type="submit">
-                {t(mutation.isPending ? 'working' : 'continue')}
+                {mutation.isPending
+                  ? t('working')
+                  : (submitLabel ?? t('continue'))}
               </Button>
             </fieldset>
             {mutation.isError && (

@@ -1,78 +1,221 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { ProjectPicker } from '@/features/projects/ProjectPicker';
+import { forbidden, resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
-import { Button, Card, Input } from '@/shared/ui';
+import { Button, Input } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
-import { uploadProjectFile, useProjectFiles } from './api';
+import pdf from './pdf.svg';
+import code from '@/assets/dashboard/file-code.png';
+import sql from '@/assets/dashboard/file-sql.png';
+import download from './download.svg';
+import { downloadFile, uploadProjectFile, useFiles } from './api';
+import type { FileRow } from './api';
 import styles from './files.module.css';
 
-export function ProjectFiles({ id }: { id: number }) {
-  const { t } = useLocale();
+export function ProjectFiles({ id }: { id?: number } = {}) {
+  const { t, locale } = useLocale();
+  const [project, setProject] = useState<number>();
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const query = useProjectFiles(id, search);
-  const keys = [
-    ['files', id],
-    ['projects', id],
-    ['projects', 'list'],
-    ['dashboard'],
-  ];
+  const scope = id ?? project;
+  const query = useFiles(scope, page);
+  const recent = useFiles(scope);
+  const rows = query.data?.data ?? [];
+  const filtered = rows.filter((file) =>
+    file.name
+      .toLocaleLowerCase(locale)
+      .includes(search.trim().toLocaleLowerCase(locale)),
+  );
+  const recentRows = [...(recent.data?.data ?? [])]
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .slice(0, 3);
+  const meta = query.data?.meta;
+  const numbers = new Intl.NumberFormat(locale);
+  const upload = !query.isPending && !query.isError && (
+    <ResourceMutation
+      title={t('uploadFile')}
+      fields={
+        <>
+          {scope === undefined && <ProjectPicker required />}
+          <Input
+            label={t('file')}
+            name="file"
+            required
+            type="file"
+            hint={t('fileLimit')}
+          />
+          <Input label={t('fileName')} name="name" />
+        </>
+      }
+      invalidate={[['files'], ['projects'], ['dashboard']]}
+      validationMessage={t('checkDetails')}
+      action={(data) => {
+        const file = data.get('file');
+        if (!(file instanceof File)) throw new Error('Expected file');
+        return uploadProjectFile(
+          scope ?? resourceId.parse(data.get('project_id')),
+          file,
+          String(data.get('name') ?? '').trim(),
+        );
+      }}
+    />
+  );
   return (
     <section className={styles.stack}>
-      <h2>{t('recentFiles')}</h2>
-      <Card>
-        <ResourceFeedback query={query} unavailable="projectFilesUnavailable" />
-      </Card>
-      <div className={styles.row}>
-        <h2>{t('allFiles')}</h2>
-        {!query.isPending && !query.isError && (
-          <div className={styles.row}>
-            <ResourceMutation
-              title={t('uploadFile')}
-              fields={
-                <>
-                  <Input
-                    label={t('file')}
-                    name="file"
-                    required
-                    type="file"
-                    hint={t('fileLimit')}
-                  />
-                  <Input label={t('fileName')} name="name" />
-                </>
-              }
-              invalidate={keys}
-              action={(data) => {
-                const file = data.get('file');
-                if (!(file instanceof File)) throw new Error('Expected file');
-                return uploadProjectFile(
-                  id,
-                  file,
-                  String(data.get('name') ?? '').trim(),
-                );
-              }}
-            />
+      {id === undefined && (
+        <header className={styles.row}>
+          <div>
+            <Link to="/">{t('Dashboard')}</Link>
+            <h1>{t('projectFiles')}</h1>
           </div>
+          <form
+            className={styles.row}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const selected = resourceId.safeParse(
+                new FormData(event.currentTarget).get('project_id'),
+              );
+              setProject(selected.data);
+              setPage(1);
+            }}
+          >
+            <Input
+              label={t('searchFiles')}
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+            />
+            <ProjectPicker />
+            <Button type="submit" variant="outline">
+              {t('apply')}
+            </Button>
+          </form>
+        </header>
+      )}
+      <div className={id === undefined ? styles.panel : styles.stack}>
+        <section className={styles.stack} aria-labelledby="recent-files">
+          <h2 id="recent-files">{t('recentFiles')}</h2>
+          {recentRows.length > 0 ? (
+            <FileGrid rows={recentRows} />
+          ) : (
+            <ResourceFeedback query={{ ...recent, data: 'empty' }} />
+          )}
+        </section>
+        <section className={styles.stack} aria-labelledby="all-files">
+          <div className={styles.row}>
+            <h2 id="all-files">{t('allFiles')}</h2>
+            {upload}
+          </div>
+          {id !== undefined && (
+            <Input
+              label={t('searchFiles')}
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+            />
+          )}
+          {filtered.length > 0 ? (
+            <FileGrid rows={filtered} />
+          ) : (
+            <ResourceFeedback query={{ ...query, data: 'empty' }} />
+          )}
+          {meta && meta.last_page > 1 && (
+            <nav className={styles.pager} aria-label={t('allFiles')}>
+              <Button
+                variant="outline"
+                disabled={page <= 1}
+                onClick={() => setPage(page - 1)}
+              >
+                {t('previous')}
+              </Button>
+              <span>
+                {numbers.format(meta.current_page)} /{' '}
+                {numbers.format(meta.last_page)}
+              </span>
+              <Button
+                variant="outline"
+                disabled={page >= meta.last_page}
+                onClick={() => setPage(page + 1)}
+              >
+                {t('next')}
+              </Button>
+            </nav>
+          )}
+        </section>
+      </div>
+    </section>
+  );
+}
+
+function FileGrid({ rows }: { rows: FileRow[] }) {
+  return (
+    <ul className={styles.grid}>
+      {rows.map((file) => (
+        <FileEntry key={file.id} file={file} />
+      ))}
+    </ul>
+  );
+}
+
+function FileEntry({ file }: { file: FileRow }) {
+  const { t, locale } = useLocale();
+  const [state, setState] = useState<'idle' | 'pending' | 'denied' | 'failed'>(
+    'idle',
+  );
+  const date = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  });
+  const bytes = new Intl.NumberFormat(locale, { style: 'unit', unit: 'byte' });
+  const icon =
+    file.mime_type === 'application/pdf'
+      ? pdf
+      : file.mime_type === 'application/sql'
+        ? sql
+        : code;
+  return (
+    <li className={styles.entry}>
+      <img src={icon} alt="" />
+      <div>
+        <strong>
+          <bdi>{file.name}</bdi>
+        </strong>
+        {file.uploader && (
+          <small>
+            <bdi>{file.uploader.name}</bdi>
+          </small>
+        )}
+        <small>
+          <bdi>{file.file_size_formatted ?? bytes.format(file.file_size)}</bdi>
+          {' · '}
+          <time dateTime={file.created_at}>
+            {date.format(new Date(file.created_at))}
+          </time>
+        </small>
+        {(state === 'denied' || state === 'failed') && (
+          <small role="alert">
+            {t(state === 'denied' ? 'accessDenied' : 'loadFailed')}
+          </small>
         )}
       </div>
-      <form
-        className={styles.row}
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSearch(
-            String(
-              new FormData(event.currentTarget).get('search') ?? '',
-            ).trim(),
-          );
+      <Button
+        variant="outline"
+        disabled={state === 'pending'}
+        aria-label={t('downloadFile') + ' ' + file.name}
+        onClick={async () => {
+          setState('pending');
+          try {
+            await downloadFile(file.id, file.name);
+            setState('idle');
+          } catch (error) {
+            setState(forbidden(error) ? 'denied' : 'failed');
+          }
         }}
       >
-        <Input label={t('searchFiles')} name="search" type="search" />
-        <Button type="submit" variant="outline">
-          {t('apply')}
-        </Button>
-      </form>
-      <Card>
-        <ResourceFeedback query={query} unavailable="projectFilesUnavailable" />
-      </Card>
-    </section>
+        <img src={download} alt="" />
+      </Button>
+    </li>
   );
 }

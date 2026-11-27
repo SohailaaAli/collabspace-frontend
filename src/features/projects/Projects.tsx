@@ -1,3 +1,4 @@
+import projectIcon from '@/assets/dashboard/project-violet.svg';
 import { Link, useSearchParams, useNavigate } from 'react-router';
 import { usePermission } from '@/features/authorization/usePermission';
 import { resourceId } from '@/shared/api/resource';
@@ -41,6 +42,8 @@ export function Projects() {
         {allowed && (
           <ResourceMutation
             title={t('addProject')}
+            submitLabel={t('addProject')}
+            wide
             invalidate={[['projects'], ['dashboard']]}
             fields={
               <div className={styles.form}>
@@ -244,7 +247,8 @@ function ProjectTableRow({ project }: { project: ProjectRow }) {
       }}
     >
       <th scope="row">
-        <Link to={path}>
+        <Link to={path} className={styles.projectLink}>
+          <img src={projectIcon} alt="" />
           <bdi>{project.name}</bdi>
         </Link>
       </th>

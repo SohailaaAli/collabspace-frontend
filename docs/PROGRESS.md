@@ -133,3 +133,7 @@ The meeting schedule has a weekly time grid and displays calendar results across
 ## Phase 6A
 
 Added guarded lazy routes for Reports and Ask AI. Reports fetches documented endpoints without interpreting undocumented values; the Assistant page prepares workspace or project drafts without sending. See the API map for evidence needed to activate real charts and answers. Organizer AI-use and disclosure policy remains unverified.
+
+## Files integration and Project design audit
+
+Connected standalone and project-scoped Files to the verified paginated list. Both views provide row downloads through the authenticated client and refresh file queries after upload. The Project breadcrumb, Overview, Teams grid, Projects rows and New Project dialog were adjusted after comparing seven Figma frames. Exact differences and outstanding data dependencies are recorded in the Figma map.

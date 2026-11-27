@@ -44,3 +44,32 @@
   display: block;
   color: var(--color-field-muted);
 }
+
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  align-items: start;
+}
+.projectGrid .teamCard:nth-child(4n + 1) header {
+  background: var(--color-task-review);
+}
+.projectGrid .teamCard:nth-child(4n + 2) header {
+  background: var(--dashboard-violet-light);
+}
+.projectGrid .teamCard:nth-child(4n + 3) header {
+  background: var(--dashboard-teal-light);
+}
+.projectGrid .teamCard:nth-child(4n) header {
+  background: var(--color-secondary-50);
+}
+@media (max-width: 1050px) {
+  .projectGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .projectGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

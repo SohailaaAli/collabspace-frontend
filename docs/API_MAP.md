@@ -316,3 +316,9 @@ Team directory and project chat now parse the endpoint-specific Laravel `data.da
 The Postman export supplied five report GET requests, no query filters and zero response examples. Each report read runs independently. A 204 gives an empty state, 403 gives access denied and an unverified successful response remains unavailable. Aggregate cards, charts and tables need one sanitized populated and empty response per endpoint, including definitions, units, reporting period, and row fields. The member endpoint is scoped to Administrator and Project Manager and still enforces server authorization. The Administrator directory links to individual reports. A Project Manager can follow an authorized member report link without querying the Administrator directory.
 
 All three AI request examples send `query`; the request description says `prompt`. Obtain an accepted request for both workspace and project scope, a populated answer envelope, and the error/rate-limit contract. The draft composer is available; it sends no POST. Detailed report submission, voice, attachments, feedback, streaming and conversation persistence have no approved contract.
+
+## Verified Files list
+
+GET /api/v1/files now decodes the supplied Laravel `data.data` and `data.meta` response. The view uses documented project filtering and page navigation. Filename search filters the loaded page because the collection supplies no server-side file search parameter. Recent Files uses the latest dated entries from the first returned page. The adapter excludes storage paths, direct URLs and uploader emails.
+
+Uploads continue through documented multipart POST /files and invalidate file, project and dashboard queries. Download controls request the documented GET /files/:id/download as a blob through authenticated Axios. The save name comes from the display name and is sanitized. Live binary headers and real upload/download outcomes remain unverified.

@@ -128,13 +128,13 @@ export const router = createBrowserRouter([
                 .Assistant,
             }),
           },
-          ...['files'].map((path) => ({
-            path,
+          {
+            path: 'files',
             lazy: async () => ({
-              Component: (await import('@/pages/WorkspaceDestinationPage'))
-                .WorkspaceDestinationPage,
+              Component: (await import('@/features/files/ProjectFiles'))
+                .ProjectFiles,
             }),
-          })),
+          },
           ...(import.meta.env.DEV
             ? [
                 {
