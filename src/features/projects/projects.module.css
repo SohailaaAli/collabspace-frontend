@@ -13,6 +13,11 @@
 .stack h2 {
   font-size: var(--font-size-h6);
 }
+.picker {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
 .heading,
 .filters {
   display: flex;

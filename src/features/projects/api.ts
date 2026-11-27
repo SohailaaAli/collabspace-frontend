@@ -67,29 +67,42 @@ export type ProjectFilters = {
 
 const projectLists = ['projects', 'list'] as const;
 
-export function useProjects(
-  filters: ProjectFilters,
-  options?: { enabled: boolean; refetchOnMount: boolean },
-) {
-  return useQuery({
-    queryKey: [...projectLists, filters],
-    ...options,
-    retry: false,
-    queryFn: async ({ signal }) => {
-      const result = await apiClient.get<unknown>('/api/v1/projects', {
-        signal,
-        params: {
-          page: filters.page,
-          per_page: 15,
-          sort: 'newest',
-          search: filters.search || undefined,
-          status: filters.status || undefined,
-          priority: filters.priority || undefined,
-        },
-      });
-      return result.status === 204 ? null : decodeProjectPage(result.data);
+async function readProjects(filters: ProjectFilters, signal: AbortSignal) {
+  const result = await apiClient.get<unknown>('/api/v1/projects', {
+    signal,
+    params: {
+      page: filters.page,
+      per_page: 15,
+      sort: 'newest',
+      search: filters.search || undefined,
+      status: filters.status || undefined,
+      priority: filters.priority || undefined,
     },
   });
+  return result.status === 204 ? null : decodeProjectPage(result.data);
+}
+
+export function useProjects(filters: ProjectFilters) {
+  return useQuery({
+    queryKey: [...projectLists, filters],
+    retry: false,
+    queryFn: ({ signal }) => readProjects(filters, signal),
+  });
+}
+
+export async function findProjectSummary(id: number, signal: AbortSignal) {
+  for (let page = 1; ; page += 1) {
+    const result = await readProjects(
+      { page, search: '', status: '', priority: '' },
+      signal,
+    );
+    if (!result) return null;
+    if (result.meta.current_page !== page)
+      throw new Error('Unexpected project page');
+    const match = result.data.find((row) => row.id === id);
+    if (match) return match;
+    if (page >= result.meta.last_page) return null;
+  }
 }
 
 export function useProjectSummary(id: number | undefined) {
@@ -98,23 +111,24 @@ export function useProjectSummary(id: number | undefined) {
     .getQueriesData<ReturnType<typeof decodeProjectPage> | null>({
       queryKey: projectLists,
     })
-    .filter(([key]) => client.getQueryState(key)?.status === 'success')
+    .filter(([key]) => {
+      const state = client.getQueryState(key);
+      return state?.status === 'success' && !state.isInvalidated;
+    })
     .sort(
       ([a], [b]) =>
         (client.getQueryState(b)?.dataUpdatedAt ?? 0) -
         (client.getQueryState(a)?.dataUpdatedAt ?? 0),
     )
     .find(([, page]) => page?.data.some((row) => row.id === id));
-  // This cache prefix is written only by useProjects with the filters at index 2.
-  const filters = match?.[0][2] as ProjectFilters | undefined;
-  const directory = useProjects(
-    filters ?? { page: 1, search: '', status: '', priority: '' },
-    {
-      enabled: id !== undefined,
-      refetchOnMount: !match || !!client.getQueryState(match[0])?.isInvalidated,
-    },
-  );
-  return directory;
+  return useQuery({
+    queryKey: ['projects', id, 'summary'],
+    enabled: id !== undefined,
+    retry: false,
+    initialData: match?.[1]?.data.find((row) => row.id === id),
+    refetchOnMount: match ? false : true,
+    queryFn: ({ signal }) => findProjectSummary(positive.parse(id), signal),
+  });
 }
 
 export function useProject(id: number, enabled: boolean) {

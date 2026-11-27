@@ -21,7 +21,7 @@ export function TeamDirectory() {
           <Access permission="createTeam">
             <ResourceMutation
               title={t('createTeam')}
-              invalidate={[['teams'], ['dashboard']]}
+              invalidate={[['teams'], ['projects'], ['dashboard']]}
               fields={
                 <>
                   <Input

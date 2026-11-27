@@ -32,10 +32,7 @@ export function ProjectDetail({
   if (!id.success)
     return <StateMessage kind="error" title={t('invalidProject')} />;
   const denied = forbidden(project.error);
-  const summary =
-    denied || directory.isError
-      ? undefined
-      : directory.data?.data.find((row) => row.id === id.data);
+  const summary = denied || directory.isError ? undefined : directory.data;
   const number = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, {
     style: 'percent',

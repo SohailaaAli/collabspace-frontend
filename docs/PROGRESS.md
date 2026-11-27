@@ -107,3 +107,7 @@ Browser verification used isolated responses matching the supplied contract. Edg
 Project tabs reuse the verified Projects list for the workspace name and basic details. Added a searchable Teams request and role-gated team creation. Project team and task-assignee forms no longer accept manually entered IDs in the project workspace. These writes remain gated pending a verified roster and selector. Scoped task and file actions continue to use the existing central transport. User-facing feedback explains unavailable data and development logs omit response bodies.
 
 Edge verified the shared header and all four project tabs in 24 desktop and mobile locale combinations using isolated list and empty-response fixtures. The run recorded no horizontal page overflow, console errors or unexpected requests.
+
+## Phase 4E.3 core workspace
+
+Addressed cold project links beyond the first authorized list page, added searchable named project selection for task creation and filtering, removed standalone assignee and project file ID entry, and extended dependent query invalidation. The API map consolidates the remaining evidence required for project analytics, populated teams, member selection, assignment and file listing. No live calls were made.

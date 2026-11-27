@@ -16,6 +16,7 @@ import type { z } from 'zod';
 export const taskInvalidations = [
   ['tasks'],
   ['projects'],
+  ['teams'],
   ['dashboard'],
 ] as const;
 export type TaskFilters = {

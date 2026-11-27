@@ -15,7 +15,13 @@ import { DashboardView } from '@/features/dashboard/DashboardView';
 import { uploadProjectFile, maxUploadBytes } from '@/features/files/api';
 import { assignTeam, createTeam } from '@/features/teams/api';
 import { canAccess } from '@/features/authorization/policy';
-import { createProject, decodeProjectPage, projectInput } from './api';
+import {
+  createProject,
+  decodeProjectPage,
+  findProjectSummary,
+  projectInput,
+} from './api';
+import { ProjectPicker } from './ProjectPicker';
 import { Projects } from './Projects';
 import { ProjectDetail } from './ProjectDetail';
 import { SessionContext } from '@/features/auth/session-context';
@@ -67,6 +73,53 @@ function renderProjectDetail(client: QueryClient) {
     </QueryClientProvider>,
   );
 }
+
+it('finds a verified project on a later authorized page without a cached list', async () => {
+  const get = vi
+    .spyOn(apiClient, 'get')
+    .mockResolvedValueOnce(response([{ ...sample, id: 46 }], 1, 2))
+    .mockResolvedValueOnce(response([sample], 2, 2));
+  const signal = new AbortController().signal;
+  await expect(findProjectSummary(sample.id, signal)).resolves.toMatchObject({
+    id: sample.id,
+  });
+  for (const page of [1, 2])
+    expect(get).toHaveBeenNthCalledWith(
+      page,
+      '/api/v1/projects',
+      expect.objectContaining({ params: expect.objectContaining({ page }) }),
+    );
+  expect(get.mock.calls.every(([, config]) => config?.signal === signal)).toBe(
+    true,
+  );
+});
+
+it('searches verified project names and submits their IDs without a manual ID field', async () => {
+  const get = vi.spyOn(apiClient, 'get').mockResolvedValue(response());
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <form aria-label="Task">
+        <ProjectPicker required />
+      </form>
+    </QueryClientProvider>,
+  );
+  const search = screen.getByRole('searchbox', { name: 'Search projects' });
+  fireEvent.change(search, { target: { value: 'Sample' } });
+  const option = await screen.findByRole('option', { name: sample.name });
+  const select = screen.getByLabelText('Project name');
+  fireEvent.change(select, { target: { value: option.getAttribute('value') } });
+  expect(
+    new FormData(
+      screen.getByRole<HTMLFormElement>('form', { name: 'Task' }),
+    ).get('project_id'),
+  ).toBe('45');
+  expect(get).toHaveBeenLastCalledWith(
+    '/api/v1/projects',
+    expect.objectContaining({
+      params: expect.objectContaining({ search: 'Sample' }),
+    }),
+  );
+});
 
 function response(rows = [sample], current = 1, last = 1) {
   return {

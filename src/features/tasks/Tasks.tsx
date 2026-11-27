@@ -6,6 +6,7 @@ import searchIcon from '@/assets/search.svg';
 import calendar from '@/assets/dashboard/calendar.svg';
 import { useLocale } from '@/shared/locale';
 import { useSession } from '@/features/auth/session-context';
+import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { forbidden, resourceId } from '@/shared/api/resource';
 import { Badge, Button, Card, Input, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
@@ -40,7 +41,7 @@ export function Tasks({ projectId }: { projectId?: number }) {
   const [search, setSearch] = useState('');
   const [createFor, setCreateFor] = useState<TaskStatus>();
   const [detail, setDetail] = useState<number>();
-  const [operation, setOperation] = useState<'edit' | 'assign' | 'attach'>();
+  const [operation, setOperation] = useState<'edit' | 'attach'>();
   const drag = useRef<Task | undefined>(undefined);
   const [target, setTarget] = useState<TaskStatus>();
   const { query, mutation, move } = useTasks(
@@ -77,7 +78,7 @@ export function Tasks({ projectId }: { projectId?: number }) {
               assigned_to:
                 scope === 'mine'
                   ? resourceId.safeParse(String(profile?.user.id ?? '')).data
-                  : resourceId.safeParse(fields.get('assigned_to')).data,
+                  : undefined,
               status: taskStatus.safeParse(fields.get('status')).data,
               priority: taskPriority.safeParse(fields.get('priority')).data,
               due_date: z.iso.date().safeParse(fields.get('due_date')).data,
@@ -96,12 +97,7 @@ export function Tasks({ projectId }: { projectId?: number }) {
             type="search"
             startIcon={<img src={searchIcon} alt="" />}
           />
-          <Input
-            label={t('projectId')}
-            name="project_id"
-            inputMode="numeric"
-            pattern="[1-9][0-9]*"
-          />
+          <ProjectPicker />
           <Select label={t('taskScope')} name="scope">
             <option value="all">{t('allTasks')}</option>
             {profile && <option value="mine">{t('myTasks')}</option>}
@@ -127,12 +123,6 @@ export function Tasks({ projectId }: { projectId?: number }) {
                 <option value="">{t('allPriorities')}</option>
                 <TaskOptions values={taskPriorities} />
               </Select>
-              <Input
-                name="assigned_to"
-                label={t('assigneeId')}
-                inputMode="numeric"
-                pattern="[1-9][0-9]*"
-              />
               <Input name="due_date" label={t('taskDueDate')} type="date" />
               <Select name="overdue" label={t('taskOverdue')}>
                 <option value="">{t('unspecified')}</option>
@@ -294,7 +284,6 @@ export function Tasks({ projectId }: { projectId?: number }) {
       {createFor && (
         <TaskCreateDialog
           projectId={projectId ?? filters.project_id}
-          allowAssignee={!projectId}
           status={createFor}
           onClose={() => setCreateFor(undefined)}
         />
@@ -302,7 +291,6 @@ export function Tasks({ projectId }: { projectId?: number }) {
       {detail && !operation && (
         <TaskDetailDialog
           id={detail}
-          allowAssignee={!projectId}
           onClose={() => setDetail(undefined)}
           onAction={setOperation}
         />

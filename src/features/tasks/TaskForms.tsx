@@ -3,12 +3,12 @@ import type { FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useLocale } from '@/shared/locale';
+import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { Button, Input, Modal, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import { forbidden } from '@/shared/api/resource';
 import {
-  assignTask,
   attachTaskFile,
   createTask,
   editTask,
@@ -36,12 +36,10 @@ export function TaskCreateDialog({
   projectId,
   status,
   onClose,
-  allowAssignee = true,
 }: {
   projectId?: number;
   status: TaskStatus;
   onClose: () => void;
-  allowAssignee?: boolean;
 }) {
   const { t } = useLocale();
   const [invalid, setInvalid] = useState(false);
@@ -64,7 +62,6 @@ export function TaskCreateDialog({
       project_id: projectId ? String(projectId) : fields.get('project_id'),
       name: fields.get('name'),
       description: fields.get('description') || undefined,
-      assigned_to: fields.get('assigned_to') || undefined,
       due_date: fields.get('due_date') || undefined,
       priority: fields.get('priority'),
       status: fields.get('status'),
@@ -88,15 +85,7 @@ export function TaskCreateDialog({
           disabled={mutation.isPending || mutation.isSuccess}
         >
           <Input name="name" label={t('taskName')} required maxLength={255} />
-          {!projectId && (
-            <Input
-              name="project_id"
-              label={t('projectId')}
-              required
-              inputMode="numeric"
-              pattern="[1-9][0-9]*"
-            />
-          )}
+          {!projectId && <ProjectPicker required />}
           <Input name="description" label={t('description')} />
           <div className={styles.fields}>
             <Select name="priority" label={t('priority')} required>
@@ -109,16 +98,7 @@ export function TaskCreateDialog({
           </div>
           <div className={styles.fields}>
             <Input name="due_date" label={t('taskDueDate')} type="date" />
-            {allowAssignee ? (
-              <Input
-                name="assigned_to"
-                label={t('assigneeId')}
-                inputMode="numeric"
-                pattern="[1-9][0-9]*"
-              />
-            ) : (
-              <p>{t('projectAssigneesUnavailable')}</p>
-            )}
+            <p>{t('projectAssigneesUnavailable')}</p>
           </div>
           <Button type="submit" fullWidth>
             {t(mutation.isPending ? 'working' : 'createTask')}
@@ -149,14 +129,12 @@ export function TaskDetailDialog({
   id,
   onClose,
   onAction,
-  allowAssignee = true,
 }: {
   id: number;
   onClose: () => void;
-  onAction: (action: 'edit' | 'assign' | 'attach') => void;
-  allowAssignee?: boolean;
+  onAction: (action: 'edit' | 'attach') => void;
 }) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const query = useTaskDetail(id);
   const data = query.data;
   const task = !query.isError && typeof data === 'object' ? data : undefined;
@@ -170,12 +148,7 @@ export function TaskDetailDialog({
             {t(task.status)}
             {task.priority && ' · ' + t(task.priority)}
           </p>
-          {task.assigned_to && (
-            <p>
-              {t('assigneeId')}{' '}
-              {new Intl.NumberFormat(locale).format(task.assigned_to)}
-            </p>
-          )}
+
           <div className={styles.actions}>
             <Button
               variant="outline"
@@ -184,16 +157,12 @@ export function TaskDetailDialog({
             >
               {t('editTask')}
             </Button>
-            {allowAssignee && (
-              <Button variant="outline" onClick={() => onAction('assign')}>
-                {t('assignTask')}
-              </Button>
-            )}
+
             <Button variant="outline" onClick={() => onAction('attach')}>
               {t('uploadFile')}
             </Button>
           </div>
-          {!allowAssignee && <p>{t('projectAssigneesUnavailable')}</p>}
+          <p>{t('projectAssigneesUnavailable')}</p>
         </div>
       ) : (
         <ResourceFeedback
@@ -214,20 +183,20 @@ export function TaskOperation({
   onBack,
 }: {
   id: number;
-  action: 'edit' | 'assign' | 'attach';
+  action: 'edit' | 'attach';
   onBack: () => void;
 }) {
   const { t } = useLocale();
   const query = useTaskDetail(id);
   const task = typeof query.data === 'object' ? query.data : undefined;
+  if (query.isError)
+    return (
+      <Modal title={t('taskDetails')} open onClose={onBack}>
+        <ResourceFeedback query={{ ...query, data: undefined }} />
+      </Modal>
+    );
   if (!task) return null;
-  const title = t(
-    action === 'edit'
-      ? 'editTask'
-      : action === 'assign'
-        ? 'assignTask'
-        : 'uploadFile',
-  );
+  const title = t(action === 'edit' ? 'editTask' : 'uploadFile');
   return (
     <>
       <ResourceMutation
@@ -265,14 +234,6 @@ export function TaskOperation({
                 <TaskOptions values={taskStatuses} />
               </Select>
             </div>
-          ) : action === 'assign' ? (
-            <Input
-              label={t('assigneeId')}
-              name="assigned_to"
-              inputMode="numeric"
-              pattern="[1-9][0-9]*"
-              required
-            />
           ) : (
             <Input label={t('file')} name="file" type="file" required />
           )
@@ -288,8 +249,6 @@ export function TaskOperation({
                 (value) => value === fields.get('status'),
               )!,
             });
-          if (action === 'assign')
-            return assignTask(id, fields.get('assigned_to'));
           const file = fields.get('file');
           if (!(file instanceof File) || !file.name)
             throw new Error('Missing file');

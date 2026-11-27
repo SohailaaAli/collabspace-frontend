@@ -174,7 +174,7 @@ describe('task contracts', () => {
       expect(result.current.query.data?.tasks[0].status).toBe(
         confirmed ? 'Completed' : 'Pending',
       );
-      for (const key of ['tasks', 'projects', 'dashboard'])
+      for (const key of ['tasks', 'projects', 'teams', 'dashboard'])
         expect(invalidate).toHaveBeenCalledWith({ queryKey: [key] });
       unmount();
       client.clear();
