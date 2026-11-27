@@ -28,6 +28,7 @@ export const taskCreate = taskUpdate.omit({ status: true }).extend({
 });
 
 const taskRow = z.object({
+  project_id: taskId.nullish(),
   id: taskId,
   name,
   description: z.string().nullish(),

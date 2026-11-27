@@ -332,3 +332,11 @@ PUT /auth/password remains blocked. The saved body uses password and password_co
 The /auth/me user fields are reused. Populated stats and activity need sanitized evidence. The My Tasks and Files reads use their dedicated endpoints and render only payloads accepted by existing task or file decoders. A 204 is empty. Their populated endpoint-specific envelopes and pagination remain unverified.
 
 Search calls existing project and team search endpoints and filters the first authorized tasks and files result pages locally. Recent searches are stored in memory for the authenticated layout and clear when it unmounts. No global search endpoint is assumed.
+
+## Final assignment and file audit
+
+The saved project assignment request sends team_ids to POST /projects/:id/teams. The separate GET /projects/:id/teams is the project roster source. The Projects list may expose an empty teams array independently. The saved assignment response and the populated project roster response are both missing. Existing assignment invalidation refreshes projects, teams, tasks, dashboard and notifications. The frontend never inserts an assigned team based on a write alone.
+
+The task assignment request description confirms PATCH /tasks/:id/assign with assigned_to. The extra team_id in the example stays omitted. Create and reassign selectors use named members of teams returned by the project's roster read. Administrator-only member addition uses the existing authorized Users directory and team-role catalog. Existing roster role changes and removals remain delegated to the backend. The Administrator candidate picker covers the returned directory page. A broader candidate search needs a documented authorized lookup.
+
+Project roster reads distinguish explicit empty success, unmapped successful payloads, and HTTP errors. File pages reject malformed envelopes and out-of-project rows. HTTP 403 is displayed as access denied for both. Live assignment, role-specific denials, exact project roster fields and read-after-write behavior still require a sanitized authorized capture.

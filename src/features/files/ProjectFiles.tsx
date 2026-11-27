@@ -106,16 +106,18 @@ export function ProjectFiles({ id }: { id?: number } = {}) {
         <section className={styles.stack} aria-labelledby="all-files">
           <div className={styles.row}>
             <h2 id="all-files">{t('allFiles')}</h2>
-            {upload}
+            <div className={styles.fileActions}>
+              {id !== undefined && (
+                <Input
+                  label={t('searchFiles')}
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.currentTarget.value)}
+                />
+              )}
+              {upload}
+            </div>
           </div>
-          {id !== undefined && (
-            <Input
-              label={t('searchFiles')}
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.currentTarget.value)}
-            />
-          )}
           {filtered.length > 0 ? (
             <FileGrid rows={filtered} anchors={id === undefined} />
           ) : (
@@ -183,12 +185,22 @@ function FileEntry({ file, anchor }: { file: FileRow; anchor: boolean }) {
     timeZone: 'UTC',
   });
   const bytes = new Intl.NumberFormat(locale, { style: 'unit', unit: 'byte' });
+  const mime = file.mime_type?.split(';', 1)[0].trim().toLowerCase() ?? '';
+  const extension = /\.([a-z0-9]{1,12})$/i.exec(file.name)?.[1].toLowerCase();
+  const fallback =
+    !mime || ['application/octet-stream', 'text/plain'].includes(mime);
   const icon =
-    file.mime_type === 'application/pdf'
+    mime === 'application/pdf' || (fallback && extension === 'pdf')
       ? pdf
-      : file.mime_type === 'application/sql'
+      : ['application/sql', 'text/x-sql', 'application/x-sql'].includes(mime) ||
+          (fallback && extension === 'sql')
         ? sql
-        : code;
+        : /(?:javascript|typescript|json|ecmascript)/.test(mime) ||
+            (fallback &&
+              extension &&
+              /^(jsx?|tsx?|mjs|cjs|json|css|html|py)$/.test(extension))
+          ? code
+          : undefined;
   return (
     <li
       id={anchorId}
@@ -196,7 +208,25 @@ function FileEntry({ file, anchor }: { file: FileRow; anchor: boolean }) {
       tabIndex={anchor ? -1 : undefined}
       className={styles.entry}
     >
-      <img src={icon} alt="" />
+      <span
+        className={styles.typeIcon}
+        data-pdf={icon === pdf || undefined}
+        aria-hidden="true"
+      >
+        {icon ? (
+          <img src={icon} alt="" />
+        ) : (
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+          >
+            <path d="M6 3h8l4 4v14H6zM14 3v5h4" />
+          </svg>
+        )}
+      </span>
       <div>
         <strong>
           <bdi>{file.name}</bdi>

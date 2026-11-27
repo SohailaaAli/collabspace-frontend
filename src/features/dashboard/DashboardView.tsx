@@ -1,3 +1,4 @@
+import { Select } from '@/shared/ui';
 import { timelinePoints } from './api';
 import { useLocale } from '@/shared/locale';
 import { useId, useState } from 'react';
@@ -138,9 +139,9 @@ function Filter({
   change: (value: string) => void;
 }) {
   return (
-    <select
-      className={styles.filter}
-      aria-label={label}
+    <Select
+      variant="compact"
+      label={label}
       value={value}
       disabled={!options.length}
       onChange={(event) => change(event.currentTarget.value)}
@@ -151,7 +152,7 @@ function Filter({
           {option}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }
 

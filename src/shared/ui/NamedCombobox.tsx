@@ -9,21 +9,27 @@ export function NamedCombobox({
   search,
   onSearch,
   onSelect,
+  required = false,
+  placeholder,
 }: {
   label: string;
+  placeholder?: string;
+  required?: boolean;
   name?: string;
-  options: readonly { id: number; name: string }[];
+  options: readonly { id: number; name: string; detail?: string }[];
   search: string;
   onSearch: (value: string) => void;
   onSelect?: (id: number | undefined) => void;
 }) {
   const list = useId();
+  const [invalid, setInvalid] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(-1);
   const [selection, setSelection] = useState<number>();
   const visible = expanded && options.length > 0;
   function select(option: (typeof options)[number]) {
     setSelection(option.id);
+    setInvalid(false);
     onSearch(option.name);
     onSelect?.(option.id);
     setExpanded(false);
@@ -34,6 +40,17 @@ export function NamedCombobox({
       {name && <input type="hidden" name={name} value={selection ?? ''} />}
       <Input
         label={label}
+        placeholder={placeholder}
+        error={invalid ? (placeholder ?? label) : undefined}
+        onInvalid={() => setInvalid(true)}
+        required={required}
+        ref={(node) => {
+          node?.setCustomValidity(
+            (required || search.length > 0) && !selection
+              ? (placeholder ?? label)
+              : '',
+          );
+        }}
         role="combobox"
         value={search}
         autoComplete="off"
@@ -49,13 +66,15 @@ export function NamedCombobox({
         onFocus={() => setExpanded(true)}
         onChange={(event) => {
           setSelection(undefined);
+          setInvalid(false);
           onSelect?.(undefined);
           setActive(-1);
           onSearch(event.currentTarget.value);
           setExpanded(true);
         }}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') {
+          if (event.key === 'Escape' && expanded) {
+            event.preventDefault();
             setExpanded(false);
             setActive(-1);
             return;
@@ -93,6 +112,11 @@ export function NamedCombobox({
             onClick={() => select(option)}
           >
             <bdi>{option.name}</bdi>
+            {option.detail && (
+              <small>
+                <bdi>{option.detail}</bdi>
+              </small>
+            )}
           </li>
         ))}
       </ul>

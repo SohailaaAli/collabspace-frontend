@@ -116,26 +116,22 @@ it('searches verified project names and submits their IDs without a manual ID fi
       </form>
     </QueryClientProvider>,
   );
-  const search = screen.getByRole('searchbox', { name: 'Search projects' });
+  const search = screen.getByRole('combobox', { name: 'Project name' });
   fireEvent.change(search, { target: { value: 'Sample' } });
-  const option = await screen.findByRole('option', {
-    name: /Sample Project.*Nov 24/,
-  });
+  await screen.findByRole('option', { name: /Sample Project.*Nov 24/ });
   expect(
     screen.getByRole('option', { name: /Sample Project.*Nov 25/ }),
   ).toBeInTheDocument();
-  expect(screen.getAllByRole('option')).toHaveLength(3);
-  expect(
-    screen.getByRole('option', { name: 'Select project' }),
-  ).toBeInTheDocument();
-  const select = screen.getByLabelText('Project name');
-  fireEvent.change(select, { target: { value: option.getAttribute('value') } });
+  expect(screen.getAllByRole('option')).toHaveLength(2);
+  expect(search).toHaveAttribute('placeholder', 'Select project');
+  fireEvent.keyDown(search, { key: 'ArrowDown' });
+  fireEvent.keyDown(search, { key: 'Enter' });
   expect(
     new FormData(
       screen.getByRole<HTMLFormElement>('form', { name: 'Task' }),
     ).get('project_id'),
   ).toBe('45');
-  expect(get).toHaveBeenLastCalledWith(
+  expect(get).toHaveBeenCalledWith(
     '/api/v1/projects',
     expect.objectContaining({
       params: expect.objectContaining({ search: 'Sample' }),
@@ -302,7 +298,7 @@ it('renders project rows and follows server pagination and detail routes', async
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   const link = await screen.findByRole('link', { name: 'Next Project' });
   expect(link).toHaveAttribute('href', '/projects/46');
-  expect(get).toHaveBeenLastCalledWith(
+  expect(get).toHaveBeenCalledWith(
     '/api/v1/projects',
     expect.objectContaining({
       params: expect.objectContaining({ page: 2, search: 'Sample' }),

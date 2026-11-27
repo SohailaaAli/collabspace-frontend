@@ -1,5 +1,11 @@
 export const translations = {
   en: {
+    selectPriority: 'Select priority',
+    selectStatus: 'Select status',
+    selectTeam: 'Select team',
+    selectMember: 'Select member',
+    selectRole: 'Select role',
+    addTeamMember: 'Add team member',
     profileTitle: 'Profile',
     profileSettings: 'Settings',
     profileHours: 'Hours worked',
@@ -306,6 +312,12 @@ export const translations = {
     restart: 'Request a new code',
   },
   ar: {
+    selectPriority: 'اختر الأولوية',
+    selectStatus: 'اختر الحالة',
+    selectTeam: 'اختر فريقًا',
+    selectMember: 'اختر عضوًا',
+    selectRole: 'اختر الدور',
+    addTeamMember: 'إضافة عضو إلى الفريق',
     profileTitle: 'الملف الشخصي',
     profileSettings: 'الإعدادات',
     profileHours: 'ساعات العمل',
@@ -602,6 +614,12 @@ export const translations = {
     restart: 'طلب رمز جديد',
   },
   fr: {
+    selectPriority: 'Sélectionner une priorité',
+    selectStatus: 'Sélectionner un statut',
+    selectTeam: 'Sélectionner une équipe',
+    selectMember: 'Sélectionner un membre',
+    selectRole: 'Sélectionner un rôle',
+    addTeamMember: 'Ajouter un membre à l’équipe',
     profileTitle: 'Profil',
     profileSettings: 'Paramètres',
     profileHours: 'Heures travaillées',

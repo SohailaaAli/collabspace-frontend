@@ -62,7 +62,7 @@ export function Projects() {
                 </Select>
                 <Input label={t('description')} name="description" />
                 <Select label={t('status')} name="status">
-                  <option value="">{t('unspecified')}</option>
+                  <option value="">{t('selectStatus')}</option>
                   {statuses.map((value) => (
                     <option key={value} value={value}>
                       {t(value)}

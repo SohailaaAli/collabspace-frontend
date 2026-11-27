@@ -214,3 +214,35 @@
   box-shadow: 0 0 0 1000px var(--color-field-fill) inset;
   caret-color: var(--color-text);
 }
+
+@supports (appearance: base-select) {
+  .selectSurface select,
+  .selectSurface select::picker(select) {
+    appearance: base-select;
+  }
+  .selectSurface select::picker-icon {
+    display: none;
+  }
+  .selectSurface select::picker(select) {
+    border: 1px solid var(--color-field-line);
+    border-radius: var(--radius-field);
+    padding: 4px;
+    background: var(--color-white);
+    color: var(--color-text);
+    box-shadow: var(--shadow-dropdown);
+  }
+  .selectSurface option {
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  .selectSurface option:hover,
+  .selectSurface option:focus-visible {
+    background: var(--color-primary-50);
+  }
+}
+
+@supports (appearance: base-select) {
+  .selectSurface select {
+    align-items: center;
+  }
+}

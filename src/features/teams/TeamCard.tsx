@@ -1,3 +1,6 @@
+import { Access } from '@/features/authorization/Access';
+import { useUsers } from '@/features/users/api';
+import { resourceId } from '@/shared/api/resource';
 import { useState } from 'react';
 import { avatarSource } from '@/features/auth/profile';
 import { useLocale } from '@/shared/locale';
@@ -68,8 +71,13 @@ function Details({ team }: { team: Team }) {
   return (
     <>
       {team.description && <p dir="auto">{team.description}</p>}
+      <Access permission="manageUsers">
+        {roles.data?.length ? (
+          <AddMember team={team} roles={roles.data} />
+        ) : null}
+      </Access>
       <NamedCombobox
-        label={t('meetingParticipants')}
+        label={t('selectMember')}
         search={search}
         onSearch={setSearch}
         options={team.members.filter((item) =>
@@ -98,7 +106,7 @@ function Details({ team }: { team: Team }) {
                   }
                   required
                 >
-                  <option value="">{t('unspecified')}</option>
+                  <option value="">{t('selectRole')}</option>
                   {roles.data.map((role) => (
                     <option key={role.value}>{role.value}</option>
                   ))}
@@ -122,6 +130,73 @@ function Details({ team }: { team: Team }) {
           />
         </div>
       )}
+    </>
+  );
+}
+
+function AddMember({
+  team,
+  roles,
+}: {
+  team: Team;
+  roles: readonly { value: string }[];
+}) {
+  const { t } = useLocale();
+  return (
+    <ResourceMutation
+      title={t('addTeamMember')}
+      fields={<MemberFields team={team} roles={roles} />}
+      invalidate={teamInvalidations}
+      validationMessage={t('checkDetails')}
+      action={(data) => {
+        const role = roles.find((item) => item.value === data.get('role'));
+        if (!role) throw new Error('Invalid team role');
+        return updateTeamMember(
+          team.id,
+          resourceId.parse(data.get('member')),
+          role.value,
+        );
+      }}
+    />
+  );
+}
+
+function MemberFields({
+  team,
+  roles,
+}: {
+  team: Team;
+  roles: readonly { value: string }[];
+}) {
+  const { t, locale } = useLocale();
+  const [search, setSearch] = useState('');
+  const query = useUsers();
+  const options = (query.isError ? [] : (query.data?.users ?? [])).filter(
+    (user) =>
+      !team.members.some((member) => member.id === user.id) &&
+      user.name
+        .toLocaleLowerCase(locale)
+        .includes(search.toLocaleLowerCase(locale)),
+  );
+  return (
+    <>
+      <NamedCombobox
+        name="member"
+        label={t('selectMember')}
+        placeholder={t('selectMember')}
+        options={options}
+        search={search}
+        onSearch={setSearch}
+        required
+      />
+      <Select name="role" label={t('selectRole')} required defaultValue="">
+        <option value="">{t('selectRole')}</option>
+        {roles.map((role) => (
+          <option key={role.value} value={role.value}>
+            {role.value}
+          </option>
+        ))}
+      </Select>
     </>
   );
 }

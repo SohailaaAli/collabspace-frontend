@@ -143,3 +143,7 @@ Phase 6A follow-up rechecked all three Figma frames and the collection. The expo
 ## Phase 6B
 
 Added authenticated Profile, Settings, My Tasks and My Files routes and replaced local navigation search with authorized resource search. Implemented multipart profile updates, avatar validation and removal, and live session identity refresh after writes. Reported password and populated profile contract gaps in API_MAP.md. Organizer AI-use and disclosure rules remain unverified.
+
+## Final Project, Tasks and Files correction
+
+Added project roster-based task assignment and Administrator-scoped team member addition. Consolidated project picking, styled the shared selection surfaces, compacted the task board and fixed file icon bounds and MIME mapping. The verified Postman requests were checked offline. No authorized live assignment result or populated project roster response was available.

@@ -1,3 +1,4 @@
+import { ProjectAssignee } from './ProjectAssignee';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -7,8 +8,9 @@ import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { Button, Input, Modal, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
-import { forbidden } from '@/shared/api/resource';
+import { forbidden, resourceId } from '@/shared/api/resource';
 import {
+  assignTask,
   attachTaskFile,
   createTask,
   editTask,
@@ -42,6 +44,8 @@ export function TaskCreateDialog({
   onClose: () => void;
 }) {
   const { t } = useLocale();
+  const [selectedProject, setSelectedProject] = useState<number>();
+  const scope = projectId ?? selectedProject;
   const [invalid, setInvalid] = useState(false);
   const client = useQueryClient();
   const mutation = useMutation({
@@ -60,6 +64,7 @@ export function TaskCreateDialog({
     const fields = new FormData(event.currentTarget);
     const parsed = taskCreate.safeParse({
       project_id: projectId ? String(projectId) : fields.get('project_id'),
+      assigned_to: fields.get('assigned_to') || undefined,
       name: fields.get('name'),
       description: fields.get('description') || undefined,
       due_date: fields.get('due_date') || undefined,
@@ -74,6 +79,7 @@ export function TaskCreateDialog({
   return (
     <Modal
       title={t('createTask')}
+      wide
       open
       onClose={() => {
         if (!mutation.isPending) onClose();
@@ -85,11 +91,13 @@ export function TaskCreateDialog({
           disabled={mutation.isPending || mutation.isSuccess}
         >
           <Input name="name" label={t('taskName')} required maxLength={255} />
-          {!projectId && <ProjectPicker required />}
+          {!projectId && (
+            <ProjectPicker required onSelect={setSelectedProject} />
+          )}
           <Input name="description" label={t('description')} />
           <div className={styles.fields}>
             <Select name="priority" label={t('priority')} required>
-              <option value="">{t('unspecified')}</option>
+              <option value="">{t('selectPriority')}</option>
               <TaskOptions values={taskPriorities} />
             </Select>
             <Select name="status" label={t('status')} defaultValue={status}>
@@ -98,7 +106,7 @@ export function TaskCreateDialog({
           </div>
           <div className={styles.fields}>
             <Input name="due_date" label={t('taskDueDate')} type="date" />
-            <p>{t('projectAssigneesUnavailable')}</p>
+            {scope && <ProjectAssignee key={scope} project={scope} />}
           </div>
           <Button type="submit" fullWidth>
             {t(mutation.isPending ? 'working' : 'createTask')}
@@ -127,10 +135,12 @@ export function TaskCreateDialog({
 
 export function TaskDetailDialog({
   id,
+  projectId,
   onClose,
   onAction,
 }: {
   id: number;
+  projectId?: number;
   onClose: () => void;
   onAction: (action: 'edit' | 'attach') => void;
 }) {
@@ -162,7 +172,25 @@ export function TaskDetailDialog({
               {t('uploadFile')}
             </Button>
           </div>
-          <p>{t('projectAssigneesUnavailable')}</p>
+          {(projectId ?? task.project_id) && (
+            <ResourceMutation
+              title={t('assignTask')}
+              fields={
+                <ProjectAssignee
+                  project={(projectId ?? task.project_id)!}
+                  required
+                />
+              }
+              validationMessage={t('selectMember')}
+              invalidate={[...taskInvalidations, ['notifications']]}
+              action={(data) =>
+                assignTask(
+                  id,
+                  resourceId.parse(data.get('assigned_to')).toString(),
+                )
+              }
+            />
+          )}
         </div>
       ) : (
         <ResourceFeedback

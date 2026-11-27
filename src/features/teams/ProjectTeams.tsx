@@ -75,6 +75,8 @@ function TeamOptions() {
     <div className={styles.stack}>
       <NamedCombobox
         label={t('teamName')}
+        placeholder={t('selectTeam')}
+        required
         name="team"
         search={search}
         onSearch={setSearch}

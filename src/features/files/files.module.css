@@ -81,3 +81,52 @@
     padding: 16px;
   }
 }
+
+.typeIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  block-size: 38px;
+  color: var(--color-field-muted);
+}
+.typeIcon img {
+  max-inline-size: 30px;
+  max-block-size: 38px;
+  object-fit: contain;
+}
+.entry {
+  padding-inline: 16px;
+  gap: 12px;
+}
+.entry button {
+  flex: 0 0 auto;
+  border-color: transparent;
+}
+.entry strong {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.entry small + small {
+  margin-block-start: 2px;
+}
+
+.fileActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.fileActions > div {
+  flex: 1 1 12rem;
+}
+.entry small {
+  line-height: 1.35;
+}
+.typeIcon {
+  flex-basis: 40px;
+  block-size: 40px;
+}
+.typeIcon[data-pdf] img {
+  max-inline-size: 40px;
+  max-block-size: 40px;
+}

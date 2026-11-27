@@ -126,9 +126,12 @@ export function useProjectTeams(id: number) {
 }
 export async function assignTeam(id: number, team: number) {
   return mutationResult(
-    await apiClient.post<unknown>('/api/v1/projects/' + id + '/teams', {
-      team_ids: [team],
-    }),
+    await apiClient.post<unknown>(
+      '/api/v1/projects/' + idSchema.parse(id) + '/teams',
+      {
+        team_ids: [idSchema.parse(team)],
+      },
+    ),
   );
 }
 export async function removeTeam(id: number, team: number) {

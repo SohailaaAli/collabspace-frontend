@@ -29,7 +29,7 @@ function AccountFields({ user }: { user?: UserRecord }) {
         required
         defaultValue={user?.role ?? ''}
       >
-        <option value="">{t('unspecified')}</option>
+        <option value="">{t('selectRole')}</option>
         {systemRoles.map((role) => (
           <option key={role} value={role}>
             {t(role)}
@@ -42,7 +42,7 @@ function AccountFields({ user }: { user?: UserRecord }) {
         required
         defaultValue={user?.status ?? ''}
       >
-        <option value="">{t('unspecified')}</option>
+        <option value="">{t('selectStatus')}</option>
         {userStatuses.map((status) => (
           <option key={status} value={status}>
             {t(status)}

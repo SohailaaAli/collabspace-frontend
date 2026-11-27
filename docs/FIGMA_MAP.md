@@ -547,3 +547,11 @@ The Phase 6A follow-up captured the current Reports empty panels and Ask AI draf
 Retrieved rendered screenshots and design context for Profile Overview 214:8454, Settings 214:8536, My Tasks 214:8573, My Files 214:8743 and Search Overlay 225:10323 before editing. The profile views reuse a shared identity header, metric panels, tabs and the file grid. Settings uses grouped panels. The search dialog uses the 311 px recent-search panel width and adds an input, heading and result states around the reference content. It is centered for keyboard focus and mobile access. The authenticated Navbar remains present.
 
 Desktop and mobile captures used the same local fixtures in EN, AR and FR at 1440 × 1024 and 390 × 844. The empty task and file states, unavailable activity and metrics, editable avatar controls, and disabled password flow differ from the populated reference. No Figma mock account or metrics are shipped.
+
+## Final Project and Task correction
+
+Retrieved rendered screenshots and design context for Projects 114:1915, Overview 181:1158, Project Tasks 181:1418, Teams 181:1982, Files 181:2367, Tasks 107:11473 and Create Task 141:2397. Design System 42:162 returned page-level context and a rendered page overview. The Components section supplied component metadata.
+
+The file grid uses the Figma PDF glyph, constrained code and SQL icons, compact spacing and wrapping. Task boards preserve the four-lane structure and compact headers. The Create Task panel uses the 720 px reference width and full-width action. The project search/selection is one combobox, and selection controls reuse the shared field styling with a styled browser picker where supported. At desktop widths screenshots were compared at 1440 × 1024. The isolated Create Task frame was compared using its 720 px panel width within the full browser screenshot.
+
+The Overview timeline and team task ratios still need populated backend evidence. Task create renders the documented fields and authorized assignee selection. Figma guest invitations, start date and embedded files are absent from the verified create contract. Existing task move controls, file search and pagination remain visible as functional differences.

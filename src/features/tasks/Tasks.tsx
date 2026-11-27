@@ -104,7 +104,7 @@ export function Tasks({
             startIcon={<img src={searchIcon} alt="" />}
           />
           <ProjectPicker />
-          <Select label={t('taskScope')} name="scope">
+          <Select variant="compact" label={t('taskScope')} name="scope">
             <option value="all">{t('allTasks')}</option>
             {profile && <option value="mine">{t('myTasks')}</option>}
           </Select>
@@ -131,7 +131,7 @@ export function Tasks({
               </Select>
               <Input name="due_date" label={t('taskDueDate')} type="date" />
               <Select name="overdue" label={t('taskOverdue')}>
-                <option value="">{t('unspecified')}</option>
+                <option value="">{t('allTasks')}</option>
                 <option value="1">{t('overdueOnly')}</option>
                 <option value="0">{t('notOverdue')}</option>
               </Select>
@@ -259,6 +259,7 @@ export function Tasks({
                       )}
                       <Select
                         label={t('moveTask')}
+                        variant="compact"
                         value={task.status}
                         disabled={mutation.isPending}
                         onChange={(event) => {
@@ -296,6 +297,7 @@ export function Tasks({
       )}
       {detail && !operation && (
         <TaskDetailDialog
+          projectId={projectId}
           id={detail}
           onClose={() => setDetail(undefined)}
           onAction={setOperation}

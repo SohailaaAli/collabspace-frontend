@@ -39,7 +39,7 @@
 
 .column {
   min-inline-size: 0;
-  min-block-size: 36rem;
+  min-block-size: 43rem;
   overflow: hidden;
   border: 1px solid var(--color-secondary-50);
   border-radius: var(--radius-panel);
@@ -50,7 +50,7 @@
   outline: 2px solid var(--color-primary-500);
 }
 
-.column h2 {
+.board .column h2 {
   display: flex;
   align-items: center;
   gap: 6px;
