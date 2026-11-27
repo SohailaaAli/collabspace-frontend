@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
-import { Button, Card, Input, Select } from '@/shared/ui';
+import { isAxiosError } from 'axios';
+import { Button, Card, Input, Modal, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import {
@@ -10,16 +11,34 @@ import {
   meetingPeriods,
   scheduleMeeting,
   useMeetings,
+  useMeeting,
+  safeJoinLink,
+  rescheduleMeeting,
+  cancelMeeting,
 } from './api';
+import type { Meeting } from './api';
 import styles from './meetings.module.css';
+const invalidations = [
+  ['meetings'],
+  ['projects'],
+  ['notifications'],
+  ['dashboard'],
+];
 
 export function Meetings() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const [page, setPage] = useState(1);
+  const [calendar, setCalendar] = useState(true);
+  const [selected, setSelected] = useState<Meeting>();
   const [filters, setFilters] = useState<{
     project?: number;
     period?: (typeof meetingPeriods)[number];
   }>({});
-  const query = useMeetings(filters.project, filters.period);
+  const query = useMeetings(filters.project, filters.period, page);
+  const rows = !query.isError ? query.data?.data : undefined;
+  const meta = !query.isError ? query.data?.meta : undefined;
+  const days = [...new Set(rows?.map((row) => row.meeting_date))].sort();
+  const numbers = new Intl.NumberFormat(locale);
   return (
     <section className={styles.workspace}>
       <header className={styles.header}>
@@ -27,12 +46,7 @@ export function Meetings() {
         <ResourceMutation
           title={t('addMeeting')}
           action={scheduleMeeting}
-          invalidate={[
-            ['meetings'],
-            ['projects'],
-            ['notifications'],
-            ['dashboard'],
-          ]}
+          invalidate={invalidations}
           validationMessage={t('meetingValidation')}
           fields={
             <>
@@ -73,6 +87,7 @@ export function Meetings() {
         className={styles.filters}
         onSubmit={(event) => {
           event.preventDefault();
+          setPage(1);
           const data = new FormData(event.currentTarget);
           setFilters({
             project: resourceId.safeParse(data.get('project_id')).data,
@@ -99,9 +114,229 @@ export function Meetings() {
           {t('apply')}
         </Button>
       </form>
-      <Card className={styles.agenda}>
-        <ResourceFeedback query={query} unavailable="meetingsUnavailable" />
-      </Card>
+      {rows?.length ? (
+        <>
+          <div className={styles.views}>
+            <Button
+              variant="outline"
+              aria-pressed={calendar}
+              onClick={() => setCalendar(true)}
+            >
+              {t('meetingCalendar')}
+            </Button>
+            <Button
+              variant="outline"
+              aria-pressed={!calendar}
+              onClick={() => setCalendar(false)}
+            >
+              {t('meetingList')}
+            </Button>
+          </div>
+          <div className={calendar ? styles.calendar : styles.list}>
+            {days.map((day) => (
+              <section
+                key={day}
+                className={styles.day}
+                aria-label={formatDay(day, locale)}
+              >
+                <h2>{formatDay(day, locale)}</h2>
+                {rows
+                  .filter((row) => row.meeting_date === day)
+                  .sort((a, b) => a.start_time.localeCompare(b.start_time))
+                  .map((row) => (
+                    <Card key={row.id} className={styles.entry}>
+                      <button
+                        className={styles.title}
+                        type="button"
+                        onClick={() => setSelected(row)}
+                      >
+                        <bdi>{row.title}</bdi>
+                      </button>
+                      <MeetingFacts meeting={row} />
+                    </Card>
+                  ))}
+              </section>
+            ))}
+          </div>
+        </>
+      ) : (
+        <Card className={styles.agenda}>
+          <ResourceFeedback
+            query={{ ...query, data: 'empty' }}
+            unavailable="meetingsUnavailable"
+          />
+        </Card>
+      )}
+      {meta && (
+        <div className={styles.header}>
+          <Button
+            variant="outline"
+            disabled={query.isFetching || meta.current_page <= 1}
+            onClick={() =>
+              setPage(Math.min(meta.last_page, meta.current_page - 1))
+            }
+          >
+            {t('previous')}
+          </Button>
+          <span>
+            {t('pageNumber')} {numbers.format(meta.current_page)} /{' '}
+            {numbers.format(meta.last_page)}
+          </span>
+          <Button
+            variant="outline"
+            disabled={query.isFetching || meta.current_page >= meta.last_page}
+            onClick={() => setPage(meta.current_page + 1)}
+          >
+            {t('next')}
+          </Button>
+        </div>
+      )}
+      {selected && (
+        <MeetingDetails
+          key={selected.id}
+          snapshot={selected}
+          onClose={() => setSelected(undefined)}
+        />
+      )}
     </section>
+  );
+}
+
+function formatDay(day: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(day));
+}
+function MeetingFacts({ meeting }: { meeting: Meeting }) {
+  const { t, locale } = useLocale();
+  const clock = new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  });
+  const link = safeJoinLink(meeting.meeting_link);
+  return (
+    <>
+      {meeting.project && <bdi>{meeting.project.name}</bdi>}
+      <time dateTime={meeting.meeting_date}>
+        {formatDay(meeting.meeting_date, locale)}
+      </time>
+      <bdi>
+        {[meeting.start_time, meeting.end_time]
+          .map((value) => clock.format(new Date('2000-01-01T' + value + 'Z')))
+          .join(' – ')}
+      </bdi>
+      <span>
+        {meeting.status === 'Scheduled'
+          ? t('meetingScheduled')
+          : meeting.status}
+      </span>
+      <span>
+        {t('meetingParticipants')}{' '}
+        {new Intl.NumberFormat(locale).format(meeting.participants_count)}
+      </span>
+      {link && (
+        <a href={link} target="_blank" rel="noopener noreferrer">
+          {t('joinMeeting')}
+        </a>
+      )}
+    </>
+  );
+}
+
+function MeetingDetails({
+  snapshot,
+  onClose,
+}: {
+  snapshot: Meeting;
+  onClose: () => void;
+}) {
+  const { t } = useLocale();
+  const detail = useMeeting(snapshot.id);
+  const status = isAxiosError(detail.error)
+    ? detail.error.response?.status
+    : undefined;
+  const blocked = status === 401 || status === 403 || status === 404;
+  const meeting = detail.data ?? snapshot;
+  return (
+    <Modal title={meeting.title} open onClose={onClose}>
+      {blocked ? (
+        <ResourceFeedback query={{ ...detail, data: undefined }} />
+      ) : (
+        <>
+          <div className={styles.entry}>
+            <MeetingFacts meeting={meeting} />
+            {meeting.description && <p dir="auto">{meeting.description}</p>}
+          </div>
+          {detail.isPending && <p role="status">{t('working')}</p>}
+          {!detail.isPending && (
+            <div className={styles.views}>
+              <ResourceMutation
+                title={t('rescheduleMeeting')}
+                destructive
+                invalidate={invalidations}
+                validationMessage={t('meetingValidation')}
+                fields={
+                  <>
+                    <Input
+                      name="title"
+                      label={t('meetingSubject')}
+                      defaultValue={meeting.title}
+                      required
+                    />
+                    <Input
+                      name="meeting_date"
+                      label={t('meetingDate')}
+                      type="date"
+                      defaultValue={meeting.meeting_date}
+                      required
+                    />
+                    <Input
+                      name="start_time"
+                      label={t('meetingStart')}
+                      type="time"
+                      step={1}
+                      defaultValue={meeting.start_time}
+                      required
+                    />
+                    <Input
+                      name="end_time"
+                      label={t('meetingEnd')}
+                      type="time"
+                      step={1}
+                      defaultValue={meeting.end_time}
+                      required
+                    />
+                    <Input
+                      name="meeting_link"
+                      label={t('meetingLink')}
+                      type="url"
+                      defaultValue={safeJoinLink(meeting.meeting_link)}
+                    />
+                  </>
+                }
+                action={async (fields) => {
+                  const result = await rescheduleMeeting(meeting.id, fields);
+                  if (result === 'confirmed') onClose();
+                  return result;
+                }}
+              />
+              <ResourceMutation
+                title={t('cancelMeeting')}
+                destructive
+                invalidate={invalidations}
+                fields={<bdi>{meeting.title}</bdi>}
+                action={async () => {
+                  const result = await cancelMeeting(meeting.id);
+                  if (result === 'confirmed') onClose();
+                  return result;
+                }}
+              />
+            </div>
+          )}
+        </>
+      )}
+    </Modal>
   );
 }

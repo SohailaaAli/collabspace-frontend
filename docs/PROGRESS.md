@@ -121,3 +121,7 @@ Edge captured the project directory, empty conversation and empty notification o
 ## Phase 5B meetings
 
 Wired filtered meeting reads and permission-authoritative scheduling using the named project picker. Documented gaps for populated listing, detail, attendance, summaries and task conversion. Verification uses isolated fixtures and makes no live mutations.
+
+## Phase 5B.1
+
+Mapped the live Meetings list, added date-grouped calendar and list views, server-backed pagination, detail fallback, safe external join links and confirmation for reschedule and cancellation. Shared project search validates only the fields it displays and labels duplicate names with available dates. Verification uses sanitized fixtures without live mutations.

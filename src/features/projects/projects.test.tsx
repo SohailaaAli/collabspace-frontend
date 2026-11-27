@@ -95,7 +95,20 @@ it('finds a verified project on a later authorized page without a cached list', 
 });
 
 it('searches verified project names and submits their IDs without a manual ID field', async () => {
-  const get = vi.spyOn(apiClient, 'get').mockResolvedValue(response());
+  const fixture = response([
+    sample,
+    { ...sample, id: 46, start_date: '2026-11-25' },
+  ]);
+  const get = vi.spyOn(apiClient, 'get').mockResolvedValue({
+    ...fixture,
+    data: {
+      ...fixture.data,
+      data: {
+        ...fixture.data.data,
+        data: [...fixture.data.data.data, { id: 47 }],
+      },
+    },
+  });
   render(
     <QueryClientProvider client={new QueryClient()}>
       <form aria-label="Task">
@@ -105,7 +118,16 @@ it('searches verified project names and submits their IDs without a manual ID fi
   );
   const search = screen.getByRole('searchbox', { name: 'Search projects' });
   fireEvent.change(search, { target: { value: 'Sample' } });
-  const option = await screen.findByRole('option', { name: sample.name });
+  const option = await screen.findByRole('option', {
+    name: /Sample Project.*Nov 24/,
+  });
+  expect(
+    screen.getByRole('option', { name: /Sample Project.*Nov 25/ }),
+  ).toBeInTheDocument();
+  expect(screen.getAllByRole('option')).toHaveLength(3);
+  expect(
+    screen.getByRole('option', { name: 'Select project' }),
+  ).toBeInTheDocument();
   const select = screen.getByLabelText('Project name');
   fireEvent.change(select, { target: { value: option.getAttribute('value') } });
   expect(

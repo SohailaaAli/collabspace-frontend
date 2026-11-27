@@ -38,3 +38,41 @@
     min-inline-size: 0;
   }
 }
+.views,
+.list,
+.day,
+.entry {
+  display: grid;
+  gap: 12px;
+}
+.views {
+  display: flex;
+  flex-wrap: wrap;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.day {
+  padding: 12px;
+  border-radius: var(--radius-field);
+  background: var(--color-primary-50);
+}
+.day h2 {
+  margin: 0;
+  font-size: var(--font-size-body);
+}
+.entry {
+  overflow-wrap: anywhere;
+}
+.title {
+  text-align: start;
+  font-weight: 600;
+  color: var(--color-primary-700);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}

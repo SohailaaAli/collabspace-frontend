@@ -42,6 +42,38 @@ export function decodeProjectPage(payload: unknown) {
 }
 
 export type ProjectRow = z.infer<typeof projectRow>;
+const projectOption = projectRow.pick({
+  id: true,
+  name: true,
+  start_date: true,
+  deadline: true,
+});
+const optionsPage = z.object({
+  success: z.literal(true),
+  data: z.object({ data: z.array(z.unknown()) }),
+});
+export function useProjectOptions(search: string) {
+  return useQuery({
+    queryKey: ['projects', 'options', search],
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const response = await apiClient.get<unknown>('/api/v1/projects', {
+        signal,
+        params: {
+          page: 1,
+          per_page: 15,
+          sort: 'newest',
+          search: search || undefined,
+        },
+      });
+      if (response.status === 204) return [];
+      return optionsPage.parse(response.data).data.data.flatMap((value) => {
+        const parsed = projectOption.safeParse(value);
+        return parsed.success ? [parsed.data] : [];
+      });
+    },
+  });
+}
 export const projectInput = z
   .object({
     name: z.string().trim().min(1).max(255),

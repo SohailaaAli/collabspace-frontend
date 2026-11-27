@@ -2,20 +2,19 @@ import { useState } from 'react';
 import { useLocale } from '@/shared/locale';
 import { Input, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
-import { useProjects } from './api';
+import { useProjectOptions } from './api';
 import styles from './projects.module.css';
 
 export function ProjectPicker({ required = false }: { required?: boolean }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [search, setSearch] = useState('');
   const [value, setValue] = useState('');
-  const query = useProjects({
-    page: 1,
-    search: search.trim(),
-    status: '',
-    priority: '',
+  const query = useProjectOptions(search.trim());
+  const rows = !query.isError ? query.data : undefined;
+  const date = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
   });
-  const rows = !query.isError ? query.data?.data : undefined;
   return (
     <div className={styles.picker}>
       <Input
@@ -34,10 +33,19 @@ export function ProjectPicker({ required = false }: { required?: boolean }) {
         value={value}
         onChange={(event) => setValue(event.currentTarget.value)}
       >
-        <option value="">{t(required ? 'unspecified' : 'allProjects')}</option>
+        <option value="">
+          {t(required ? 'selectProject' : 'allProjects')}
+        </option>
         {rows?.map((row) => (
           <option key={row.id} value={row.id} dir="auto">
             {row.name}
+            {rows.filter((candidate) => candidate.name === row.name).length >
+              1 &&
+              ' — ' +
+                [row.start_date, row.deadline]
+                  .filter(Boolean)
+                  .map((value) => date.format(new Date(value!)))
+                  .join(' – ')}
           </option>
         ))}
       </Select>
