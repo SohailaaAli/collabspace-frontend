@@ -137,3 +137,5 @@ Added guarded lazy routes for Reports and Ask AI. Reports fetches documented end
 ## Files integration and Project design audit
 
 Connected standalone and project-scoped Files to the verified paginated list. Both views provide row downloads through the authenticated client and refresh file queries after upload. The Project breadcrumb, Overview, Teams grid, Projects rows and New Project dialog were adjusted after comparing seven Figma frames. Exact differences and outstanding data dependencies are recorded in the Figma map.
+
+Phase 6A follow-up rechecked all three Figma frames and the collection. The export still contains zero response examples for the five report reads and the three Ask AI requests. Individual report links now distinguish denied or malformed links from personal productivity. Choosing a suggested question returns keyboard focus to the draft composer.

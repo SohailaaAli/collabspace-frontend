@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { useLocale } from '@/shared/locale';
 import { Button } from '@/shared/ui';
@@ -15,6 +15,8 @@ const suggestions = [
 export function Assistant() {
   const { t } = useLocale();
   const [draft, setDraft] = useState('');
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const scope = useId();
   const [projectScope, setProjectScope] = useState(false);
   return (
     <section className={styles.assistant} aria-labelledby="assistant-title">
@@ -32,6 +34,7 @@ export function Assistant() {
           aria-label={t('askPrompt')}
           aria-describedby="ai-availability"
           placeholder={t('aiPlaceholder')}
+          ref={composer}
           rows={2}
           dir="auto"
           value={draft}
@@ -42,6 +45,7 @@ export function Assistant() {
             type="button"
             variant="outline"
             aria-expanded={projectScope}
+            aria-controls={scope}
             onClick={() => setProjectScope((value) => !value)}
           >
             {t('aiProjectScope')}
@@ -50,11 +54,20 @@ export function Assistant() {
             {t('aiSubmit')} <img src={submit} alt="" />
           </Button>
         </div>
-        {projectScope && <ProjectPicker required />}
+        <div id={scope} hidden={!projectScope}>
+          {projectScope && <ProjectPicker required />}
+        </div>
       </form>
       <div className={styles.suggestions}>
         {suggestions.map((key) => (
-          <Button key={key} variant="outline" onClick={() => setDraft(t(key))}>
+          <Button
+            key={key}
+            variant="outline"
+            onClick={() => {
+              setDraft(t(key));
+              composer.current?.focus();
+            }}
+          >
             {t(key)}
           </Button>
         ))}
