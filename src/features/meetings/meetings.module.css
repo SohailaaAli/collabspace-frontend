@@ -1,0 +1,40 @@
+.workspace {
+  display: grid;
+  gap: 24px;
+}
+.header,
+.filters {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.header {
+  justify-content: space-between;
+}
+.header h1 {
+  margin: 0;
+  font-size: var(--font-size-h4);
+}
+.filters {
+  align-items: end;
+}
+.schedule {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.agenda {
+  min-block-size: 12rem;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 600px) {
+  .schedule {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters > div {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+}

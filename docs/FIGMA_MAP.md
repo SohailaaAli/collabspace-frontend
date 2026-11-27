@@ -517,3 +517,7 @@ Read-only session de96b728-e3bc-4782-aed9-a004b622910c returned screenshots and 
 ## Phase 5A chat and notifications
 
 Read-only MCP session 905335c0-f791-4f2b-a901-9d06f293b525 supplied screenshots and context for chat nodes 126:2481, 127:745, 127:1403, 127:1654, 127:1135, 127:2532 and 127:1561, and notifications 209:6425. The implemented chat uses the verified side-by-side directory, header, message area and composer, stacked on mobile. The notification dialog uses the existing Navbar overlay pattern. Message bubbles, direct inbox, avatars, thread overlays, counts and notification rows require verified data or APIs before rendering.
+
+## Phase 5B meetings
+
+MCP returned detailed contexts and screenshots for Meetings 114:2597, Join Meeting 114:3107 and Add Meeting 139:2808. The implemented route follows the heading, add action and filter hierarchy. The form uses the shared modal and a responsive date/time row. Calendar cells, participant avatars, video and transcript surfaces depend on contracts still missing. Date/time filters use the API periods instead of the design-only week selector.

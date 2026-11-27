@@ -294,3 +294,9 @@ Text sends use POST /projects/:id/messages with message only. The two documented
 | Reverb configuration and private channel authorization                                                   | Host/path, client key, auth endpoint, actual channel and event names, reconnect and history reconciliation.                             |
 
 Direct messaging, team-specific chat channels and calls shown in Figma have no documented endpoints. Backend project membership and authorization remain authoritative for all roles.
+
+## Phase 5B meetings
+
+The protected Meetings route reads GET /meetings with documented project_id, time_filter and per_page filters. POST /meetings sends only title, project ID, optional description and HTTPS link, and date and time fields. Times are normalized to HH:MM:SS and end must follow start on the supplied date. The server remains authoritative for access. Scheduling invalidates meetings, projects, notifications and dashboard queries.
+
+The export contains zero saved responses across the meeting operations. There is no authorized populated fixture in the workspace. The list distinguishes an empty HTTP 204 response from an unmapped success. A verified list and detail DTO with stable IDs, link, project, role permissions and timezone semantics is needed for calendar rows, external joining, rescheduling and cancellation. A verified eligible-member source and accepted attendee_ids versus participants payload are needed for invitations. The attendance examples disagree on a batch of booleans versus one user and a status enum. Summary generation examples disagree on transcript versus notes. Summary generation, retrieval and editing need a verified meeting target and summary response with editable fields. Conversion requires verified action item identity, a confirmed create-tasks result and server idempotency or conversion state to prevent duplicates across sessions. These actions remain gated.

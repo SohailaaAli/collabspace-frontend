@@ -117,3 +117,7 @@ Addressed cold project links beyond the first authorized list page, added search
 Added lazy authenticated project chat, project search and name navigation, validated text sends and notification filtering and bulk read actions. Foreground polling replaces the unverified realtime configuration. Missing response schemas are tracked in the API map. Verification uses isolated transport only.
 
 Edge captured the project directory, empty conversation and empty notification overlay at 1440 and 390 pixels in English, Arabic and French. The audit found no page overflow, console errors or unexpected requests. Screenshots use isolated GET fixtures. Automated tests cover writes without calling the backend.
+
+## Phase 5B meetings
+
+Wired filtered meeting reads and permission-authoritative scheduling using the named project picker. Documented gaps for populated listing, detail, attendance, summaries and task conversion. Verification uses isolated fixtures and makes no live mutations.

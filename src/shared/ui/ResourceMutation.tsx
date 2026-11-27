@@ -2,6 +2,8 @@
 import type { FormEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import { forbidden } from '@/shared/api/resource';
+import { isAxiosError } from 'axios';
+import { ZodError } from 'zod';
 import { useLocale } from '@/shared/locale';
 import { Button } from './controls';
 import { Modal } from './overlays';
@@ -14,6 +16,7 @@ export function ResourceMutation({
   invalidate = [],
   destructive = false,
   onDialogClose,
+  validationMessage,
 }: {
   title: string;
   fields: ReactNode;
@@ -21,6 +24,7 @@ export function ResourceMutation({
   invalidate?: ReadonlyArray<readonly unknown[]>;
   destructive?: boolean;
   onDialogClose?: () => void;
+  validationMessage?: string;
 }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(!!onDialogClose);
@@ -76,9 +80,16 @@ export function ResourceMutation({
             </fieldset>
             {mutation.isError && (
               <p role="alert">
-                {t(
-                  forbidden(mutation.error) ? 'accessDenied' : 'mutationFailed',
-                )}
+                {validationMessage &&
+                (mutation.error instanceof ZodError ||
+                  (isAxiosError(mutation.error) &&
+                    mutation.error.response?.status === 422))
+                  ? validationMessage
+                  : t(
+                      forbidden(mutation.error)
+                        ? 'accessDenied'
+                        : 'mutationFailed',
+                    )}
               </p>
             )}
             {mutation.isSuccess && (
