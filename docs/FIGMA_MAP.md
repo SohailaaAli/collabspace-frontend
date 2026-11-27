@@ -521,3 +521,7 @@ Read-only MCP session 905335c0-f791-4f2b-a901-9d06f293b525 supplied screenshots 
 ## Phase 5B meetings
 
 MCP returned detailed contexts and screenshots for Meetings 114:2597, Join Meeting 114:3107 and Add Meeting 139:2808. The implemented route follows the heading, add action and filter hierarchy. The form uses the shared modal and a responsive date/time row. Calendar cells, participant avatars, video and transcript surfaces depend on contracts still missing. Date/time filters use the API periods instead of the design-only week selector.
+
+## Meetings, Teams and Chat correction
+
+Read-only Figma screenshots and context were requested before edits for Meetings 114:2597, Join 114:3107, Add Meeting 139:2808, Project Teams 181:1982, Chats 126:2481 and chat variants 127:745, 127:1403, 127:1654, 127:1135, 127:2532 and 127:1561. The Design System page 42:162 returned no selected layer. The weekly calendar now uses seven day columns, hourly rows, compact cards, participant avatars and Join controls. Chat uses sender-aligned bubbles, and the Teams view uses named selection and roster cards. Dialog pixel parity and undocumented Join and Chat variants remain unverified.

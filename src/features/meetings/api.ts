@@ -41,6 +41,7 @@ const row = z.object({
   status: z.string(),
   project: z.object({ id: idSchema, name: z.string() }).nullish(),
   participants_count: count,
+  participants: z.array(z.unknown()).optional(),
 });
 const pageSchema = z.object({
   success: z.literal(true),
@@ -86,6 +87,7 @@ export function useMeetings(
   project?: number,
   period?: z.infer<typeof meetingPeriod>,
   page = 1,
+  calendar = false,
 ) {
   const params = {
     project_id: project,
@@ -94,14 +96,29 @@ export function useMeetings(
     page,
   };
   return useQuery({
-    queryKey: ['meetings', params],
+    queryKey: ['meetings', params, calendar],
     retry: false,
     queryFn: async ({ signal }) => {
       const result = await apiClient.get<unknown>('/api/v1/meetings', {
         signal,
         params,
       });
-      return result.status === 204 ? null : decodeMeetings(result.data);
+      if (result.status === 204) return null;
+      const first = decodeMeetings(result.data);
+      if (!calendar) return first;
+      const rows = new Map(first.data.map((meeting) => [meeting.id, meeting]));
+      for (let next = 2; next <= first.meta.last_page; next++) {
+        const response = await apiClient.get<unknown>('/api/v1/meetings', {
+          signal,
+          params: { ...params, page: next },
+        });
+        if (response.status === 204) break;
+        const decoded = decodeMeetings(response.data);
+        if (decoded.meta.current_page !== next)
+          throw new Error('Unexpected meeting page');
+        for (const meeting of decoded.data) rows.set(meeting.id, meeting);
+      }
+      return { ...first, data: [...rows.values()] };
     },
   });
 }

@@ -14,3 +14,33 @@
 .stack h2 {
   margin: 0;
 }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.teamCard header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  background: var(--color-primary-50);
+  border-radius: var(--radius-field);
+}
+.teamCard ul {
+  list-style: none;
+  padding: 0;
+}
+.teamCard li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-block-end: 1px solid var(--color-label-background);
+}
+.teamCard li small {
+  display: block;
+  color: var(--color-field-muted);
+}

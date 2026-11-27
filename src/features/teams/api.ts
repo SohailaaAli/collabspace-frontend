@@ -1,24 +1,98 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiClient } from '@/shared/api/client';
-import { mutationResult, readResource } from '@/shared/api/resource';
+import { mutationResult } from '@/shared/api/resource';
 
 const teamInput = z.object({
   name: z.string().trim().min(1).max(255),
   description: z.string().trim().max(1000).optional(),
 });
 
-export function useTeamDirectory(search: string) {
+const idSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+const team = z.object({
+  id: idSchema,
+  name: z.string(),
+  description: z.string().nullish(),
+  members_count: z.number().int().nonnegative(),
+  active_projects_count: z.number().int().nonnegative(),
+  members: z.array(
+    z.object({
+      id: idSchema,
+      name: z.string(),
+      avatar_url: z.string().nullish(),
+      role_in_team: z.string(),
+      is_leader: z.boolean(),
+    }),
+  ),
+});
+export type Team = z.infer<typeof team>;
+const pageSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    data: z.array(team),
+    meta: z.object({ current_page: idSchema, last_page: idSchema }),
+  }),
+});
+export function useTeamDirectory(search: string, page = 1) {
   return useQuery({
-    queryKey: ['teams', 'directory', search],
+    queryKey: ['teams', 'directory', search, page],
     retry: false,
-    queryFn: ({ signal }) =>
-      readResource('/api/v1/teams', signal, {
-        page: 1,
-        per_page: 15,
-        search: search || undefined,
-      }),
+    queryFn: async ({ signal }) => {
+      const response = await apiClient.get<unknown>('/api/v1/teams', {
+        signal,
+        params: {
+          page,
+          per_page: 15,
+          search: search || undefined,
+        },
+      });
+      return response.status === 204
+        ? null
+        : pageSchema.parse(response.data).data;
+    },
   });
+}
+export function useTeamRoles() {
+  return useQuery({
+    queryKey: ['teams', 'roles'],
+    retry: false,
+    queryFn: async ({ signal }) =>
+      z
+        .object({
+          success: z.literal(true),
+          data: z.object({
+            roles: z.array(z.object({ value: z.string().min(1) })),
+          }),
+        })
+        .parse(
+          (await apiClient.get<unknown>('/api/v1/team-roles', { signal })).data,
+        ).data.roles,
+  });
+}
+export async function updateTeamMember(id: number, user: number, role: string) {
+  return mutationResult(
+    await apiClient.post<unknown>(
+      '/api/v1/teams/' + idSchema.parse(id) + '/members',
+      {
+        members: [
+          {
+            user_id: idSchema.parse(user),
+            role_in_team: z.string().min(1).parse(role),
+          },
+        ],
+      },
+    ),
+  );
+}
+export async function removeTeamMember(id: number, user: number) {
+  return mutationResult(
+    await apiClient.delete<unknown>(
+      '/api/v1/teams/' +
+        idSchema.parse(id) +
+        '/members/' +
+        idSchema.parse(user),
+    ),
+  );
 }
 
 export async function createTeam(input: unknown) {
@@ -31,8 +105,23 @@ export function useProjectTeams(id: number) {
   return useQuery({
     queryKey: ['projects', id, 'teams'],
     retry: false,
-    queryFn: ({ signal }) =>
-      readResource('/api/v1/projects/' + id + '/teams', signal),
+    queryFn: async ({ signal }) => {
+      const response = await apiClient.get<unknown>(
+        '/api/v1/projects/' + idSchema.parse(id) + '/teams',
+        { signal },
+      );
+      if (response.status === 204) return { state: 'empty' as const, rows: [] };
+      if (
+        z.object({ success: z.literal(false) }).safeParse(response.data).success
+      )
+        throw new Error('Request rejected');
+      const result = z
+        .object({ success: z.literal(true), data: z.array(team) })
+        .safeParse(response.data);
+      return result.success
+        ? { state: 'empty' as const, rows: result.data.data }
+        : { state: 'unmapped' as const, rows: [] };
+    },
   });
 }
 export async function assignTeam(id: number, team: number) {

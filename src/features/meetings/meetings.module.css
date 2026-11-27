@@ -76,3 +76,71 @@
   padding: 0;
   cursor: pointer;
 }
+.weekViewport {
+  overflow: auto;
+  max-block-size: 72dvh;
+  position: relative;
+}
+.week {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  inline-size: 100%;
+  min-inline-size: 56rem;
+  text-align: center;
+}
+.week thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--color-background);
+}
+.week th,
+.week td {
+  border-block-end: 1px solid var(--color-card-line);
+  border-inline-end: 1px solid var(--color-card-line);
+  padding: 8px;
+}
+.week tbody th {
+  font-weight: 400;
+}
+.week td {
+  block-size: 7rem;
+  vertical-align: top;
+}
+.week [data-today] {
+  background: var(--color-primary-50);
+}
+.compact {
+  background: var(--color-white);
+  border-radius: var(--radius-panel);
+  text-align: start;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  margin-block-end: 6px;
+  overflow-wrap: anywhere;
+}
+.compact small,
+.cardFooter {
+  font-size: var(--font-size-small-caption);
+}
+.cardFooter,
+.avatars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cardFooter {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.avatars > * + * {
+  margin-inline-start: -8px;
+}
+.avatars small {
+  background: var(--color-label-background);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  margin-inline-start: 0;
+}

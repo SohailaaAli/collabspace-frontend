@@ -125,3 +125,7 @@ Wired filtered meeting reads and permission-authoritative scheduling using the n
 ## Phase 5B.1
 
 Mapped the live Meetings list, added date-grouped calendar and list views, server-backed pagination, detail fallback, safe external join links and confirmation for reschedule and cancellation. Shared project search validates only the fields it displays and labels duplicate names with available dates. Verification uses sanitized fixtures without live mutations.
+
+## Meetings, Teams and Chat correction
+
+The meeting schedule has a weekly time grid and displays calendar results across list pages. The team directory renders paginated roster data with a searchable assignment control. Chat displays paginated messages using authenticated sender identity, server timestamps, read and edit indicators, and polling. Project-team read evidence and an authorized member candidate directory remain open. Organizer AI-use and disclosure rules remain unverified.

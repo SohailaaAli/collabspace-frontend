@@ -79,3 +79,46 @@
     overflow-y: auto;
   }
 }
+.history {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  overflow: auto;
+  max-block-size: 60dvh;
+  min-block-size: 12rem;
+  flex: 1;
+  padding: 12px;
+}
+.message {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+}
+.message[data-own] {
+  justify-content: flex-end;
+}
+.bubble {
+  background: var(--color-white);
+  border-radius: var(--radius-field);
+  padding: 8px 12px;
+  max-inline-size: 85%;
+  overflow-wrap: anywhere;
+}
+.message[data-own] .bubble {
+  background: var(--color-primary-600);
+  color: var(--color-white);
+}
+.bubble p {
+  white-space: pre-wrap;
+  margin: 4px 0;
+}
+.messageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+.messageActions button {
+  min-block-size: 32px;
+  font-size: var(--font-size-small-caption);
+}

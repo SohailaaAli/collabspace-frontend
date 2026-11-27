@@ -1,4 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSession } from '@/features/auth/session-context';
+import { avatarSource } from '@/features/auth/profile';
+import { Avatar } from '@/shared/ui';
+import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import { Link, useParams } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -9,7 +13,13 @@ import { useLocale } from '@/shared/locale';
 import { Button, Card, Input, StateMessage } from '@/shared/ui';
 import { MarkReadButton } from '@/shared/ui/MarkReadButton';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
-import { markProjectMessagesRead, sendMessage, useMessages } from './api';
+import {
+  deleteMessage,
+  editMessage,
+  markProjectMessagesRead,
+  sendMessage,
+  useMessages,
+} from './api';
 import styles from './chat.module.css';
 
 export function Chats() {
@@ -66,17 +76,35 @@ export function Chats() {
 }
 
 function Conversation({ projectId }: { projectId: number }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const { profile } = useSession();
+  const [page, setPage] = useState(1);
+  const [reply, setReply] = useState<{ id: number; message: string }>();
   const project = useProjectSummary(projectId);
-  const messages = useMessages(projectId);
+  const messages = useMessages(projectId, page);
+  const history =
+    !messages.isError && typeof messages.data === 'object'
+      ? messages.data
+      : undefined;
+  const viewport = useRef<HTMLDivElement>(null);
+  const followLatest = useRef(true);
+  useEffect(() => {
+    if (viewport.current && followLatest.current && page === 1)
+      viewport.current.scrollTop = viewport.current.scrollHeight;
+  }, [history, page]);
   const [draft, setDraft] = useState('');
   const submitted = useRef(false);
   const client = useQueryClient();
   const queryKey = ['chat', projectId] as const;
   const mutation = useMutation({
-    mutationFn: (message: string) => sendMessage(projectId, message),
+    mutationFn: (message: string) => sendMessage(projectId, message, reply?.id),
     onSuccess: async (result) => {
-      if (result === 'confirmed') setDraft('');
+      if (result === 'confirmed') {
+        setDraft('');
+        setReply(undefined);
+        setPage(1);
+        followLatest.current = true;
+      }
       await client.invalidateQueries({ queryKey });
     },
     onSettled: () => {
@@ -106,16 +134,142 @@ function Conversation({ projectId }: { projectId: number }) {
           />
         )}
       </Card>
-      <div className={styles.messages}>
+      <div
+        className={history?.data.length ? styles.history : styles.messages}
+        ref={viewport}
+        onScroll={(event) => {
+          const node = event.currentTarget;
+          followLatest.current =
+            node.scrollHeight - node.clientHeight - node.scrollTop < 48;
+        }}
+      >
         {project.isError ? (
           <ResourceFeedback query={{ ...project, data: undefined }} />
+        ) : history?.data.length ? (
+          history.data.map((message) => {
+            const own =
+              profile?.user.id !== undefined &&
+              String(profile.user.id) === String(message.sender.id);
+            const canEdit =
+              own || profile?.user.roles.includes('Administrator');
+            return (
+              <article
+                key={message.id}
+                className={styles.message}
+                data-own={own || undefined}
+              >
+                {!own && (
+                  <Avatar
+                    name={message.sender.name}
+                    src={avatarSource(message.sender.avatar_url ?? null)}
+                    size="small"
+                  />
+                )}
+                <div className={styles.bubble}>
+                  <small>
+                    <bdi>{message.sender.name}</bdi> ·{' '}
+                    <time dateTime={message.created_at}>
+                      {new Intl.DateTimeFormat(locale, {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      }).format(new Date(message.created_at))}
+                    </time>
+                  </small>
+                  <p dir="auto">{message.message}</p>
+                  {message.is_edited && <small>{t('messageEdited')} </small>}
+                  <small>
+                    {own
+                      ? t('messageReaders') +
+                        ' ' +
+                        new Intl.NumberFormat(locale).format(
+                          message.readers_count,
+                        )
+                      : t(message.is_read_by_me ? 'messageRead' : 'unreadOnly')}
+                  </small>
+                  {canWrite && (
+                    <div className={styles.messageActions}>
+                      <Button
+                        variant="outline"
+                        onClick={() => setReply(message)}
+                      >
+                        {t('messageReply')}
+                      </Button>
+                      {canEdit && (
+                        <ResourceMutation
+                          title={t('messageEdit')}
+                          invalidate={[queryKey]}
+                          fields={
+                            <Input
+                              name="message"
+                              label={t('writeMessage')}
+                              defaultValue={message.message}
+                              required
+                            />
+                          }
+                          action={(form) =>
+                            editMessage(message.id, form.get('message'))
+                          }
+                        />
+                      )}
+                      {own && (
+                        <ResourceMutation
+                          title={t('messageDelete')}
+                          destructive
+                          invalidate={[queryKey]}
+                          fields={<p dir="auto">{message.message}</p>}
+                          action={() => deleteMessage(message.id)}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })
         ) : (
           <ResourceFeedback
             unavailable="chatHistoryUnavailable"
-            query={messages}
+            query={{
+              ...messages,
+              data:
+                typeof messages.data === 'string'
+                  ? messages.data
+                  : history
+                    ? 'empty'
+                    : undefined,
+            }}
           />
         )}
       </div>
+      {history && history.meta.last_page > 1 && (
+        <div className={styles.messageActions}>
+          <Button
+            variant="outline"
+            disabled={messages.isFetching || history.meta.current_page <= 1}
+            onClick={() => setPage(history.meta.current_page - 1)}
+          >
+            {t('previous')}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={
+              messages.isFetching ||
+              history.meta.current_page >= history.meta.last_page
+            }
+            onClick={() => setPage(history.meta.current_page + 1)}
+          >
+            {t('next')}
+          </Button>
+        </div>
+      )}
+      {reply && (
+        <div className={styles.messageActions}>
+          <bdi>{reply.message}</bdi>
+          <Button variant="outline" onClick={() => setReply(undefined)}>
+            {t('close')}
+          </Button>
+        </div>
+      )}
       {canWrite && (
         <form
           className={styles.composer}

@@ -6,12 +6,15 @@ import { Button, Card, Input } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import { createTeam, useTeamDirectory } from './api';
+import { TeamCard } from './TeamCard';
 import styles from './teams.module.css';
 
 export function TeamDirectory() {
   const { t } = useLocale();
   const [search, setSearch] = useState('');
-  const query = useTeamDirectory(search);
+  const [page, setPage] = useState(1);
+  const query = useTeamDirectory(search, page);
+  const data = query.isError ? undefined : query.data;
   const denied = query.isError && forbidden(query.error);
   return (
     <section className={styles.stack}>
@@ -46,6 +49,7 @@ export function TeamDirectory() {
         className={styles.actions}
         onSubmit={(event) => {
           event.preventDefault();
+          setPage(1);
           setSearch(
             String(
               new FormData(event.currentTarget).get('search') ?? '',
@@ -58,12 +62,40 @@ export function TeamDirectory() {
           {t('apply')}
         </Button>
       </form>
-      <Card>
-        <ResourceFeedback
-          query={query}
-          unavailable="teamDirectoryUnavailable"
-        />
-      </Card>
+      {data?.data.length ? (
+        <div className={styles.grid}>
+          {data.data.map((team) => (
+            <TeamCard key={team.id} team={team} />
+          ))}
+        </div>
+      ) : (
+        <Card>
+          <ResourceFeedback
+            query={{ ...query, data: 'empty' }}
+            unavailable="teamDirectoryUnavailable"
+          />
+        </Card>
+      )}
+      {data && data.meta.last_page > 1 && (
+        <div className={styles.actions}>
+          <Button
+            variant="outline"
+            disabled={data.meta.current_page <= 1 || query.isFetching}
+            onClick={() => setPage(data.meta.current_page - 1)}
+          >
+            {t('previous')}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={
+              data.meta.current_page >= data.meta.last_page || query.isFetching
+            }
+            onClick={() => setPage(data.meta.current_page + 1)}
+          >
+            {t('next')}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

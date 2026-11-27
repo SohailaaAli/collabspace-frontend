@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { SessionContext } from '@/features/auth/session-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   cleanup,
@@ -40,7 +41,17 @@ function renderScreen(children: React.ReactNode) {
   const client = new QueryClient();
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/chats/45']}>{children}</MemoryRouter>
+      <SessionContext
+        value={{
+          status: 'authenticated',
+          signIn: vi.fn(),
+          signUp: vi.fn(),
+          signOut: vi.fn(),
+          retry: vi.fn(),
+        }}
+      >
+        <MemoryRouter initialEntries={['/chats/45']}>{children}</MemoryRouter>
+      </SessionContext>
     </QueryClientProvider>,
   );
 }
