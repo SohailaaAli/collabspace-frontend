@@ -1,0 +1,160 @@
+import '@testing-library/jest-dom/vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { AxiosError } from 'axios';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { afterEach, expect, it, vi } from 'vitest';
+import { Notifications } from '@/features/notifications/Notifications';
+import { apiClient } from '@/shared/api/client';
+import { translations } from '@/shared/translations';
+import { Chats } from './Chats';
+
+const projectList = {
+  success: true,
+  data: {
+    data: [
+      {
+        id: 45,
+        name: 'Example Project',
+        progress_percentage: 0,
+        files_count: 0,
+        teams: [],
+      },
+    ],
+    meta: { current_page: 1, last_page: 1, per_page: 15, total: 1 },
+  },
+};
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+function renderScreen(children: React.ReactNode) {
+  const client = new QueryClient();
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={['/chats/45']}>{children}</MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+function renderChat() {
+  return renderScreen(
+    <Routes>
+      <Route path="/chats/:projectId" element={<Chats />} />
+    </Routes>,
+  );
+}
+
+it('sends only validated text to the selected project and re-reads history', async () => {
+  const get = vi
+    .spyOn(apiClient, 'get')
+    .mockImplementation(async (path) =>
+      path.endsWith('/projects')
+        ? { status: 200, data: projectList }
+        : { status: 204 },
+    );
+  const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ status: 201 });
+  renderChat();
+  const draft = await screen.findByLabelText('Write a message');
+  fireEvent.change(draft, { target: { value: ' Hello project ' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+  expect(await screen.findByText('Message sent.')).toBeInTheDocument();
+  expect(draft).toHaveValue('');
+  expect(post).toHaveBeenCalledExactlyOnceWith('/api/v1/projects/45/messages', {
+    message: 'Hello project',
+  });
+  expect(
+    get.mock.calls.filter(([path]) => path.endsWith('/messages')),
+  ).toHaveLength(2);
+});
+
+it('preserves drafts after uncertainty and prevents resubmitting the same text', async () => {
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) =>
+    path.endsWith('/projects')
+      ? { status: 200, data: projectList }
+      : { status: 200, data: { items: [{}] } },
+  );
+  const post = vi
+    .spyOn(apiClient, 'post')
+    .mockResolvedValue({ status: 200, data: {} });
+  renderChat();
+  const draft = await screen.findByLabelText('Write a message');
+  fireEvent.change(draft, { target: { value: 'Unconfirmed' } });
+  const button = screen.getByRole('button', { name: 'Send message' });
+  fireEvent.click(button);
+  expect(
+    await screen.findByText(translations.en.unconfirmed),
+  ).toBeInTheDocument();
+  expect(button).toBeDisabled();
+  expect(draft).toHaveValue('Unconfirmed');
+  fireEvent.click(button);
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(
+    screen.getByText('Message history could not be displayed.'),
+  ).toBeInTheDocument();
+});
+
+it('keeps an ambiguous network send as a draft without automatic retry', async () => {
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) =>
+    path.endsWith('/projects')
+      ? { status: 200, data: projectList }
+      : { status: 204 },
+  );
+  const post = vi
+    .spyOn(apiClient, 'post')
+    .mockRejectedValue(new AxiosError('Network', AxiosError.ERR_NETWORK));
+  renderChat();
+  const draft = await screen.findByLabelText('Write a message');
+  fireEvent.change(draft, { target: { value: 'Keep this text' } });
+  const button = screen.getByRole('button', { name: 'Send message' });
+  fireEvent.click(button);
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    translations.en.unconfirmed,
+  );
+  expect(draft).toHaveValue('Keep this text');
+  expect(button).toBeDisabled();
+  expect(post).toHaveBeenCalledTimes(1);
+});
+
+it('suppresses writes if the conversation is forbidden', async () => {
+  const denial = Object.assign(new AxiosError('Denied'), {
+    response: { status: 403 },
+  });
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+    if (path.endsWith('/projects')) return { status: 200, data: projectList };
+    throw denial;
+  });
+  renderChat();
+  expect(await screen.findByText('Access denied.')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Write a message')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+});
+
+it('filters the notification request and invalidates after confirmed mark-all', async () => {
+  const get = vi
+    .spyOn(apiClient, 'get')
+    .mockResolvedValue({ status: 200, data: {} });
+  const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ status: 204 });
+  renderScreen(<Notifications />);
+  await screen.findByText('Your notifications could not be displayed.');
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Unread only' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Mark all as read' }),
+  );
+  await waitFor(() => expect(get.mock.calls).toHaveLength(3));
+  expect(post).toHaveBeenCalledExactlyOnceWith(
+    '/api/v1/notifications/mark-all-read',
+  );
+  expect(get).toHaveBeenLastCalledWith(
+    '/api/v1/notifications',
+    expect.objectContaining({ params: { per_page: 15, status: 'unread' } }),
+  );
+});

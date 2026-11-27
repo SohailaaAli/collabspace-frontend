@@ -1,0 +1,81 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.15fr);
+  min-block-size: min(47rem, 80dvh);
+  gap: 24px;
+}
+.directory,
+.conversation {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.directory h1,
+.directory h2,
+.header h2 {
+  margin: 0;
+}
+.directory h1 {
+  font-size: var(--font-size-h3);
+}
+.directory h2 {
+  padding-inline: 8px;
+  border-radius: var(--radius-field);
+  background: var(--color-background);
+}
+.directory nav {
+  display: grid;
+  gap: 8px;
+}
+.directory a {
+  padding: 12px 16px;
+  border-radius: var(--radius-field);
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.directory a:hover,
+.directory a[aria-current='page'] {
+  background: var(--color-background);
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.selection,
+.messages {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-block-size: 10rem;
+}
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.composer p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.composer .send {
+  border-radius: var(--radius-field);
+}
+.send img {
+  filter: brightness(0) invert(1);
+}
+@media (max-width: 700px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .directory nav {
+    max-block-size: 12rem;
+    overflow-y: auto;
+  }
+}

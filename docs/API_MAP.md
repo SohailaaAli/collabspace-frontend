@@ -277,3 +277,20 @@ The Postman JSON and adjacent request descriptions were audited offline. The ava
 | GET /files, GET /files/:id, GET /files/:id/download, POST /files, DELETE /files/:id              | File list/detail IDs, name, project/task membership, upload outcomes, and download headers. Existing upload and binary API adapters remain; the manual download entry was removed until a project-scoped row can provide the ID.                                                                         |
 
 Workspace task creation and filtering now use project names from the verified list, with the existing My Tasks filter using the session identity. No project, member, team or file identifier needs to be typed for these workflows. Task mutations reconcile tasks, projects, teams and dashboard caches. Team creation invalidates teams, projects and dashboard.
+
+## Phase 5A chat and notifications
+
+No authorized session capture or saved Postman responses are available for either module. All requests were inspected offline. Verified project list rows supply the chat directory. Chat reads send per_page=20 to GET /projects/:id/messages and notification reads use GET /notifications with per_page=15 and optional status=unread. These reads recognize HTTP 204 as empty, explicit failure as an error and other successful bodies as unavailable until a decoder is verified. Active successful reads poll every 30 seconds in the foreground and stop when the view closes or an error occurs.
+
+Text sends use POST /projects/:id/messages with message only. The two documented bulk read routes are POST /projects/:id/messages/mark-read and POST /notifications/mark-all-read. Confirmed writes and unconfirmed successful HTTP responses trigger scoped invalidation. Ambiguous sends keep the draft and suppress the unchanged resend while it remains the last attempt. No optimistic history entries are inserted.
+
+| Contract needed                                                                                          | What it unlocks                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Populated project message list and thread reply examples                                                 | Stable message IDs, sender and author identity, timestamps, ordering, pagination and parent-child rendering                             |
+| Send/reply, PATCH /messages/:id and DELETE /messages/:id results                                         | Verified persistence and ID-based actions. Edit is documented for author or Administrator. Delete permissions still need confirmation.  |
+| Eligible project member and project-scoped uploaded-file summaries                                       | Mention IDs, attachment IDs and download mapping. The send contract accepts an existing file_attachment_id rather than a binary upload. |
+| Both unread-count endpoints                                                                              | Actual counts, including zero, exact value path and numeric type. The bell has no static unread indicator.                              |
+| Populated notification pages and PATCH /notifications/:uuid/read and DELETE /notifications/:uuid results | UUID, title/body, timestamps, read-state and supported link targets. No per-item action is exposed without verified rows.               |
+| Reverb configuration and private channel authorization                                                   | Host/path, client key, auth endpoint, actual channel and event names, reconnect and history reconciliation.                             |
+
+Direct messaging, team-specific chat channels and calls shown in Figma have no documented endpoints. Backend project membership and authorization remain authoritative for all roles.

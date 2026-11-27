@@ -513,3 +513,7 @@ Read-only MCP session f555e413-521c-4b46-b077-f7e740b83995 inspected UX, Design 
 ## Phase 4E.2 project workspace
 
 Read-only session de96b728-e3bc-4782-aed9-a004b622910c returned screenshots and design context for Overview 181:1158, Tasks 181:1418, Teams 181:1982 and Files 181:2367. The shared header follows the observed project identity, completion, schedule and tab layout. Overview uses card surfaces for the verified description and metrics. The chart, task ratios, roster cards and file metadata in the frames require independently verified data.
+
+## Phase 5A chat and notifications
+
+Read-only MCP session 905335c0-f791-4f2b-a901-9d06f293b525 supplied screenshots and context for chat nodes 126:2481, 127:745, 127:1403, 127:1654, 127:1135, 127:2532 and 127:1561, and notifications 209:6425. The implemented chat uses the verified side-by-side directory, header, message area and composer, stacked on mobile. The notification dialog uses the existing Navbar overlay pattern. Message bubbles, direct inbox, avatars, thread overlays, counts and notification rows require verified data or APIs before rendering.

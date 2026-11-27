@@ -111,3 +111,9 @@ Edge verified the shared header and all four project tabs in 24 desktop and mobi
 ## Phase 4E.3 core workspace
 
 Addressed cold project links beyond the first authorized list page, added searchable named project selection for task creation and filtering, removed standalone assignee and project file ID entry, and extended dependent query invalidation. The API map consolidates the remaining evidence required for project analytics, populated teams, member selection, assignment and file listing. No live calls were made.
+
+## Phase 5A chat and notifications
+
+Added lazy authenticated project chat, project search and name navigation, validated text sends and notification filtering and bulk read actions. Foreground polling replaces the unverified realtime configuration. Missing response schemas are tracked in the API map. Verification uses isolated transport only.
+
+Edge captured the project directory, empty conversation and empty notification overlay at 1440 and 390 pixels in English, Arabic and French. The audit found no page overflow, console errors or unexpected requests. Screenshots use isolated GET fixtures. Automated tests cover writes without calling the backend.

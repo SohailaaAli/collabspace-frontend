@@ -1,0 +1,4 @@
+.feed {
+  display: grid;
+  gap: 16px;
+}

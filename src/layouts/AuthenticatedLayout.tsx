@@ -4,10 +4,16 @@ import { useLocale } from '@/shared/locale';
 import { avatarSource } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/session-context';
 import { usePermission } from '@/features/authorization/usePermission';
-import { Button, Input, Modal, StateMessage } from '@/shared/ui';
+import { Button, Input, Modal } from '@/shared/ui';
+import { lazy, Suspense } from 'react';
 import { navigationLabels } from './Navbar';
 import { WorkspaceLayout } from './WorkspaceLayout';
 import styles from './layouts.module.css';
+
+const Notifications = lazy(async () => ({
+  default: (await import('@/features/notifications/Notifications'))
+    .Notifications,
+}));
 
 const destinations = [
   '/',
@@ -121,11 +127,9 @@ export function AuthenticatedLayout() {
           </aside>
         )}
         {panel === 'notifications' && (
-          <StateMessage
-            kind="empty"
-            title={t('notificationPending')}
-            description={t('notificationContract')}
-          />
+          <Suspense fallback={<p role="status">{t('working')}</p>}>
+            <Notifications />
+          </Suspense>
         )}
         {panel === 'account' && (
           <Button
