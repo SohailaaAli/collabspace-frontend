@@ -322,3 +322,13 @@ All three AI request examples send `query`; the request description says `prompt
 GET /api/v1/files now decodes the supplied Laravel `data.data` and `data.meta` response. The view uses documented project filtering and page navigation. Filename search filters the loaded page because the collection supplies no server-side file search parameter. Recent Files uses the latest dated entries from the first returned page. The adapter excludes storage paths, direct URLs and uploader emails.
 
 Uploads continue through documented multipart POST /files and invalidate file, project and dashboard queries. Download controls request the documented GET /files/:id/download as a blob through authenticated Axios. The save name comes from the display name and is sanitized. Live binary headers and real upload/download outcomes remain unverified.
+
+## Phase 6B profile and search evidence
+
+The collection documents multipart POST /auth/profile with optional name, job_title, years_of_experience, phone and avatar, and DELETE /auth/profile/avatar. The name is optional in the description and disabled in the saved form example. Uploads validate JPEG, PNG and WebP, 2 MiB and both decoded image dimensions up to 4000 pixels. After a write, authenticated GET /auth/me refreshes Navbar identity. The saved profile endpoints have no response samples, so writes and response handling still need an authorized live test.
+
+PUT /auth/password remains blocked. The saved body uses password and password_confirmation, while the request description requires new_password and new_password_confirmation. Obtain an accepted sanitized request and failure example, including whether changing passwords revokes the current session. The client stores no password and sends no password change request.
+
+The /auth/me user fields are reused. Populated stats and activity need sanitized evidence. The My Tasks and Files reads use their dedicated endpoints and render only payloads accepted by existing task or file decoders. A 204 is empty. Their populated endpoint-specific envelopes and pagination remain unverified.
+
+Search calls existing project and team search endpoints and filters the first authorized tasks and files result pages locally. Recent searches are stored in memory for the authenticated layout and clear when it unmounts. No global search endpoint is assumed.

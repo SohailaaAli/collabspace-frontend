@@ -1,4 +1,4 @@
-﻿import { createContext, useContext } from 'react';
+import { createContext, useContext } from 'react';
 import type { SignInValues, SignUpValues } from './schemas';
 
 import type { SessionProfile } from './profile';
@@ -14,6 +14,7 @@ export type SessionContextValue = {
   signUp: (values: SignUpValues) => Promise<void>;
   signOut: () => Promise<void>;
   retry: () => void;
+  refreshProfile?: () => Promise<void>;
 };
 
 export const SessionContext = createContext<SessionContextValue | null>(null);

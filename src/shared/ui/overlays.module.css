@@ -158,3 +158,7 @@
 .modal[data-wide] {
   inline-size: min(720px, calc(100% - 32px));
 }
+
+.modal[data-compact] {
+  inline-size: min(311px, calc(100% - 32px));
+}

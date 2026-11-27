@@ -541,3 +541,9 @@ The project timeline, team task ratios and member activity in Figma require dedi
 The same localhost fixtures were used for before and after browser captures at 1440 × 1024 and 390 × 844. The captures are in the ignored local project-audit folder. The standalone filter toolbar still differs from the compact Figma controls, and the creation dialog uses the fields supported by the existing API.
 
 The Phase 6A follow-up captured the current Reports empty panels and Ask AI draft composer at 1440 × 1024 and 390 × 844 in the ignored local phase6a-review folder. The report submission form and populated charts and conversation still differ from the rendered references because their contracts remain open.
+
+## Phase 6B visual evidence
+
+Retrieved rendered screenshots and design context for Profile Overview 214:8454, Settings 214:8536, My Tasks 214:8573, My Files 214:8743 and Search Overlay 225:10323 before editing. The profile views reuse a shared identity header, metric panels, tabs and the file grid. Settings uses grouped panels. The search dialog uses the 311 px recent-search panel width and adds an input, heading and result states around the reference content. It is centered for keyboard focus and mobile access. The authenticated Navbar remains present.
+
+Desktop and mobile captures used the same local fixtures in EN, AR and FR at 1440 × 1024 and 390 × 844. The empty task and file states, unavailable activity and metrics, editable avatar controls, and disabled password flow differ from the populated reference. No Figma mock account or metrics are shipped.

@@ -1,0 +1,158 @@
+.page {
+  display: grid;
+  gap: 40px;
+  padding-block-start: 32px;
+}
+.header,
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.identity h1,
+.identity p {
+  margin: 0 0 6px;
+}
+.identity h1 {
+  font-size: var(--font-size-h4);
+}
+.identity p,
+.identity a {
+  color: var(--color-field-muted);
+}
+.avatar > span {
+  inline-size: 92px;
+  block-size: 92px;
+  font-size: var(--font-size-h4);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  inline-size: min(100%, 640px);
+}
+.metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-block-size: 116px;
+}
+.metric img {
+  inline-size: 48px;
+}
+.metric strong {
+  display: block;
+  font-size: var(--font-size-h4);
+}
+.tabs {
+  display: flex;
+  gap: 28px;
+}
+.tabs a {
+  padding: 0 16px 12px;
+  text-decoration: none;
+  color: var(--color-secondary-400);
+}
+.tabs a[aria-current] {
+  color: var(--color-primary-700);
+  border-block-end: 2px solid var(--color-primary-500);
+}
+.overview {
+  max-inline-size: 48rem;
+  display: grid;
+  gap: 24px;
+}
+.page h2 {
+  font-size: var(--font-size-h6);
+  font-weight: var(--font-weight-medium);
+  margin: 0;
+}
+.settings,
+.groups {
+  display: grid;
+  gap: 24px;
+}
+.groups {
+  border: 0;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+}
+.group {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 20px;
+}
+.fields,
+.taskGroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.taskGroups {
+  align-items: start;
+}
+.taskCard {
+  padding: 0;
+  overflow: hidden;
+}
+.taskCard header,
+.taskCard li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+}
+.taskCard header {
+  background: var(--color-secondary-50);
+}
+.taskCard[data-done='true'] header {
+  background: var(--color-success-fill);
+  color: var(--color-success-ink);
+}
+.taskCard ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.taskCard li {
+  border-block-end: 1px solid var(--color-card-line);
+}
+@media (max-width: 700px) {
+  .group,
+  .fields,
+  .taskGroups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page {
+    gap: 24px;
+  }
+}
+
+.avatar {
+  position: relative;
+}
+.settingsIcon {
+  position: absolute;
+  inset-inline-end: -8px;
+  inset-block-end: -5px;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  background: var(--color-primary-50);
+}
+.metric img {
+  inline-size: auto;
+}
+
+button.settingsIcon {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}

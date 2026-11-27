@@ -9,9 +9,13 @@ import { createTeam, useTeamDirectory } from './api';
 import { TeamCard } from './TeamCard';
 import styles from './teams.module.css';
 
-export function TeamDirectory() {
+export function TeamDirectory({
+  initialSearch = '',
+}: {
+  initialSearch?: string;
+}) {
   const { t } = useLocale();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [page, setPage] = useState(1);
   const query = useTeamDirectory(search, page);
   const data = query.isError ? undefined : query.data;
@@ -57,7 +61,12 @@ export function TeamDirectory() {
           );
         }}
       >
-        <Input type="search" name="search" label={t('searchTeams')} />
+        <Input
+          type="search"
+          name="search"
+          defaultValue={search}
+          label={t('searchTeams')}
+        />
         <Button type="submit" variant="outline">
           {t('apply')}
         </Button>

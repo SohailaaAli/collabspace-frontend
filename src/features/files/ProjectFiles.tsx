@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { forbidden, resourceId } from '@/shared/api/resource';
@@ -117,7 +117,7 @@ export function ProjectFiles({ id }: { id?: number } = {}) {
             />
           )}
           {filtered.length > 0 ? (
-            <FileGrid rows={filtered} />
+            <FileGrid rows={filtered} anchors={id === undefined} />
           ) : (
             <ResourceFeedback query={{ ...query, data: 'empty' }} />
           )}
@@ -149,21 +149,35 @@ export function ProjectFiles({ id }: { id?: number } = {}) {
   );
 }
 
-function FileGrid({ rows }: { rows: FileRow[] }) {
+export function FileGrid({
+  rows,
+  anchors = false,
+}: {
+  rows: FileRow[];
+  anchors?: boolean;
+}) {
   return (
     <ul className={styles.grid}>
       {rows.map((file) => (
-        <FileEntry key={file.id} file={file} />
+        <FileEntry key={file.id} file={file} anchor={anchors} />
       ))}
     </ul>
   );
 }
 
-function FileEntry({ file }: { file: FileRow }) {
+function FileEntry({ file, anchor }: { file: FileRow; anchor: boolean }) {
   const { t, locale } = useLocale();
   const [state, setState] = useState<'idle' | 'pending' | 'denied' | 'failed'>(
     'idle',
   );
+  const target = useRef<HTMLLIElement>(null);
+  const anchorId = anchor ? 'file-' + file.id : undefined;
+  useEffect(() => {
+    if (anchorId && window.location.hash === '#' + anchorId) {
+      target.current?.scrollIntoView({ block: 'nearest' });
+      target.current?.focus({ preventScroll: true });
+    }
+  }, [anchorId]);
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeZone: 'UTC',
@@ -176,7 +190,12 @@ function FileEntry({ file }: { file: FileRow }) {
         ? sql
         : code;
   return (
-    <li className={styles.entry}>
+    <li
+      id={anchorId}
+      ref={target}
+      tabIndex={anchor ? -1 : undefined}
+      className={styles.entry}
+    >
       <img src={icon} alt="" />
       <div>
         <strong>

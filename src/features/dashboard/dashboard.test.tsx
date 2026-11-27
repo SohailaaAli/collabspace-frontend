@@ -1,4 +1,4 @@
-﻿import { setLocale } from '@/shared/locale';
+import { setLocale } from '@/shared/locale';
 import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -146,24 +146,27 @@ it('renders synthetic presentation data and filters the chart and team locally',
 
 function renderShell(signOut = vi.fn(async () => {})) {
   render(
-    <SessionContext
-      value={{
-        status: 'authenticated',
-        signOut,
-        signIn: vi.fn(),
-        signUp: vi.fn(),
-        retry: vi.fn(),
-      }}
-    >
-      <MemoryRouter>
-        <Routes>
-          <Route element={<AuthenticatedLayout />}>
-            <Route index element={<h1>Dashboard</h1>} />
-            <Route path="projects" element={<WorkspaceDestinationPage />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    </SessionContext>,
+    <QueryClientProvider client={queryClient}>
+      <SessionContext
+        value={{
+          status: 'authenticated',
+          signOut,
+          signIn: vi.fn(),
+          signUp: vi.fn(),
+          retry: vi.fn(),
+        }}
+      >
+        <MemoryRouter>
+          <Routes>
+            <Route element={<AuthenticatedLayout />}>
+              <Route index element={<h1>Dashboard</h1>} />
+              <Route path="projects" element={<WorkspaceDestinationPage />} />
+              <Route path="projects/45" element={<h1>Search destination</h1>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </SessionContext>
+    </QueryClientProvider>,
   );
   return signOut;
 }
@@ -186,16 +189,37 @@ it('marks the current route and navigates through the compact drawer', () => {
   );
 });
 
-it('keeps search local and routes account sign-out through the session provider', () => {
+it('opens a debounced project result by keyboard and keeps session sign-out', async () => {
+  const get = vi.spyOn(apiClient, 'get').mockImplementation(async (url) =>
+    url === '/api/v1/projects'
+      ? {
+          status: 200,
+          data: {
+            success: true,
+            data: { data: [{ id: 45, name: 'Search example' }] },
+          },
+        }
+      : { status: 204 },
+  );
   const signOut = renderShell();
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-  const search = screen.getByRole('dialog', { name: 'Search navigation' });
-  fireEvent.change(within(search).getByRole('searchbox'), {
-    target: { value: 'zzzz' },
+  const search = screen.getByRole('dialog', { name: 'Search' });
+  const input = await within(search).findByRole('searchbox');
+  fireEvent.change(input, { target: { value: 'Search example' } });
+  expect(get).not.toHaveBeenCalled();
+  const result = await within(search).findByRole('link', {
+    name: 'Search example',
   });
-  expect(within(search).getByRole('status')).toHaveTextContent(
-    'No matching workspace pages.',
-  );
+  fireEvent.keyDown(input, { key: 'ArrowDown' });
+  expect(result).toHaveFocus();
+  fireEvent.keyDown(result, { key: 'Enter' });
+  expect(
+    await screen.findByRole('heading', { name: 'Search destination' }),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(
+    await screen.findByRole('button', { name: 'Remove search Search example' }),
+  ).toBeVisible();
   fireEvent.click(within(search).getByRole('button', { name: 'Close dialog' }));
   fireEvent.click(screen.getByRole('button', { name: 'Account' }));
   fireEvent.click(
@@ -206,7 +230,6 @@ it('keeps search local and routes account sign-out through the session provider'
   );
   expect(signOut).toHaveBeenCalledOnce();
 });
-
 it('switches the Navbar language with the dropdown without opening Account', () => {
   renderShell();
   const summary = document.querySelector('header details summary');

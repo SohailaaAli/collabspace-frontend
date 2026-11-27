@@ -34,13 +34,19 @@ const tones = {
   Critical: 'danger',
 } as const;
 
-export function Tasks({ projectId }: { projectId?: number }) {
+export function Tasks({
+  projectId,
+  initialTask,
+}: {
+  projectId?: number;
+  initialTask?: number;
+}) {
   const { t, locale } = useLocale();
   const { profile } = useSession();
   const [filters, setFilters] = useState<TaskFilters>({});
   const [search, setSearch] = useState('');
   const [createFor, setCreateFor] = useState<TaskStatus>();
-  const [detail, setDetail] = useState<number>();
+  const [detail, setDetail] = useState<number | undefined>(initialTask);
   const [operation, setOperation] = useState<'edit' | 'attach'>();
   const drag = useRef<Task | undefined>(undefined);
   const [target, setTarget] = useState<TaskStatus>();

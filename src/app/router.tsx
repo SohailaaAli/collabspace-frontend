@@ -102,6 +102,17 @@ export const router = createBrowserRouter([
               Component: (await import('@/pages/TeamsPage')).TeamsPage,
             }),
           },
+          ...[
+            'profile',
+            'profile/settings',
+            'profile/tasks',
+            'profile/files',
+          ].map((path) => ({
+            path,
+            lazy: async () => ({
+              Component: (await import('@/features/profile/Profile')).Profile,
+            }),
+          })),
           ...['chats', 'chats/:projectId'].map((path) => ({
             path,
             lazy: async () => ({

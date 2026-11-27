@@ -154,6 +154,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await authenticate(() => registerAccount(values), remember);
   }
 
+  async function refreshProfile() {
+    const current = token.current;
+    const session = activeRequest.current;
+    if (!current) return;
+    const identity = await verifySession(current, session?.signal);
+    if (!identity) throw new Error('Profile refresh returned no identity');
+    if (
+      current === token.current &&
+      session === activeRequest.current &&
+      !session?.signal.aborted
+    ) {
+      setProfile(identity);
+    }
+  }
+
   async function signOut() {
     const previous = token.current;
     becomeGuest();
@@ -176,6 +191,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signOut,
+        refreshProfile,
         retry: () => {
           void restore();
         },
