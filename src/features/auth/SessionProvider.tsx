@@ -159,7 +159,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const session = activeRequest.current;
     if (!current) return;
     const identity = await verifySession(current, session?.signal);
-    if (!identity) throw new Error('Profile refresh returned no identity');
     if (
       current === token.current &&
       session === activeRequest.current &&

@@ -144,3 +144,25 @@
   border-radius: var(--radius-pill);
   margin-inline-start: 0;
 }
+
+.filterDisclosure summary {
+  cursor: pointer;
+  color: var(--color-field-muted);
+  width: fit-content;
+}
+.filterDisclosure[open] summary {
+  margin-block-end: 12px;
+}
+.views {
+  align-items: center;
+}
+.weekArrow {
+  font-size: 22px;
+  line-height: 1;
+}
+.weekArrow:dir(rtl) {
+  transform: scaleX(-1);
+}
+.week th {
+  font-size: var(--font-size-small-caption);
+}

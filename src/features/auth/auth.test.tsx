@@ -1,4 +1,4 @@
-﻿import '@testing-library/jest-dom/vitest';
+import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   cleanup,
@@ -101,6 +101,26 @@ function renderRoutes(path = '/') {
   );
 }
 
+const identityResponse = {
+  success: true,
+  message: '',
+  data: {
+    user: {
+      id: 7,
+      name: 'Example Operator',
+      email: 'person@example.test',
+      avatar_url: null,
+      roles: ['Team Member'],
+      permissions: [],
+      status: 'active',
+    },
+    stats: null,
+    recent_activities: [],
+    teams: [],
+    projects: [],
+  },
+};
+
 async function fillSignIn() {
   await screen.findByRole('heading', { name: 'Sign In' });
   fireEvent.change(screen.getByLabelText('Email'), {
@@ -194,8 +214,10 @@ it('redirects guests, validates before requests and explains pending controls', 
   expect(
     await screen.findByText('Enter a valid email address.'),
   ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Sign With Google' }));
-  expect(screen.getByRole('status')).toHaveTextContent('pending verification');
+  expect(
+    screen.getByRole('button', { name: 'Sign With Google' }),
+  ).toBeDisabled();
+  expect(screen.getByRole('status')).toHaveTextContent('currently unavailable');
   expect(requests).not.toHaveBeenCalled();
 });
 
@@ -245,7 +267,7 @@ it('verifies login before storing the token, logs out and clears user queries', 
     expect(config.headers.get('Authorization')).toBe(
       'Bearer ' + syntheticToken,
     );
-    return { status: 200, data: {} };
+    return { status: 200, data: path.endsWith('/me') ? identityResponse : {} };
   });
   renderRoutes('/sign-in');
   await fillSignIn();
@@ -272,7 +294,7 @@ it('restores a tab session, redirects away from public auth, and invalidates it 
     expect(config.headers.get('Authorization')).toBe(
       'Bearer ' + syntheticToken,
     );
-    return { status: path.endsWith('/me') ? 200 : 401, data: {} };
+    return { status: path.endsWith('/me') ? 200 : 401, data: identityResponse };
   });
   renderRoutes('/sign-up');
   await screen.findByRole('heading', { name: 'Private workspace' });
@@ -290,7 +312,9 @@ it('restores a tab session, redirects away from public auth, and invalidates it 
 it('retains the remembered token while an offline restore is retryable', async () => {
   localStorage.setItem(sessionStorageKey, syntheticToken);
   let available = false;
-  useAdapter(() => (available ? { status: 200, data: {} } : undefined));
+  useAdapter(() =>
+    available ? { status: 200, data: identityResponse } : undefined,
+  );
   renderRoutes();
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Unable to verify your session.',
@@ -327,4 +351,19 @@ it('reports invalid credentials without storing a token', async () => {
     'email or password was not accepted',
   );
   expect(sessionStorage.getItem(sessionStorageKey)).toBeNull();
+});
+
+it('keeps protected routes closed when the saved token returns an invalid identity', async () => {
+  localStorage.setItem(sessionStorageKey, syntheticToken);
+  useAdapter(() => ({
+    status: 200,
+    data: { success: true, data: { user: {} } },
+  }));
+  renderRoutes();
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Unable to verify your session.',
+  );
+  expect(
+    screen.queryByRole('heading', { name: 'Private workspace' }),
+  ).toBeNull();
 });

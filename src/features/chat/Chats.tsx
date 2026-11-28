@@ -7,6 +7,7 @@ import { Link, useParams } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import send from '@/assets/dashboard/send.svg';
+import searchIcon from '@/assets/search.svg';
 import { useProjects, useProjectSummary } from '@/features/projects/api';
 import { forbidden, recoverable, resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
@@ -38,13 +39,15 @@ export function Chats() {
     <div className={styles.layout}>
       <Card className={styles.directory}>
         <h1>{t('Chats')}</h1>
-        <h2>{t('projectChats')}</h2>
+
         <Input
           type="search"
+          startIcon={<img src={searchIcon} alt="" />}
           label={t('searchProjects')}
           value={search}
           onChange={(event) => setSearch(event.currentTarget.value)}
         />
+        <h2>{t('projectChats')}</h2>
         {rows?.length ? (
           <nav aria-label={t('projectChats')}>
             {rows.map((project) => (

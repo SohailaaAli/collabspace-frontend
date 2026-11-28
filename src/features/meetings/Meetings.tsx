@@ -91,37 +91,40 @@ export function Meetings() {
           }
         />
       </header>
-      <form
-        className={styles.filters}
-        onSubmit={(event) => {
-          event.preventDefault();
-          setPage(1);
-          const data = new FormData(event.currentTarget);
-          setFilters({
-            project: resourceId.safeParse(data.get('project_id')).data,
-            period: meetingPeriod.safeParse(data.get('period')).data,
-          });
-        }}
-      >
-        <ProjectPicker />
-        <Select name="period" label={t('meetingPeriod')}>
-          <option value="">{t('allMeetings')}</option>
-          {meetingPeriods.map((period) => (
-            <option key={period} value={period}>
-              {t(
-                period === 'today'
-                  ? 'meetingsToday'
-                  : period === 'past'
-                    ? 'meetingsPast'
-                    : 'meetingsUpcoming',
-              )}
-            </option>
-          ))}
-        </Select>
-        <Button type="submit" variant="outline">
-          {t('apply')}
-        </Button>
-      </form>
+      <details className={styles.filterDisclosure}>
+        <summary>{t('taskFilters')}</summary>{' '}
+        <form
+          className={styles.filters}
+          onSubmit={(event) => {
+            event.preventDefault();
+            setPage(1);
+            const data = new FormData(event.currentTarget);
+            setFilters({
+              project: resourceId.safeParse(data.get('project_id')).data,
+              period: meetingPeriod.safeParse(data.get('period')).data,
+            });
+          }}
+        >
+          <ProjectPicker />
+          <Select variant="compact" name="period" label={t('meetingPeriod')}>
+            <option value="">{t('allMeetings')}</option>
+            {meetingPeriods.map((period) => (
+              <option key={period} value={period}>
+                {t(
+                  period === 'today'
+                    ? 'meetingsToday'
+                    : period === 'past'
+                      ? 'meetingsPast'
+                      : 'meetingsUpcoming',
+                )}
+              </option>
+            ))}
+          </Select>
+          <Button type="submit" variant="outline">
+            {t('apply')}
+          </Button>
+        </form>
+      </details>
       {query.isSuccess ? (
         <>
           <div className={styles.views}>
@@ -278,14 +281,28 @@ function WeekGrid({
   return (
     <>
       <nav className={styles.views} aria-label={t('meetingCalendar')}>
-        <Button variant="outline" onClick={() => setOffset(offset - 1)}>
-          {t('previous')}
+        <Button
+          variant="secondary"
+          iconOnly
+          aria-label={t('previous')}
+          onClick={() => setOffset(offset - 1)}
+        >
+          <span className={styles.weekArrow} aria-hidden="true">
+            &lsaquo;
+          </span>
         </Button>
         <strong>
           {formatDay(days[0], locale)} – {formatDay(days[6], locale)}
         </strong>
-        <Button variant="outline" onClick={() => setOffset(offset + 1)}>
-          {t('next')}
+        <Button
+          variant="secondary"
+          iconOnly
+          aria-label={t('next')}
+          onClick={() => setOffset(offset + 1)}
+        >
+          <span className={styles.weekArrow} aria-hidden="true">
+            &rsaquo;
+          </span>
         </Button>
         <Button variant="outline" onClick={() => setOffset(0)}>
           {t('calendarThisWeek')}

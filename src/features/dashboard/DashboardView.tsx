@@ -621,12 +621,11 @@ export function DashboardView({
 function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
   const { t, locale } = useLocale();
   const sections = [
-    ['activeProjects', data.active_projects, '/projects'],
-    ['Tasks', data.tasks, '/tasks'],
-    ['projectTeams', data.teams, '/teams'],
-    ['recentFiles', data.recent_files, '/files'],
-    ['upcoming', data.upcoming_meetings, '/meetings'],
-    ['recentActivity', data.recent_activity, undefined],
+    ['activeProjects', data.active_projects, '/projects', styles.middle],
+    ['recentFiles', data.recent_files, '/files', styles.middle],
+    ['Tasks', data.tasks, '/tasks', styles.bottom],
+    ['projectTeams', data.teams, '/teams', styles.bottom],
+    ['upcoming', data.upcoming_meetings, '/meetings', styles.bottom],
   ] as const;
   const timeline = data.project_overview ?? {};
   const points = timelinePoints.safeParse(timeline.data);
@@ -710,8 +709,8 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             </p>
           </Panel>
         )}
-        {sections.map(([title, items, to]) => (
-          <Panel key={title} title={t(title)} to={to} className={styles.middle}>
+        {sections.map(([title, items, to, slot]) => (
+          <Panel key={title} title={t(title)} to={to} className={slot}>
             <p className={styles.empty}>
               {items === undefined
                 ? t('fieldsPending')
@@ -723,9 +722,26 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             </p>
           </Panel>
         ))}
-        <Panel title={t('askAI')} className={styles.middle}>
-          <Link to="/ask-ai">{t('askAI')}</Link>
+        <Panel title={t('askAI')} className={styles.assistant}>
+          <img className={styles.washStart} src={assistantWashStart} alt="" />
+          <img className={styles.washEnd} src={assistantWashEnd} alt="" />
+          <div className={styles.assistantIntro}>
+            <img src={assistant} alt="" />
+            <p>{t('askPrompt')}</p>
+          </div>
+          <Link className={styles.prompt} to="/ask-ai">
+            {t('askAI')} <img src={send} alt="" />
+          </Link>
         </Panel>
+        {data.recent_activity !== undefined && (
+          <Panel title={t('recentActivity')} className={styles.liveActivity}>
+            <p className={styles.empty}>
+              {data.recent_activity?.items?.length
+                ? t('partialItems')
+                : t('noEntries')}
+            </p>
+          </Panel>
+        )}
       </div>
     </>
   );

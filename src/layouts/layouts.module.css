@@ -305,3 +305,21 @@
     font-size: 1rem;
   }
 }
+
+@media (min-width: 1200px) {
+  .navbar {
+    flex-wrap: nowrap;
+  }
+  .navigation {
+    min-inline-size: 0;
+  }
+  .actions {
+    flex: 0 0 auto;
+  }
+  .navbar:has(.navigation a[href='/admin/users']) .navigation {
+    gap: 8px;
+  }
+  .navbar:has(.navigation a[href='/admin/users']) .search {
+    inline-size: 160px;
+  }
+}

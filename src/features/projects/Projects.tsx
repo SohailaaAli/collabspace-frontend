@@ -108,7 +108,12 @@ export function Projects() {
           type="search"
           defaultValue={search}
         />
-        <Select label={t('status')} name="status" defaultValue={status}>
+        <Select
+          variant="compact"
+          label={t('status')}
+          name="status"
+          defaultValue={status}
+        >
           <option value="">{t('allStatuses')}</option>
           {statuses.map((value) => (
             <option key={value} value={value}>
@@ -116,7 +121,12 @@ export function Projects() {
             </option>
           ))}
         </Select>
-        <Select label={t('priority')} name="priority" defaultValue={priority}>
+        <Select
+          variant="compact"
+          label={t('priority')}
+          name="priority"
+          defaultValue={priority}
+        >
           <option value="">{t('allPriorities')}</option>
           {priorities.map((value) => (
             <option key={value} value={value}>

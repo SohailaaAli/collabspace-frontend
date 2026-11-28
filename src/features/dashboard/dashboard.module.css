@@ -433,3 +433,13 @@
 .adminAction {
   margin-block: 24px 0;
 }
+
+.liveActivity {
+  grid-column: 1 / -1;
+}
+
+.metric > h2 {
+  margin: 0;
+  font-size: var(--font-size-h6);
+  font-weight: var(--font-weight-medium);
+}

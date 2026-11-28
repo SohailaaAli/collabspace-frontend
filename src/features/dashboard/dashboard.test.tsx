@@ -83,7 +83,7 @@ it('requests the documented endpoint, shows loading, and withholds unknown paylo
   });
   resolveResponse({ status: 200, data: { arbitrary: 'unverified' } });
   expect(
-    await screen.findByText('Dashboard data is awaiting a verified contract.'),
+    await screen.findByText('Dashboard data is temporarily unavailable.'),
   ).toBeInTheDocument();
   expect(screen.queryByText('unverified')).toBeNull();
 });

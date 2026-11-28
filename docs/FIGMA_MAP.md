@@ -555,3 +555,7 @@ Retrieved rendered screenshots and design context for Projects 114:1915, Overvie
 The file grid uses the Figma PDF glyph, constrained code and SQL icons, compact spacing and wrapping. Task boards preserve the four-lane structure and compact headers. The Create Task panel uses the 720 px reference width and full-width action. The project search/selection is one combobox, and selection controls reuse the shared field styling with a styled browser picker where supported. At desktop widths screenshots were compared at 1440 × 1024. The isolated Create Task frame was compared using its 720 px panel width within the full browser screenshot.
 
 The Overview timeline and team task ratios still need populated backend evidence. Task create renders the documented fields and authorized assignee selection. Figma guest invitations, start date and embedded files are absent from the verified create contract. Existing task move controls, file search and pagination remain visible as functional differences.
+
+## Release visual pass
+
+Inspected rendered Dashboard 285:12895, Projects 114:1915, Project Overview 181:1158, Tasks 107:11473, Chats 126:2481, Meetings 114:2597, Reports 104:2653 and Profile 214:8454. Applied the Dashboard card order and assistant treatment, compact Projects filters, Chat directory styling and a less crowded Meetings toolbar. KPI definitions, unsupported populated panels, direct chat, profile statistics and endpoint-specific reports still prevent full populated parity.

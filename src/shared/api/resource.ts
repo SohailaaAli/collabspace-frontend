@@ -1,4 +1,4 @@
-﻿import { isAxiosError } from 'axios';
+import { isAxiosError } from 'axios';
 import { z } from 'zod';
 import { apiClient } from './client';
 
@@ -21,8 +21,6 @@ export async function readResource(
   const parsed = envelope.safeParse(data);
   if (parsed.success && !parsed.data.success)
     throw new Error('Request rejected');
-  if (import.meta.env.DEV && import.meta.env.MODE !== 'test' && status !== 204)
-    console.debug('Resource response has no verified decoder.', path, status);
   return status === 204 ? ('empty' as const) : ('unmapped' as const);
 }
 

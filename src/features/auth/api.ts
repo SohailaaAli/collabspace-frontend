@@ -38,16 +38,9 @@ export async function verifySession(token: string, signal?: AbortSignal) {
   });
   const profile = profileSchema.safeParse(response.data);
   if (profile.success) return profile.data.data;
-  if (
-    !response.data ||
-    typeof response.data !== 'object' ||
-    Array.isArray(response.data) ||
-    ('success' in response.data && response.data.success !== true)
-  ) {
-    throw new AuthContractError(
-      'The server returned an unrecognized profile response.',
-    );
-  }
+  throw new AuthContractError(
+    'The server returned an unrecognized profile response.',
+  );
 }
 
 export async function revokeSession(token: string): Promise<void> {

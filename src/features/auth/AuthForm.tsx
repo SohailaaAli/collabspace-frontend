@@ -1,4 +1,4 @@
-﻿import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Link } from 'react-router';
 import { useForm, useWatch } from 'react-hook-form';
 import dividerStart from '@/assets/auth-divider-start.svg';
@@ -27,7 +27,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const { t } = useLocale();
   const creating = mode === 'sign-up';
   const { signIn, signUp, notice } = useSession();
-  const [pending, setPending] = useState<'google'>();
+
   const pendingId = useId();
   const {
     register,
@@ -110,9 +110,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         <Button
           variant="provider"
           fullWidth
-          aria-expanded={!!pending}
-          aria-controls={pendingId}
-          onClick={() => setPending(pending ? undefined : 'google')}
+          disabled
+          aria-describedby={pendingId}
+
           startIcon={<img src={google} alt="" />}
         >
           {t('google')}
@@ -173,8 +173,8 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             </Link>
           )}
         </div>
-        <div id={pendingId} role="status" hidden={!pending}>
-          {pending ? t('googlePending') : null}
+        <div id={pendingId} role="status">
+          {t('googlePending')}
         </div>
         {alert && (
           <p className={styles.notice} role="alert">

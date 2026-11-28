@@ -147,3 +147,9 @@ Added authenticated Profile, Settings, My Tasks and My Files routes and replaced
 ## Final Project, Tasks and Files correction
 
 Added project roster-based task assignment and Administrator-scoped team member addition. Consolidated project picking, styled the shared selection surfaces, compacted the task board and fixed file icon bounds and MIME mapping. The verified Postman requests were checked offline. No authorized live assignment result or populated project roster response was available.
+
+## Final release sprint
+
+Added the deployment manifest, SPA fallback and README. Hardened session validation, localized route and unavailable states, and removed adapter debug output. Existing contract-dependent features remain limited to verified requests and payloads. No production deployment, organizer disclosure submission, or live backend mutation was performed.
+
+The isolated browser release matrix loaded eight routes for Administrator/EN desktop, Project Manager/FR mobile and Team Member/AR mobile. Captures confirmed 72 px desktop Navbar height, localized direction, Administrator-only admin navigation, and no page-level horizontal overflow or browser errors. The test suite passed 84 tests across 15 files. Vite built 422 modules and copied the SPA rewrite into dist.

@@ -1,4 +1,9 @@
-import { createBrowserRouter } from 'react-router';
+import {
+  createBrowserRouter,
+  isRouteErrorResponse,
+  Link,
+  useRouteError,
+} from 'react-router';
 import { useLocale } from '@/shared/locale';
 import { GuestOnly, RequireSession } from '@/features/auth/RouteGuards';
 import { RequirePermission } from '@/features/authorization/Access';
@@ -6,6 +11,18 @@ import { RequirePermission } from '@/features/authorization/Access';
 function RouteLoading() {
   const { t } = useLocale();
   return <p role="status">{t('working')}</p>;
+}
+
+function RouteFailure() {
+  const { t } = useLocale();
+  const error = useRouteError();
+  const missing = isRouteErrorResponse(error) && error.status === 404;
+  return (
+    <main>
+      <h1>{t(missing ? 'routeNotFound' : 'routeLoadFailed')}</h1>
+      <Link to="/">{t('backDashboard')}</Link>
+    </main>
+  );
 }
 
 export const router = createBrowserRouter([
@@ -21,6 +38,7 @@ export const router = createBrowserRouter([
     : []),
   {
     element: <GuestOnly />,
+    errorElement: <RouteFailure />,
     HydrateFallback: RouteLoading,
     children: [
       {
@@ -46,6 +64,7 @@ export const router = createBrowserRouter([
   },
   {
     element: <RequireSession />,
+    errorElement: <RouteFailure />,
     HydrateFallback: RouteLoading,
     children: [
       {
