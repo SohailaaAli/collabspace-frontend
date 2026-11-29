@@ -130,3 +130,26 @@
   max-inline-size: 40px;
   max-block-size: 40px;
 }
+
+.entry > .entryActions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  max-inline-size: 100%;
+}
+.entry:has(.entryActions > :nth-child(2)) {
+  flex-wrap: wrap;
+}
+.entryActions button {
+  min-block-size: 32px;
+  font-size: var(--font-size-small-caption);
+}
+.preview {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 65dvh;
+  object-fit: contain;
+  margin-inline: auto;
+}

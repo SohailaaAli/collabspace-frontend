@@ -88,7 +88,7 @@ export function AuthenticatedLayout() {
       <Outlet />
       <Modal
         open={!!panel}
-        compact={panel === 'search'}
+        compact={panel === 'search' || panel === 'notifications'}
         placement={panel === 'navigation' ? 'start' : 'center'}
         title={t(panel ? titles[panel] : 'workspace')}
         onClose={() => setPanel(undefined)}

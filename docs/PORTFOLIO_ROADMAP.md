@@ -27,3 +27,9 @@ Provide an explicitly authorized isolated origin and disposable Administrator, P
 5. Repeat after sign-out and reload. Keep only sanitized endpoint-specific responses, relative paths, methods, HTTP status, role and resource relationship. Strip tokens, cookies, account details and private storage URLs.
 
 Until these captures are available, keep populated project-team mapping and runtime authorization marked partial. Do not infer association from the project list teams array.
+
+## P1.2 follow-up evidence
+
+- Notifications needs populated, empty and denied list cases, the exact unread count envelope, stable item IDs, read timestamps and read/delete outcomes. Accept only after a fixture-backed read, mark-read and delete test validates both the feed and count.
+- Chat needs nested reply and attachment examples, scoped 403 cases and ambiguous send readbacks. Validate thread display and sender permissions without assuming a nested DTO or retrying an uncertain write.
+- Files needs isolated uploader and non-uploader checks, successful and forbidden DELETE readbacks, and actual binary headers and MIME values for representative previews. Verify cache refresh, absence of stale rows and denial behavior. Retain strict raster preview and avoid direct storage URLs.

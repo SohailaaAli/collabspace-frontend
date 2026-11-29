@@ -64,3 +64,13 @@ Added project metadata editing for the Administrator/Project Manager client affo
 Added adapter and integration cases for invalid input, Administrator and Project Manager update and refetch, same-tick duplicate submissions, and a hidden edit action for Team Members. Existing tests cover task rollback and workspace role gates. Production staging remains unverified.
 
 Local Chromium fixture smoke verified project edit, one write per submit pair and reload for Administrator and Project Manager. Team Member had no edit action. The local harness and audit remain ignored. All 88 unit and integration tests passed, along with lint, strict typecheck, format and production build.
+
+## P1.2 results
+
+Inspected rendered Chat 126:2481, 127:745 and 127:1403, Notifications 209:6425, and project and standalone Files 181:2367 and 139:1219 before editing. The existing project chat directory and file card structure remain. The notification panel now uses the compact reference width, while populated layout parity depends on the unavailable item contract.
+
+Chat rejects mismatched page metadata, follows the latest history only when appropriate, resets scroll on loaded page changes and retains controlled polling. The submitted message captures its reply target, and duplicate detection distinguishes identical drafts sent to different threads. Existing text, reply, edit, delete and bulk read transports remain in place.
+
+Files uses the authenticated blob endpoint for both downloads and previews. Previews are limited to bounded PNG, JPEG and WebP responses displayed as images from revocable object URLs. SVG and other media have no preview. Deletion is confirmed in the UI, limited to rows with an explicit uploader matching the authenticated user, and refreshes file, project and dashboard queries. This is a conservative client affordance and the backend remains authoritative.
+
+The offline collection contains no saved notification list or count payloads, no populated nested chat parent or attachment examples, and no role-specific file deletion evidence. Keep the current verified notification filter and bulk mark-read behavior. Live writes were not exercised.

@@ -1,16 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { SessionContext } from '@/features/auth/session-context';
 import { Link } from 'react-router';
 import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { forbidden, resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
-import { Button, Input } from '@/shared/ui';
+import { Button, Input, Modal } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import pdf from './pdf.svg';
 import code from '@/assets/dashboard/file-code.png';
 import sql from '@/assets/dashboard/file-sql.png';
 import download from './download.svg';
-import { downloadFile, uploadProjectFile, useFiles } from './api';
+import {
+  deleteFile,
+  downloadFile,
+  previewTypes,
+  readImagePreview,
+  maxUploadBytes,
+  uploadProjectFile,
+  useFiles,
+} from './api';
 import type { FileRow } from './api';
 import styles from './files.module.css';
 
@@ -119,7 +128,7 @@ export function ProjectFiles({ id }: { id?: number } = {}) {
             </div>
           </div>
           {filtered.length > 0 ? (
-            <FileGrid rows={filtered} anchors={id === undefined} />
+            <FileGrid rows={filtered} anchors={id === undefined} manage />
           ) : (
             <ResourceFeedback query={{ ...query, data: 'empty' }} />
           )}
@@ -154,25 +163,41 @@ export function ProjectFiles({ id }: { id?: number } = {}) {
 export function FileGrid({
   rows,
   anchors = false,
+  manage = false,
 }: {
   rows: FileRow[];
   anchors?: boolean;
+  manage?: boolean;
 }) {
   return (
     <ul className={styles.grid}>
       {rows.map((file) => (
-        <FileEntry key={file.id} file={file} anchor={anchors} />
+        <FileEntry key={file.id} file={file} anchor={anchors} manage={manage} />
       ))}
     </ul>
   );
 }
 
-function FileEntry({ file, anchor }: { file: FileRow; anchor: boolean }) {
+function FileEntry({
+  file,
+  anchor,
+  manage,
+}: {
+  file: FileRow;
+  anchor: boolean;
+  manage: boolean;
+}) {
   const { t, locale } = useLocale();
   const [state, setState] = useState<'idle' | 'pending' | 'denied' | 'failed'>(
     'idle',
   );
   const target = useRef<HTMLLIElement>(null);
+  const [preview, setPreview] = useState(false);
+  const session = useContext(SessionContext);
+  const owner =
+    session?.status === 'authenticated' &&
+    file.uploader &&
+    String(session.profile?.user.id) === String(file.uploader.id);
   const anchorId = anchor ? 'file-' + file.id : undefined;
   useEffect(() => {
     if (anchorId && window.location.hash === '#' + anchorId) {
@@ -249,22 +274,91 @@ function FileEntry({ file, anchor }: { file: FileRow; anchor: boolean }) {
           </small>
         )}
       </div>
-      <Button
-        variant="outline"
-        disabled={state === 'pending'}
-        aria-label={t('downloadFile') + ' ' + file.name}
-        onClick={async () => {
-          setState('pending');
-          try {
-            await downloadFile(file.id, file.name);
-            setState('idle');
-          } catch (error) {
-            setState(forbidden(error) ? 'denied' : 'failed');
-          }
-        }}
-      >
-        <img src={download} alt="" />
-      </Button>
+      <div className={styles.entryActions}>
+        {previewTypes.includes(mime) && file.file_size <= maxUploadBytes && (
+          <Button
+            variant="outline"
+            onClick={() => setPreview(true)}
+            aria-label={t('previewFile') + ' ' + file.name}
+          >
+            {t('previewFile')}
+          </Button>
+        )}
+        {owner && manage && (
+          <ResourceMutation
+            title={t('deleteFile')}
+            destructive
+            fields={<bdi>{file.name}</bdi>}
+            invalidate={[['files'], ['projects'], ['dashboard']]}
+            action={() => deleteFile(file.id)}
+          />
+        )}
+        <Button
+          variant="outline"
+          disabled={state === 'pending'}
+          aria-label={t('downloadFile') + ' ' + file.name}
+          onClick={async () => {
+            setState('pending');
+            try {
+              await downloadFile(file.id, file.name);
+              setState('idle');
+            } catch (error) {
+              setState(forbidden(error) ? 'denied' : 'failed');
+            }
+          }}
+        >
+          <img src={download} alt="" />
+        </Button>
+      </div>
+      {preview && (
+        <ImagePreview file={file} onClose={() => setPreview(false)} />
+      )}
     </li>
+  );
+}
+
+function ImagePreview({
+  file,
+  onClose,
+}: {
+  file: FileRow;
+  onClose: () => void;
+}) {
+  const { t } = useLocale();
+  const [url, setUrl] = useState<string>();
+  const [failure, setFailure] = useState<'accessDenied' | 'loadFailed'>();
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
+    void readImagePreview(file.id, controller.signal)
+      .then((blob) => {
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setFailure(forbidden(error) ? 'accessDenied' : 'loadFailed');
+      });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [file.id]);
+  return (
+    <Modal open title={t('previewFile')} onClose={onClose}>
+      {failure ? (
+        <p role="alert">{t(failure)}</p>
+      ) : url ? (
+        <img
+          className={styles.preview}
+          src={url}
+          alt={file.name}
+          onError={() => setFailure('loadFailed')}
+        />
+      ) : (
+        <p role="status">{t('working')}</p>
+      )}
+    </Modal>
   );
 }

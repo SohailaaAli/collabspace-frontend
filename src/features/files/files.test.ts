@@ -1,5 +1,6 @@
-import { expect, it } from 'vitest';
-import { parseFilePage } from './api';
+import { afterEach, expect, it, vi } from 'vitest';
+import { apiClient } from '@/shared/api/client';
+import { deleteFile, parseFilePage, readImagePreview } from './api';
 
 const file = {
   id: 71,
@@ -46,4 +47,36 @@ it('rejects rows outside the requested project and invalid metadata', () => {
   expect(() =>
     parseFilePage({ ...payload, data: { ...payload.data, meta: {} } }),
   ).toThrow();
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+it('requests a preview only through the authenticated binary endpoint and rejects active content', async () => {
+  const get = vi
+    .spyOn(apiClient, 'get')
+    .mockResolvedValueOnce({
+      data: new Blob(['fixture'], { type: 'image/png' }),
+      headers: {},
+    })
+    .mockResolvedValueOnce({
+      data: new Blob(['fixture'], { type: 'image/svg+xml' }),
+      headers: {},
+    });
+  const { signal } = new AbortController();
+  await expect(readImagePreview(71, signal)).resolves.toMatchObject({
+    type: 'image/png',
+  });
+  expect(get).toHaveBeenNthCalledWith(1, '/api/v1/files/71/download', {
+    responseType: 'blob',
+    signal,
+  });
+  await expect(readImagePreview(71)).rejects.toThrow('Unsupported preview');
+});
+
+it('uses only the documented file deletion endpoint', async () => {
+  const remove = vi
+    .spyOn(apiClient, 'delete')
+    .mockResolvedValue({ status: 204 });
+  await expect(deleteFile(71)).resolves.toBe('confirmed');
+  expect(remove).toHaveBeenCalledExactlyOnceWith('/api/v1/files/71');
 });

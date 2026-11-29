@@ -72,10 +72,10 @@ export async function deleteFile(fileId: number) {
   );
 }
 
-export async function downloadFile(fileId: number, name: string) {
+async function readFileBlob(fileId: number, signal?: AbortSignal) {
   const { data, headers } = await apiClient.get<Blob>(
     '/api/v1/files/' + id.parse(fileId) + '/download',
-    { responseType: 'blob' },
+    { responseType: 'blob', signal },
   );
   if (!(data instanceof Blob)) throw new Error('Expected a binary file');
   const disposition = String(headers['content-disposition'] ?? '');
@@ -84,6 +84,20 @@ export async function downloadFile(fileId: number, name: string) {
     /(?:json|text\/html)/i.test(data.type)
   )
     throw new Error('Unexpected download response');
+  return data;
+}
+
+export const previewTypes = ['image/png', 'image/jpeg', 'image/webp'];
+
+export async function readImagePreview(fileId: number, signal?: AbortSignal) {
+  const blob = await readFileBlob(fileId, signal);
+  if (!previewTypes.includes(blob.type) || blob.size > maxUploadBytes)
+    throw new Error('Unsupported preview');
+  return blob;
+}
+
+export async function downloadFile(fileId: number, name: string) {
+  const data = await readFileBlob(fileId);
   const safeName = name.replace(/[\\/:*?"<>|\p{Cc}\p{Cf}]/gu, '_').trim();
   const url = URL.createObjectURL(data);
   const link = document.createElement('a');

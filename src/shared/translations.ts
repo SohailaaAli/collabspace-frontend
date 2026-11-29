@@ -1,5 +1,6 @@
 export const translations = {
   en: {
+    previewFile: 'Preview',
     selectPriority: 'Select priority',
     selectStatus: 'Select status',
     selectTeam: 'Select team',
@@ -313,6 +314,7 @@ export const translations = {
     routeNotFound: 'Page not found.',
   },
   ar: {
+    previewFile: '\u0645\u0639\u0627\u064a\u0646\u0629',
     editProject:
       '\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0634\u0631\u0648\u0639',
     selectPriority: 'اختر الأولوية',
@@ -619,6 +621,7 @@ export const translations = {
     routeNotFound: 'الصفحة غير موجودة.',
   },
   fr: {
+    previewFile: 'Aperçu',
     editProject: 'Modifier le projet',
     selectPriority: 'Sélectionner une priorité',
     selectStatus: 'Sélectionner un statut',
