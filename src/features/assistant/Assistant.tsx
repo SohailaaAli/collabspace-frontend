@@ -17,7 +17,10 @@ export function Assistant() {
   const [draft, setDraft] = useState('');
   const composer = useRef<HTMLTextAreaElement>(null);
   const scope = useId();
-  const [projectScope, setProjectScope] = useState(false);
+  const [mode, setMode] = useState<
+    'workspace' | 'project' | 'workspace-after-project'
+  >('workspace');
+  const projectScope = mode === 'project';
   return (
     <section className={styles.assistant} aria-labelledby="assistant-title">
       <h1 id="assistant-title">{t('aiTitle')}</h1>
@@ -46,7 +49,9 @@ export function Assistant() {
             variant="outline"
             aria-expanded={projectScope}
             aria-controls={scope}
-            onClick={() => setProjectScope((value) => !value)}
+            onClick={() =>
+              setMode(projectScope ? 'workspace-after-project' : 'project')
+            }
           >
             {t('aiProjectScope')}
           </Button>
@@ -55,7 +60,7 @@ export function Assistant() {
           </Button>
         </div>
         <div id={scope} hidden={!projectScope}>
-          {projectScope && <ProjectPicker required />}
+          {mode !== 'workspace' && <ProjectPicker />}
         </div>
       </form>
       <div className={styles.suggestions}>
@@ -63,8 +68,9 @@ export function Assistant() {
           <Button
             key={key}
             variant="outline"
+            disabled={!!draft.trim()}
             onClick={() => {
-              setDraft(t(key));
+              setDraft((value) => (value.trim() ? value : t(key)));
               composer.current?.focus();
             }}
           >

@@ -74,3 +74,11 @@ Chat rejects mismatched page metadata, follows the latest history only when appr
 Files uses the authenticated blob endpoint for both downloads and previews. Previews are limited to bounded PNG, JPEG and WebP responses displayed as images from revocable object URLs. SVG and other media have no preview. Deletion is confirmed in the UI, limited to rows with an explicit uploader matching the authenticated user, and refreshes file, project and dashboard queries. This is a conservative client affordance and the backend remains authoritative.
 
 The offline collection contains no saved notification list or count payloads, no populated nested chat parent or attachment examples, and no role-specific file deletion evidence. Keep the current verified notification filter and bulk mark-read behavior. Live writes were not exercised.
+
+## P1.3 results
+
+Reviewed rendered Meetings calendar, Join, Add Meeting, Reports, Ask AI and Conversation frames. The weekly grid now positions events by minute and duration, partitions overlaps into columns and keeps date math stable across month/year and DST boundaries. Compact overlap cards use ellipsis and open existing details. The wider schedule dialog uses the reference panel width and the documented fields. Returned dates and times remain civil wall-clock values because the API does not identify a timezone.
+
+Member productivity is now a separate scope. Denied or invalid IDs issue no report requests and authorized URLs load only that member report. Workspace report states still distinguish an empty response from an unavailable payload. No chart values or zeros are inferred.
+
+Ask AI retains an unsent question and the project selection when switching scopes. Suggestions do not overwrite a draft. Submission and conversation history remain unavailable because the saved query/prompt examples conflict and no response is verified.

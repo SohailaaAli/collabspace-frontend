@@ -33,3 +33,9 @@ Until these captures are available, keep populated project-team mapping and runt
 - Notifications needs populated, empty and denied list cases, the exact unread count envelope, stable item IDs, read timestamps and read/delete outcomes. Accept only after a fixture-backed read, mark-read and delete test validates both the feed and count.
 - Chat needs nested reply and attachment examples, scoped 403 cases and ambiguous send readbacks. Validate thread display and sender permissions without assuming a nested DTO or retrying an uncertain write.
 - Files needs isolated uploader and non-uploader checks, successful and forbidden DELETE readbacks, and actual binary headers and MIME values for representative previews. Verify cache refresh, absence of stale rows and denial behavior. Retain strict raster preview and avoid direct storage URLs.
+
+## P1.3 follow-up evidence
+
+- Meetings requires accepted participant and attendance write examples, populated detail and summary reads, and timezone/DST and overnight semantics. Confirm the summary input field and obtain action-item IDs plus an idempotency or conversion readback contract before enabling task creation.
+- Reports requires populated and empty endpoint-specific responses, explicit zero handling, units, period definitions and documented filter parameters. Validate role scoping and chart accessibility with those fixtures.
+- Ask AI requires accepted workspace and project request examples, safe answer and error envelopes, limits, and retry semantics after uncertain sends. Preserve draft-only behavior until then and avoid assuming persistent conversations.
