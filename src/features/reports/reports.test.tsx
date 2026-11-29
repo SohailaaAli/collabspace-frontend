@@ -33,17 +33,7 @@ function openReports(path: string, allowed: boolean) {
 it('keeps a denied member report distinct from the personal report', async () => {
   openReports('/reports?member=42', false);
   expect(screen.getByText('Access denied.')).toBeVisible();
-  await screen.findAllByText('Report data is currently unavailable.');
-  expect(
-    vi
-      .mocked(readResource)
-      .mock.calls.map(([path]) => path)
-      .sort(),
-  ).toEqual([
-    '/api/v1/reports/projects',
-    '/api/v1/reports/tasks',
-    '/api/v1/reports/teams',
-  ]);
+  expect(readResource).not.toHaveBeenCalled();
 });
 
 it('loads the authorized member endpoint and does not interpret unknown values', async () => {
@@ -54,7 +44,7 @@ it('loads the authorized member endpoint and does not interpret unknown values',
   await waitFor(() =>
     expect(
       screen.getAllByText('Report data is currently unavailable.'),
-    ).toHaveLength(6),
+    ).toHaveLength(1),
   );
   expect(readResource).toHaveBeenCalledWith(
     '/api/v1/reports/users/42',
