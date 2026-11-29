@@ -60,9 +60,11 @@ export function useMessages(id: number, page = 1) {
         z.object({ success: z.literal(false) }).safeParse(result.data).success
       )
         throw new Error('Request rejected');
-      return schema.safeParse(result.data).success
-        ? decodeMessages(result.data, id)
-        : 'unmapped';
+      if (!schema.safeParse(result.data).success) return 'unmapped';
+      const decoded = decodeMessages(result.data, id);
+      if (decoded.meta.current_page !== page)
+        throw new Error('Unexpected message page');
+      return decoded;
     },
   });
 }

@@ -91,16 +91,30 @@ function Conversation({ projectId }: { projectId: number }) {
       : undefined;
   const viewport = useRef<HTMLDivElement>(null);
   const followLatest = useRef(true);
+  const shownPage = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (viewport.current && followLatest.current && page === 1)
-      viewport.current.scrollTop = viewport.current.scrollHeight;
+    const node = viewport.current;
+    if (!node || !history) return;
+    if (shownPage.current !== page) {
+      node.scrollTop = page === 1 ? node.scrollHeight : 0;
+      shownPage.current = page;
+      followLatest.current = page === 1;
+    } else if (followLatest.current && page === 1) {
+      node.scrollTop = node.scrollHeight;
+    }
   }, [history, page]);
   const [draft, setDraft] = useState('');
   const submitted = useRef(false);
+  const formatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+  const number = new Intl.NumberFormat(locale);
   const client = useQueryClient();
   const queryKey = ['chat', projectId] as const;
   const mutation = useMutation({
-    mutationFn: (message: string) => sendMessage(projectId, message, reply?.id),
+    mutationFn: (payload: { text: string; parent?: number }) =>
+      sendMessage(projectId, payload.text, payload.parent),
     onSuccess: async (result) => {
       if (result === 'confirmed') {
         setDraft('');
@@ -118,7 +132,10 @@ function Conversation({ projectId }: { projectId: number }) {
   const text = draft.trim();
   const uncertain =
     mutation.data === 'unconfirmed' || recoverable(mutation.error);
-  const duplicate = uncertain && mutation.variables === text;
+  const duplicate =
+    uncertain &&
+    mutation.variables?.text === text &&
+    mutation.variables?.parent === reply?.id;
   const canWrite = messages.isSuccess && !!project.data && !project.isError;
   const validation =
     isAxiosError(mutation.error) && mutation.error.response?.status === 422;
@@ -172,10 +189,7 @@ function Conversation({ projectId }: { projectId: number }) {
                   <small>
                     <bdi>{message.sender.name}</bdi> ·{' '}
                     <time dateTime={message.created_at}>
-                      {new Intl.DateTimeFormat(locale, {
-                        dateStyle: 'short',
-                        timeStyle: 'short',
-                      }).format(new Date(message.created_at))}
+                      {formatter.format(new Date(message.created_at))}
                     </time>
                   </small>
                   <p dir="auto">{message.message}</p>
@@ -184,15 +198,14 @@ function Conversation({ projectId }: { projectId: number }) {
                     {own
                       ? t('messageReaders') +
                         ' ' +
-                        new Intl.NumberFormat(locale).format(
-                          message.readers_count,
-                        )
+                        number.format(message.readers_count)
                       : t(message.is_read_by_me ? 'messageRead' : 'unreadOnly')}
                   </small>
                   {canWrite && (
                     <div className={styles.messageActions}>
                       <Button
                         variant="outline"
+                        disabled={mutation.isPending}
                         onClick={() => setReply(message)}
                       >
                         {t('messageReply')}
@@ -268,7 +281,11 @@ function Conversation({ projectId }: { projectId: number }) {
       {reply && (
         <div className={styles.messageActions}>
           <bdi>{reply.message}</bdi>
-          <Button variant="outline" onClick={() => setReply(undefined)}>
+          <Button
+            variant="outline"
+            disabled={mutation.isPending}
+            onClick={() => setReply(undefined)}
+          >
             {t('close')}
           </Button>
         </div>
@@ -280,7 +297,7 @@ function Conversation({ projectId }: { projectId: number }) {
             event.preventDefault();
             if (!text || duplicate || submitted.current) return;
             submitted.current = true;
-            mutation.mutate(text);
+            mutation.mutate({ text, parent: reply?.id });
           }}
         >
           <Input

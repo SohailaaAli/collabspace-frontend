@@ -169,3 +169,49 @@ it('filters the notification request and invalidates after confirmed mark-all', 
     expect.objectContaining({ params: { per_page: 15, status: 'unread' } }),
   );
 });
+
+it('permits the same reply text in a different thread after an unconfirmed send', async () => {
+  const data = [1, 2].map((id) => ({
+    id,
+    project_id: 45,
+    message: 'Parent ' + id,
+    sender: { id: 10, name: 'Example sender', avatar_url: null },
+    is_edited: false,
+    is_read_by_me: true,
+    readers_count: 0,
+    created_at: '2026-11-27T14:05:52+00:00',
+  }));
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) => ({
+    status: 200,
+    data: path.endsWith('/projects')
+      ? projectList
+      : {
+          success: true,
+          data: { data, meta: { current_page: 1, last_page: 1 } },
+        },
+  }));
+  const post = vi
+    .spyOn(apiClient, 'post')
+    .mockResolvedValue({ status: 200, data: {} });
+  renderChat();
+  const replies = await screen.findAllByRole('button', { name: 'Reply' });
+  fireEvent.click(replies[0]);
+  const draft = screen.getByLabelText('Write a message');
+  fireEvent.change(draft, { target: { value: 'Acknowledged' } });
+  const send = screen.getByRole('button', { name: 'Send message' });
+  fireEvent.click(send);
+  await screen.findByText(translations.en.unconfirmed);
+  expect(send).toBeDisabled();
+  fireEvent.click(replies[1]);
+  expect(send).toBeEnabled();
+  fireEvent.click(send);
+  await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+  expect(post).toHaveBeenNthCalledWith(1, '/api/v1/projects/45/messages', {
+    message: 'Acknowledged',
+    parent_id: 1,
+  });
+  expect(post).toHaveBeenNthCalledWith(2, '/api/v1/projects/45/messages', {
+    message: 'Acknowledged',
+    parent_id: 2,
+  });
+});
