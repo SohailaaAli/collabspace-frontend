@@ -166,3 +166,52 @@
 .week th {
   font-size: var(--font-size-small-caption);
 }
+
+.week {
+  --hour-height: 7rem;
+}
+.week td {
+  block-size: var(--hour-height);
+  position: relative;
+}
+.positioning {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  overflow: visible;
+}
+.positioned {
+  position: absolute;
+  z-index: 1;
+  padding: 2px;
+  min-block-size: 24px;
+}
+.positioned .compact {
+  block-size: 100%;
+  margin: 0;
+  padding: 5px 7px;
+  overflow: auto;
+  gap: 2px;
+}
+.week thead {
+  z-index: 2;
+}
+
+.positioned .compact {
+  overflow: hidden;
+}
+.positioned .title,
+.positioned .compact > small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.positioned .title {
+  font-size: var(--font-size-body-small);
+}
+.positioned[data-narrow] .avatars {
+  display: none;
+}
+.positioned[data-narrow] .title {
+  font-size: var(--font-size-small-caption);
+}

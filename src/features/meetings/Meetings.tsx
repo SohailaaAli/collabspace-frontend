@@ -1,3 +1,4 @@
+import { calendarWeek, positionMeetings } from './calendar';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/shared/ui';
 import { avatarSource } from '@/features/auth/profile';
@@ -53,6 +54,8 @@ export function Meetings() {
         <h1>{t('Meetings')}</h1>
         <ResourceMutation
           title={t('addMeeting')}
+          submitLabel={t('addMeeting')}
+          wide
           action={scheduleMeeting}
           invalidate={invalidations}
           validationMessage={t('meetingValidation')}
@@ -236,14 +239,7 @@ function dateKey(date: Date) {
     String(date.getDate()).padStart(2, '0'),
   ].join('-');
 }
-function shifted(date: Date, days: number) {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate() + days,
-    12,
-  );
-}
+
 function WeekGrid({
   rows,
   select,
@@ -255,10 +251,7 @@ function WeekGrid({
   const [offset, setOffset] = useState(0);
   const now = new Date();
   const today = dateKey(now);
-  const monday = shifted(now, -((now.getDay() + 6) % 7) + offset * 7);
-  const days = Array.from({ length: 7 }, (_, index) =>
-    dateKey(shifted(monday, index)),
-  );
+  const days = calendarWeek(today, offset);
   const time = new Intl.DateTimeFormat(locale, {
     hour: 'numeric',
     minute: '2-digit',
@@ -285,20 +278,20 @@ function WeekGrid({
           variant="secondary"
           iconOnly
           aria-label={t('previous')}
-          onClick={() => setOffset(offset - 1)}
+          onClick={() => setOffset((value) => value - 1)}
         >
           <span className={styles.weekArrow} aria-hidden="true">
             &lsaquo;
           </span>
         </Button>
-        <strong>
+        <strong aria-live="polite">
           {formatDay(days[0], locale)} – {formatDay(days[6], locale)}
         </strong>
         <Button
           variant="secondary"
           iconOnly
           aria-label={t('next')}
-          onClick={() => setOffset(offset + 1)}
+          onClick={() => setOffset((value) => value + 1)}
         >
           <span className={styles.weekArrow} aria-hidden="true">
             &rsaquo;
@@ -338,21 +331,37 @@ function WeekGrid({
                 </th>
                 {days.map((day) => (
                   <td key={day} data-today={day === today || undefined}>
-                    {rows
-                      .filter(
-                        (row) =>
-                          row.meeting_date === day &&
-                          Number(row.start_time.slice(0, 2)) === hour,
-                      )
-                      .sort((a, b) => a.start_time.localeCompare(b.start_time))
-                      .map((row) => (
-                        <WeekMeeting
-                          key={row.id}
-                          row={row}
-                          select={select}
-                          time={time}
-                        />
-                      ))}
+                    {hour === 0 && (
+                      <div className={styles.positioning}>
+                        {positionMeetings(rows, day).map(
+                          ({ row, start, end, lane, width }) => (
+                            <div
+                              className={styles.positioned}
+                              data-narrow={width > 1 || undefined}
+                              key={row.id}
+                              style={{
+                                insetBlockStart:
+                                  'calc(var(--hour-height) * ' +
+                                  start / 60 +
+                                  ')',
+                                blockSize:
+                                  'calc(var(--hour-height) * ' +
+                                  (end - start) / 60 +
+                                  ')',
+                                insetInlineStart: (100 * lane) / width + '%',
+                                inlineSize: 100 / width + '%',
+                              }}
+                            >
+                              <WeekMeeting
+                                row={row}
+                                select={select}
+                                time={time}
+                              />
+                            </div>
+                          ),
+                        )}
+                      </div>
+                    )}
                   </td>
                 ))}
               </tr>

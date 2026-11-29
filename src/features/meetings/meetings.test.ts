@@ -1,3 +1,4 @@
+import { calendarWeek, positionMeetings } from './calendar';
 import { afterEach, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/client';
 import {
@@ -97,4 +98,45 @@ it.each([
   form.set(key, value);
   await expect(scheduleMeeting(form)).rejects.toThrow();
   expect(post).not.toHaveBeenCalled();
+});
+
+it('navigates civil weeks across year and daylight-saving boundaries', () => {
+  expect(calendarWeek('2026-01-01', 0)).toEqual([
+    '2025-12-29',
+    '2025-12-30',
+    '2025-12-31',
+    '2026-01-01',
+    '2026-01-02',
+    '2026-01-03',
+    '2026-01-04',
+  ]);
+  expect(calendarWeek('2026-03-29', 1)[0]).toBe('2026-03-30');
+});
+
+it('positions overlapping appointments in separate lanes and caps cards at midnight', () => {
+  const day = '2026-11-27';
+  const rows = [
+    { id: 1, start_time: '10:15:00', end_time: '11:00:00' },
+    { id: 2, start_time: '10:30:00', end_time: '11:15:00' },
+    { id: 3, start_time: '23:55:00', end_time: '23:59:00' },
+  ].map((row) => ({
+    ...row,
+    title: 'Meeting',
+    status: 'Scheduled',
+    meeting_date: day,
+    participants_count: 0,
+  }));
+  expect(
+    positionMeetings(rows, day).map(({ start, end, lane, width }) => [
+      start,
+      end,
+      lane,
+      width,
+    ]),
+  ).toEqual([
+    [615, 660, 0, 2],
+    [630, 675, 1, 2],
+    [1435, 1440, 0, 1],
+  ]);
+  expect(positionMeetings(rows, '2026-11-28')).toEqual([]);
 });
