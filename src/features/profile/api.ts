@@ -13,7 +13,7 @@ const profileFields = z.object({
 });
 const allowedImages = ['image/jpeg', 'image/png', 'image/webp'];
 
-async function validateAvatar(file: File) {
+export async function validateAvatar(file: File) {
   z.number()
     .positive()
     .max(2 * 1024 * 1024)

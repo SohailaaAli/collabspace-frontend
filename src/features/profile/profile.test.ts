@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/client';
-import { updateProfile } from './api';
+import { removeAvatar, updateProfile } from './api';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -63,4 +63,14 @@ it('rejects disallowed avatar type, size and dimensions before any request', asy
     updateProfile(fields(new File(['x'], 'avatar.png', { type: 'image/png' }))),
   ).rejects.toThrow();
   expect(post).not.toHaveBeenCalled();
+});
+
+it('uses the dedicated avatar removal endpoint and propagates a rejection', async () => {
+  const remove = vi
+    .spyOn(apiClient, 'delete')
+    .mockResolvedValueOnce({ status: 204 })
+    .mockResolvedValueOnce({ status: 200, data: { success: false } });
+  await expect(removeAvatar()).resolves.toBe('confirmed');
+  await expect(removeAvatar()).rejects.toThrow('Request rejected');
+  expect(remove).toHaveBeenCalledWith('/api/v1/auth/profile/avatar');
 });

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Link, NavLink, useLocation } from 'react-router';
@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { avatarSource } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/session-context';
 import { FileGrid } from '@/features/files/ProjectFiles';
-import { forbidden } from '@/shared/api/resource';
+import { forbidden, recoverable } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
 import { Avatar, Button, Card, Input } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
@@ -14,7 +14,13 @@ import projectIcon from './completed.svg';
 import settingsIcon from './profile-gear.svg';
 import editIcon from './profile-edit.svg';
 import calendarIcon from './hours.svg';
-import { removeAvatar, updateProfile, useMyFiles, useMyTasks } from './api';
+import {
+  removeAvatar,
+  updateProfile,
+  useMyFiles,
+  useMyTasks,
+  validateAvatar,
+} from './api';
 import styles from './profile.module.css';
 
 const named = z.object({ id: z.number().int().positive(), name: z.string() });
@@ -99,7 +105,7 @@ export function Profile() {
         )}
       </header>
       {settings ? (
-        <ProfileSettings avatarInput={avatarInput} />
+        <ProfileSettings key={user.id} avatarInput={avatarInput} />
       ) : (
         <>
           <nav className={styles.tabs} aria-label={t('profileTitle')}>
@@ -185,24 +191,51 @@ function ProfileSettings({
   const { t } = useLocale();
   const { profile, refreshProfile } = useSession();
   const user = profile!.user;
+  const [avatar, setAvatar] = useState<File>();
+  const [preview, setPreview] = useState<{ file: File; url?: string }>();
+  useEffect(() => {
+    if (!avatar) return;
+    let active = true;
+    let url: string | undefined;
+    void validateAvatar(avatar).then(
+      () => {
+        if (!active) return;
+        url = URL.createObjectURL(avatar);
+        setPreview({ file: avatar, url });
+      },
+      () => {
+        if (active) setPreview({ file: avatar });
+      },
+    );
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [avatar]);
+  const currentPreview =
+    avatar && preview?.file === avatar ? preview : undefined;
+  const invalidAvatar = !!currentPreview && !currentPreview.url;
+  const refresh = useMutation({ mutationFn: async () => refreshProfile?.() });
   const mutation = useMutation({
-    mutationFn: async (data: FormData | null) => {
-      const outcome = data ? await updateProfile(data) : await removeAvatar();
-      await refreshProfile?.();
+    mutationFn: (data: FormData | null) =>
+      data ? updateProfile(data) : removeAvatar(),
+    onSuccess: () => {
       if (avatarInput.current) avatarInput.current.value = '';
-      return outcome;
+      setAvatar(undefined);
+      refresh.mutate();
     },
   });
+  const busy = mutation.isPending || refresh.isPending;
   return (
     <div className={styles.settings}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (!mutation.isPending)
+          if (!busy && (!avatar || currentPreview?.url))
             mutation.mutate(new FormData(event.currentTarget));
         }}
       >
-        <fieldset disabled={mutation.isPending} className={styles.groups}>
+        <fieldset disabled={busy} className={styles.groups}>
           <div className={styles.group}>
             <h2>{t('profilePersonal')}</h2>
             <Card className={styles.fields}>
@@ -230,14 +263,36 @@ function ProfileSettings({
                 value={String(user.status ?? '')}
                 readOnly
               />
-              <Input
-                label={t('profileAvatar')}
+              <input
                 ref={avatarInput}
                 name="avatar"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                hint={t('profileAvatarLimits')}
+                hidden
+                onChange={(event) => setAvatar(event.currentTarget.files?.[0])}
               />
+              {avatar && (
+                <div>
+                  <bdi>{avatar.name}</bdi>
+                  {invalidAvatar && (
+                    <p role="alert">{t('profileAvatarLimits')}</p>
+                  )}
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      if (avatarInput.current) avatarInput.current.value = '';
+                      setAvatar(undefined);
+                    }}
+                  >
+                    {t('profileClearAvatarSelection')}
+                  </Button>
+                </div>
+              )}
+              {currentPreview?.url && (
+                <div className={styles.avatar}>
+                  <Avatar name={user.name} src={currentPreview.url} />
+                </div>
+              )}
               {user.avatar_url && (
                 <Button variant="outline" onClick={() => mutation.mutate(null)}>
                   {t('profileRemoveAvatar')}
@@ -263,8 +318,12 @@ function ProfileSettings({
               />
             </Card>
           </div>
-          <Button type="submit" fullWidth>
-            {t(mutation.isPending ? 'working' : 'profileSave')}
+          <Button
+            type="submit"
+            fullWidth
+            disabled={!!avatar && !currentPreview?.url}
+          >
+            {t(busy ? 'working' : 'profileSave')}
           </Button>
         </fieldset>
       </form>
@@ -288,6 +347,16 @@ function ProfileSettings({
           )}
         </p>
       )}
+      {refresh.isError && (
+        <div>
+          <p role="alert">{t('profileRefreshFailed')}</p>
+          {recoverable(refresh.error) && (
+            <Button variant="outline" onClick={() => refresh.mutate()}>
+              {t('retry')}
+            </Button>
+          )}
+        </div>
+      )}
       <section>
         <h2>{t('profilePassword')}</h2>
         <p>{t('profileUnavailable')}</p>
@@ -299,7 +368,7 @@ function ProfileSettings({
 function MyTasks() {
   const { t, locale } = useLocale();
   const query = useMyTasks();
-  const tasks = query.data?.tasks ?? [];
+  const tasks = query.isError ? [] : (query.data?.tasks ?? []);
   const number = new Intl.NumberFormat(locale);
   return (
     <div className={styles.taskGroups}>
@@ -345,7 +414,7 @@ function MyTasks() {
 
 function MyFiles() {
   const query = useMyFiles();
-  const rows = query.data?.rows ?? [];
+  const rows = query.isError ? [] : (query.data?.rows ?? []);
   return rows.length ? (
     <FileGrid rows={rows} />
   ) : (
