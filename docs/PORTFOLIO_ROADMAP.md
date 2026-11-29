@@ -39,3 +39,10 @@ Until these captures are available, keep populated project-team mapping and runt
 - Meetings requires accepted participant and attendance write examples, populated detail and summary reads, and timezone/DST and overnight semantics. Confirm the summary input field and obtain action-item IDs plus an idempotency or conversion readback contract before enabling task creation.
 - Reports requires populated and empty endpoint-specific responses, explicit zero handling, units, period definitions and documented filter parameters. Validate role scoping and chart accessibility with those fixtures.
 - Ask AI requires accepted workspace and project request examples, safe answer and error envelopes, limits, and retry semantics after uncertain sends. Preserve draft-only behavior until then and avoid assuming persistent conversations.
+
+## Portfolio P1.4 follow-up
+
+- Validate a sanitized populated `GET /api/v1/auth/me` response for profile metric definitions, recent activity and join date. Acceptance requires rendering returned zero values and distinguishing absent values.
+- Obtain sanitized populated and empty responses for `/api/v1/auth/profile/tasks` and `/api/v1/auth/profile/files`, including response metadata and supported filters. Acceptance requires endpoint-specific validation and evidence-backed navigation between pages.
+- Resolve `password` and `password_confirmation` versus `new_password` and `new_password_confirmation` with an approved backend specification or isolated authorized test. Acceptance requires confirmed success and validation response contracts before enabling the form.
+- Recheck populated Profile and Search states when backend evidence is available. The app's shared Search overlay includes a composer, result sections and source scope text in addition to the Figma recent-search list.

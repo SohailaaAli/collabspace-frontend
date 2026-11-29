@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useProjectOptions } from '@/features/projects/api';
 import { useTeamDirectory } from '@/features/teams/api';
@@ -88,7 +88,6 @@ export function GlobalSearch({ recent, onRecent, onClose }: Props) {
 
 function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
   const { t, locale } = useLocale();
-  const navigate = useNavigate();
   const projects = useProjectOptions(query);
   const teams = useTeamDirectory(query);
   const files = useFiles();
@@ -102,27 +101,27 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
   const groups = [
     {
       label: t('Projects'),
-      rows: (projects.data ?? []).map((item) => ({
+      rows: (projects.isError ? [] : (projects.data ?? [])).map((item) => ({
         name: item.name,
         to: '/projects/' + item.id,
       })),
     },
     {
       label: t('projectTeams'),
-      rows: (teams.data?.data ?? []).map((item) => ({
+      rows: (teams.isError ? [] : (teams.data?.data ?? [])).map((item) => ({
         name: item.name,
         to: '/teams?search=' + encodeURIComponent(item.name),
       })),
     },
     {
       label: t('Tasks'),
-      rows: (tasks.data?.tasks ?? [])
+      rows: (tasks.isError ? [] : (tasks.data?.tasks ?? []))
         .filter((item) => matches(item.name))
         .map((item) => ({ name: item.name, to: '/tasks?task=' + item.id })),
     },
     {
       label: t('projectFiles'),
-      rows: (files.data?.data ?? [])
+      rows: (files.isError ? [] : (files.data?.data ?? []))
         .filter((item) => matches(item.name))
         .map((item) => ({ name: item.name, to: '/files#file-' + item.id })),
     },
@@ -136,30 +135,23 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
   return (
     <div
       onKeyDown={(event) => {
-        if (
-          event.key !== 'ArrowDown' &&
-          event.key !== 'ArrowUp' &&
-          event.key !== 'Enter'
-        )
-          return;
+        if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return;
         const links = Array.from(event.currentTarget.querySelectorAll('a'));
         const focused = links.indexOf(
           document.activeElement as HTMLAnchorElement,
         );
         if (!links.length || focused < 0) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+          return;
         event.preventDefault();
         if (event.key === 'Enter') {
-          onChoose();
-          void navigate(
-            links[focused].pathname +
-              links[focused].search +
-              links[focused].hash,
-          );
-        } else
-          links[
-            (focused + (event.key === 'ArrowDown' ? 1 : links.length - 1)) %
-              links.length
-          ].focus();
+          links[focused].click();
+          return;
+        }
+        links[
+          (focused + (event.key === 'ArrowDown' ? 1 : links.length - 1)) %
+            links.length
+        ].focus();
       }}
     >
       <p className={styles.scope}>{t('searchScope')}</p>
@@ -182,9 +174,11 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
             </section>
           ),
       )}
-      {!pending && !groups.some((group) => group.rows.length) && (
-        <p role="status">{t('noMatch')}</p>
-      )}
+      {!pending &&
+        !incomplete &&
+        !groups.some((group) => group.rows.length) && (
+          <p role="status">{t('noMatch')}</p>
+        )}
     </div>
   );
 }

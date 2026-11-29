@@ -145,11 +145,26 @@ it('renders synthetic presentation data and filters the chart and team locally',
 });
 
 function renderShell(signOut = vi.fn(async () => {})) {
-  render(
+  const shell = (id: number) => (
     <QueryClientProvider client={queryClient}>
       <SessionContext
         value={{
           status: 'authenticated',
+          profile: {
+            user: {
+              id,
+              name: 'Example Operator',
+              email: 'operator@example.test',
+              avatar_url: null,
+              roles: [],
+              permissions: [],
+              status: null,
+            },
+            stats: {},
+            teams: [],
+            projects: [],
+            recent_activities: [],
+          },
           signOut,
           signIn: vi.fn(),
           signUp: vi.fn(),
@@ -166,9 +181,10 @@ function renderShell(signOut = vi.fn(async () => {})) {
           </Routes>
         </MemoryRouter>
       </SessionContext>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return signOut;
+  const { rerender } = render(shell(7));
+  return { signOut, switchUser: () => rerender(shell(8)) };
 }
 
 it('marks the current route and navigates through the compact drawer', () => {
@@ -201,7 +217,7 @@ it('opens a debounced project result by keyboard and keeps session sign-out', as
         }
       : { status: 204 },
   );
-  const signOut = renderShell();
+  const { signOut, switchUser } = renderShell();
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   const search = screen.getByRole('dialog', { name: 'Search' });
   const input = await within(search).findByRole('searchbox');
@@ -220,6 +236,11 @@ it('opens a debounced project result by keyboard and keeps session sign-out', as
   expect(
     await screen.findByRole('button', { name: 'Remove search Search example' }),
   ).toBeVisible();
+  switchUser();
+  await within(search).findByRole('searchbox');
+  expect(
+    screen.queryByRole('button', { name: 'Remove search Search example' }),
+  ).toBeNull();
   fireEvent.click(within(search).getByRole('button', { name: 'Close dialog' }));
   fireEvent.click(screen.getByRole('button', { name: 'Account' }));
   fireEvent.click(

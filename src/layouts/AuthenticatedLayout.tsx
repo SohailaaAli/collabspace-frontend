@@ -54,7 +54,13 @@ export function AuthenticatedLayout() {
     : workspaceItems;
   const location = useLocation();
   const [panel, setPanel] = useState<Panel>();
-  const [recent, setRecent] = useState<string[]>([]);
+  const userId = profile?.user.id;
+  const [history, setHistory] = useState<{
+    userId: typeof userId;
+    terms: string[];
+  }>();
+  const recent =
+    userId !== undefined && history?.userId === userId ? history.terms : [];
   const active =
     items.find(
       (item) =>
@@ -96,8 +102,11 @@ export function AuthenticatedLayout() {
         {panel === 'search' && (
           <Suspense fallback={<p role="status">{t('working')}</p>}>
             <GlobalSearch
+              key={userId}
               recent={recent}
-              onRecent={setRecent}
+              onRecent={(terms) => {
+                if (userId !== undefined) setHistory({ userId, terms });
+              }}
               onClose={() => setPanel(undefined)}
             />
           </Suspense>

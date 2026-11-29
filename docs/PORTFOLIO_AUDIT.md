@@ -82,3 +82,11 @@ Reviewed rendered Meetings calendar, Join, Add Meeting, Reports, Ask AI and Conv
 Member productivity is now a separate scope. Denied or invalid IDs issue no report requests and authorized URLs load only that member report. Workspace report states still distinguish an empty response from an unavailable payload. No chart values or zeros are inferred.
 
 Ask AI retains an unsent question and the project selection when switching scopes. Suggestions do not overwrite a draft. Submission and conversation history remain unavailable because the saved query/prompt examples conflict and no response is verified.
+
+## Portfolio P1.4 evidence
+
+- Profile Settings separates the save or removal response from the subsequent identity refresh. A recoverable refresh error offers a read-only retry. Avatar previews are available only after image validation and are revoked when replaced, cleared, saved, or unmounted.
+- My Tasks and My Files suppress cached rows when a refresh fails, including a backend denial. A confirmed empty response remains distinct from unrecognized content.
+- Global Search limits recent terms to the active identity in memory, prevents failed sources from contributing stale links, and preserves keyboard navigation. Projects and teams use supported server filtering. Tasks and files search the first loaded page.
+- Reviewed Figma Profile Overview, Settings, My Tasks, My Files and Search Overlay. The app uses shared field and modal treatments. Figma's populated metrics, activity rows and progress bars require verified fields before meaningful values can be rendered.
+- Missing evidence includes populated stats and activity from `GET /api/v1/auth/me`, populated personal tasks and files with their independent collection and paging fields, and the accepted request keys for `PUT /api/v1/auth/password`. Profile and avatar writes were not exercised against a live backend.
