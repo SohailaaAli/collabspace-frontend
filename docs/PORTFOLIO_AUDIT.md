@@ -1,0 +1,58 @@
+# Portfolio audit
+
+Baseline b77910d. The portfolio-edition branch preserves the competition version on main. Evidence includes the repository, offline Postman, prior supplied live QA, fresh Figma MCP renders and Chromium captures of the exact checkpoint. No live requests or publication were performed.
+
+The offline export contains 86 requests and seven saved responses. The API map tracks which examples cover each endpoint.
+
+## Feature status
+
+Verified live applies only to the stated operation. Fixture-tested establishes local behavior. Partial identifies incomplete capabilities or evidence. Missing indicates an absent workflow. No critical broken workflow was reproduced.
+
+| Feature                                      | Status         | Evidence and gap                                                                                                                                                  |
+| -------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-in and identity                         | Verified live  | Prior QA confirmed login and supplied auth/me. Restore, 401 and invalid identity are fixture-tested.                                                              |
+| Registration, recovery and logout            | Fixture-tested | Verify staging delivery, throttle and revocation.                                                                                                                 |
+| Google OAuth                                 | Missing        | Provider redirect and token exchange unresolved.                                                                                                                  |
+| Three-role authorization and user management | Partial        | Prior Admin/PM QA and local checks for all roles. Obtain server denial matrix and current-session role/deactivation readbacks.                                    |
+| Dashboard                                    | Partial        | Verified counters and timeline points. Missing populated card fields and KPI definitions.                                                                         |
+| Projects list and creation                   | Verified live  | Prior QA confirmed listing and creation. Laravel paging has fixtures.                                                                                             |
+| Project Overview and Teams tab               | Partial        | Missing overview and populated project roster separate from the list summary.                                                                                     |
+| Team directory and membership                | Partial        | Live directory envelope supplied. Admin candidates and roles wired. Need attach and roster readback, write outcomes and non-admin candidate scope.                |
+| Tasks and Kanban                             | Partial        | Transition and rollback fixture-tested. Need populated task detail, assignment eligibility and status readback.                                                   |
+| Files                                        | Partial        | Verified list envelope and local mapping tests. Need live upload results, download headers and attachment scoping.                                                |
+| Project chat                                 | Partial        | Live message page supplied. Local polling, paging and drafts. Need nested reply, attachment and mention metadata. Direct chat and Reverb integration are missing. |
+| Meetings                                     | Partial        | Prior live schedule and list. Need independent detail, cancellation, attendance and AI summaries.                                                                 |
+| Reports                                      | Partial        | Routing and member authorization fixture-tested. Need populated KPI, chart, table and submission contracts.                                                       |
+| Notifications                                | Partial        | Polling and bulk mark-read transport. Need list, unread count and per-item action examples.                                                                       |
+| Ask AI                                       | Partial        | Draft UI only. Resolve query versus prompt and obtain authorized answer schema. Conversation persistence is missing.                                              |
+| Profile and Settings                         | Partial        | Verified identity, fixture-tested multipart limits. Need activity, metrics, personal collection envelopes and password-change field resolution.                   |
+| Global Search                                | Partial        | Debounce, keyboard and project navigation fixture-tested. Tasks and files are first-page matches.                                                                 |
+| Localization and responsive shell            | Fixture-tested | Baseline matrix covered Admin/EN desktop, PM/FR mobile and Team Member/AR mobile. Full combinations and assistive tech remain open.                               |
+| Deployment                                   | Partial        | Netlify config and SPA rewrite built locally. Host, CORS, monitoring and permissions remain open.                                                                 |
+
+## Severity and root causes
+
+| Severity | Finding                                                                                                                                                                                                          | Affected files                                                                                                                          |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| High     | Missing read-after-write evidence can block the core demo at team or task assignment. Project list summaries cannot establish attached membership.                                                               | src/features/teams/api.ts, src/features/tasks/ProjectAssignee.tsx, src/features/projects/api.ts                                         |
+| High     | Bearer tokens are browser-readable, and lifetime, rotation and a cookie alternative are undocumented. Client roles are affordances and backend authorization must be verified.                                   | src/features/auth/session-storage.ts, src/features/auth/SessionProvider.tsx, netlify.toml                                               |
+| High     | Public use requires code, assets, brand, backend and competition permission. Access to a design file alone does not establish redistribution rights.                                                             | src/assets, README.md, docs/FIGMA_MAP.md                                                                                                |
+| Medium   | Strict TypeScript and feature boundaries support local changes. Cross-feature imports, broad invalidation, uneven envelope classification and long combined views add maintenance cost.                          | src/features/dashboard/DashboardView.tsx, src/features/profile/Profile.tsx, src/shared/api/resource.ts, docs/ARCHITECTURE.md            |
+| Medium   | Project summaries can scan pages, calendar reads all pages, and chat/notifications poll. Initial JS is about 406 kB raw and 130 kB gzip, and the assistant raster is 1.11 MB. No measured runtime budget exists. | src/features/projects/api.ts, src/features/meetings/api.ts, src/features/chat/api.ts, src/features/notifications/api.ts, vite.config.ts |
+| Medium   | Automated tests protect adapters, guards and interactions, but do not prove role denials, persistence, focus restoration, contrast or mobile scroll usability.                                                   | Feature tests, src/shared/ui/overlays.tsx, src/shared/ui/NamedCombobox.tsx, src/features/tasks/Tasks.tsx                                |
+
+## Rendered comparison
+
+Figma native frames are 1440 × 1024 and MCP returned scaled 1024 × 729 renders. Compared with desktop Chromium captures of b77910d and a 390 × 844 Arabic Profile capture. Local artifacts are under ignored .local/release.
+
+| Frame               | Browser evidence                           | Observed gap                                                                                      |
+| ------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Dashboard 285:12895 | dashboard-en-1440.png                      | Card order aligns. Verified categories differ from the Figma KPI breakdown and populated panels.  |
+| Projects 114:1915   | projects-en-1440.png                       | Table structure holds. Search is taller, filters differ, and counts replace team avatars.         |
+| Tasks 107:11473     | tasks-en-1440.png                          | Four lanes hold. Filter spacing, move controls and missing progress, avatars and comments differ. |
+| Chat 126:2481       | chats-en-1440.png                          | Sidebar and empty center hold. Recent sender previews and direct rows are missing.                |
+| Meetings 114:2597   | meetings-en-1440.png                       | Hourly grid and current-day highlight hold. Toolbar, day count and populated cards differ.        |
+| Reports 104:2653    | reports-en-1440.png                        | Panel geometry holds. Charts and submission form require evidence.                                |
+| Profile 214:8454    | profile-en-1440.png and profile-ar-390.png | RTL and metric panels render. The desktop design is populated and mobile geometry is inferred.    |
+
+No source change was warranted under the confirmed-critical-only constraint. See [API evidence](API_MAP.md), [Figma inventory](FIGMA_MAP.md) and [roadmap](PORTFOLIO_ROADMAP.md).
