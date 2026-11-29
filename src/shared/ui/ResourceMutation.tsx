@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FormEvent, ReactNode } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { forbidden } from '@/shared/api/resource';
 import { isAxiosError } from 'axios';
 import { ZodError } from 'zod';
@@ -33,6 +33,7 @@ export function ResourceMutation({
   const { t } = useLocale();
   const [open, setOpen] = useState(!!onDialogClose);
   const client = useQueryClient();
+  const submitting = useRef(false);
   const mutation = useMutation({
     mutationFn: action,
     onSuccess: async () => {
@@ -44,7 +45,16 @@ export function ResourceMutation({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!mutation.isPending) mutation.mutate(new FormData(event.currentTarget));
+    if (submitting.current || mutation.isSuccess) return;
+    submitting.current = true;
+    void mutation
+      .mutateAsync(new FormData(event.currentTarget))
+      .catch(() => {
+        // TanStack Query exposes the failure to the dialog.
+      })
+      .finally(() => {
+        submitting.current = false;
+      });
   }
 
   return (

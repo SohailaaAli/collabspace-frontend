@@ -56,3 +56,11 @@ Figma native frames are 1440 × 1024 and MCP returned scaled 1024 × 729 renders
 | Profile 214:8454    | profile-en-1440.png and profile-ar-390.png | RTL and metric panels render. The desktop design is populated and mobile geometry is inferred.    |
 
 No source change was warranted under the confirmed-critical-only constraint. See [API evidence](API_MAP.md), [Figma inventory](FIGMA_MAP.md) and [roadmap](PORTFOLIO_ROADMAP.md).
+
+## P1.1 results
+
+Added project metadata editing for the Administrator/Project Manager client affordance using the existing project-management gate. The backend still decides resource access. The PUT payload contains name, priority and status. Project and dashboard caches refresh following the write. The shared mutation dialog and task creation now lock duplicate in-flight submits. Project assignment omits teams already returned by the roster. Member actions derive the selected row from the refreshed roster.
+
+Added adapter and integration cases for invalid input, Administrator and Project Manager update and refetch, same-tick duplicate submissions, and a hidden edit action for Team Members. Existing tests cover task rollback and workspace role gates. Production staging remains unverified.
+
+Local Chromium fixture smoke verified project edit, one write per submit pair and reload for Administrator and Project Manager. Team Member had no edit action. The local harness and audit remain ignored. All 88 unit and integration tests passed, along with lint, strict typecheck, format and production build.

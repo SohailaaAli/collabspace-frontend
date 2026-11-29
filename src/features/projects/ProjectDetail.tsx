@@ -1,9 +1,17 @@
 import { Link, NavLink, useParams } from 'react-router';
 import { forbidden, resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
-import { Badge, Card, StateMessage } from '@/shared/ui';
+import { Badge, Card, Input, Select, StateMessage } from '@/shared/ui';
+import { Access } from '@/features/authorization/Access';
+import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
-import { priorities, statuses, useProject, useProjectSummary } from './api';
+import {
+  priorities,
+  statuses,
+  updateProject,
+  useProject,
+  useProjectSummary,
+} from './api';
 import { ProjectTeams } from '@/features/teams/ProjectTeams';
 import { ProjectFiles } from '@/features/files/ProjectFiles';
 import { Tasks } from '@/features/tasks/Tasks';
@@ -59,6 +67,7 @@ export function ProjectDetail({
         <div className={styles.projectTitle}>
           <nav aria-label={t('allProjects')}>
             <Link to="/projects">{t('Projects')}</Link>
+
             {summary && (
               <>
                 {' '}
@@ -71,6 +80,7 @@ export function ProjectDetail({
             <h1>
               <bdi>{summary?.name ?? t('projectDetails')}</bdi>
             </h1>
+
             {summary && (
               <Badge tone="success">
                 {percent.format(summary.progress_percentage / 100)}
@@ -78,6 +88,7 @@ export function ProjectDetail({
             )}
           </div>
         </div>
+
         {summary && (
           <Card className={styles.schedule}>
             <strong>{t('deadline')}</strong>
@@ -93,6 +104,55 @@ export function ProjectDetail({
           </Card>
         )}
       </header>
+      {tab === 'overview' && summary && (
+        <Access permission="createProject">
+          <ResourceMutation
+            title={t('editProject')}
+            validationMessage={t('checkDetails')}
+            invalidate={[['projects'], ['dashboard']]}
+            action={(fields) =>
+              updateProject(summary.id, Object.fromEntries(fields))
+            }
+            fields={
+              <>
+                <Input
+                  name="name"
+                  label={t('projectName')}
+                  defaultValue={summary.name}
+                  required
+                  maxLength={255}
+                />
+                <Select
+                  name="priority"
+                  label={t('priority')}
+                  defaultValue={priority ?? ''}
+                  required
+                >
+                  <option value="">{t('selectPriority')}</option>
+                  {priorities.map((value) => (
+                    <option key={value} value={value}>
+                      {t(value)}
+                    </option>
+                  ))}
+                </Select>
+                <Select
+                  name="status"
+                  label={t('status')}
+                  defaultValue={status ?? ''}
+                  required
+                >
+                  <option value="">{t('selectStatus')}</option>
+                  {statuses.map((value) => (
+                    <option key={value} value={value}>
+                      {t(value)}
+                    </option>
+                  ))}
+                </Select>
+              </>
+            }
+          />
+        </Access>
+      )}
       <nav className={styles.tabs} aria-label={t('overview')}>
         {tabs.map((key, i) => (
           <NavLink key={key} to={path + paths[i]} end>

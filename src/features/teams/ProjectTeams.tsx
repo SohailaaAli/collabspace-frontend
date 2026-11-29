@@ -27,7 +27,9 @@ export function ProjectTeams({ id }: { id: number }) {
         {teams.isSuccess && (
           <ResourceMutation
             title={t('assignTeam')}
-            fields={<TeamOptions />}
+            fields={
+              <TeamOptions assigned={rows?.map((team) => team.id) ?? []} />
+            }
             validationMessage={t('checkDetails')}
             invalidate={teamInvalidations}
             action={(data) =>
@@ -65,12 +67,14 @@ export function ProjectTeams({ id }: { id: number }) {
     </section>
   );
 }
-function TeamOptions() {
+function TeamOptions({ assigned }: { assigned: readonly number[] }) {
   const { t } = useLocale();
   const [search, setSearch] = useState('');
 
   const query = useTeamDirectory(search.trim());
-  const rows = query.isError ? undefined : query.data?.data;
+  const rows = query.isError
+    ? undefined
+    : query.data?.data.filter((team) => !assigned.includes(team.id));
   return (
     <div className={styles.stack}>
       <NamedCombobox

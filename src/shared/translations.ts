@@ -186,6 +186,7 @@ export const translations = {
     pageNumber: 'Page',
     next: 'Next',
     projectId: 'Project ID',
+    editProject: 'Edit project',
     projectDetails: 'Project details',
     projectNoDescription: 'No description has been added.',
     projectDetailsUnavailable: 'Project details are unavailable right now.',
@@ -312,6 +313,8 @@ export const translations = {
     routeNotFound: 'Page not found.',
   },
   ar: {
+    editProject:
+      '\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0634\u0631\u0648\u0639',
     selectPriority: 'اختر الأولوية',
     selectStatus: 'اختر الحالة',
     selectTeam: 'اختر فريقًا',
@@ -616,6 +619,7 @@ export const translations = {
     routeNotFound: 'الصفحة غير موجودة.',
   },
   fr: {
+    editProject: 'Modifier le projet',
     selectPriority: 'Sélectionner une priorité',
     selectStatus: 'Sélectionner un statut',
     selectTeam: 'Sélectionner une équipe',

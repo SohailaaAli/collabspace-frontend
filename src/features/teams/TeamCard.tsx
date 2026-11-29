@@ -67,7 +67,8 @@ function Details({ team }: { team: Team }) {
   const { t } = useLocale();
   const roles = useTeamRoles();
   const [search, setSearch] = useState('');
-  const [member, setMember] = useState<(typeof team.members)[number]>();
+  const [memberId, setMemberId] = useState<number>();
+  const member = team.members.find((item) => item.id === memberId);
   return (
     <>
       {team.description && <p dir="auto">{team.description}</p>}
@@ -83,9 +84,7 @@ function Details({ team }: { team: Team }) {
         options={team.members.filter((item) =>
           item.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
         )}
-        onSelect={(id) =>
-          setMember(team.members.find((item) => item.id === id))
-        }
+        onSelect={setMemberId}
       />
       {member && (
         <div className={styles.actions} key={member.id}>

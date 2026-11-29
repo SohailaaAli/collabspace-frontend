@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/shared/api/client';
 import { mutationResult, readResource } from '@/shared/api/resource';
@@ -178,6 +178,21 @@ export async function createProject(input: z.infer<typeof projectInput>) {
     await apiClient.post<unknown>(
       '/api/v1/projects',
       projectInput.parse(input),
+    ),
+  );
+}
+
+const projectUpdate = z.object({
+  name: z.string().trim().min(1).max(255),
+  priority: z.enum(priorities),
+  status: z.enum(statuses),
+});
+
+export async function updateProject(id: number, fields: unknown) {
+  return mutationResult(
+    await apiClient.put<unknown>(
+      '/api/v1/projects/' + positive.parse(id),
+      projectUpdate.parse(fields),
     ),
   );
 }

@@ -15,3 +15,15 @@ Keep main at b77910d. Build the first portfolio walkthrough around Projects, Tea
 | P2       | Publish case study              | P0 sign-off and approved attribution                                                              | Include architecture decisions, evidence labels, limitations, approved captures and reproducible setup.                                                                                                |
 
 See the [audit](PORTFOLIO_AUDIT.md) for affected files and [API evidence](API_MAP.md) for contract details. Stop here before starting implementation slices.
+
+## P1.1 staging evidence checklist
+
+Provide an explicitly authorized isolated origin and disposable Administrator, Project Manager and Team Member accounts through an approved secure channel. Provide a second inaccessible project with its own team and task for negative checks. Agree on permitted writes, cleanup and data retention before exercising the workflow.
+
+1. Administrator signs in, reads the authorized users page, updates a test user role, and confirms the role through user detail and a fresh auth/me session. Capture role/status changes and the denied users response for the other roles.
+2. Administrator or Project Manager creates a test team, fetches the live team-role catalog, adds or updates a named user, and verifies the roster after reload. Record who may add, edit and remove members and capture 403 or 422 cases.
+3. Project Manager creates and edits a test project, then attaches and removes a test team. Capture the request bodies, write status/envelopes and the dedicated project-team response before and after each write. Include populated and empty shapes, project progress, paging and resource-scope denials.
+4. Project Manager creates and assigns a test task to an eligible team member. Team Member opens it and moves it through an allowed transition. Capture task detail, Kanban state and project/dashboard counters after reload. Include an excluded assignee or transition, and a cross-project denial.
+5. Repeat after sign-out and reload. Keep only sanitized endpoint-specific responses, relative paths, methods, HTTP status, role and resource relationship. Strip tokens, cookies, account details and private storage URLs.
+
+Until these captures are available, keep populated project-team mapping and runtime authorization marked partial. Do not infer association from the project list teams array.

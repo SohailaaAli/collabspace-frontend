@@ -20,6 +20,7 @@ import {
   decodeProjectPage,
   findProjectSummary,
   projectInput,
+  updateProject,
 } from './api';
 import { ProjectPicker } from './ProjectPicker';
 import { Projects } from './Projects';
@@ -62,14 +63,39 @@ const sample = {
   created_at: '2026-11-26T01:56:02+00:00',
 };
 
-function renderProjectDetail(client: QueryClient) {
+function renderProjectDetail(client: QueryClient, role = 'Team Member') {
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/projects/45']}>
-        <Routes>
-          <Route path="/projects/:projectId" element={<ProjectDetail />} />
-        </Routes>
-      </MemoryRouter>
+      <SessionContext.Provider
+        value={{
+          status: 'authenticated',
+          profile: {
+            user: {
+              id: 7,
+              name: 'Example User',
+              email: 'example@example.test',
+              avatar_url: null,
+              roles: [role],
+              permissions: [],
+              status: 'active',
+            },
+            stats: null,
+            recent_activities: [],
+            teams: [],
+            projects: [],
+          },
+          signIn: vi.fn(),
+          signUp: vi.fn(),
+          signOut: vi.fn(),
+          retry: vi.fn(),
+        }}
+      >
+        <MemoryRouter initialEntries={['/projects/45']}>
+          <Routes>
+            <Route path="/projects/:projectId" element={<ProjectDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </SessionContext.Provider>
     </QueryClientProvider>,
   );
 }
@@ -446,4 +472,72 @@ it('shows verified historical zero alongside a distinct future point', async () 
     screen.getByRole('img', { name: /Nov 0, Dec 0 \(Future period\)/ }),
   ).toBeInTheDocument();
   expect(screen.getByText('Dec')).toHaveAttribute('title', 'Future period');
+});
+
+it('validates project update identifiers and documented fields before transport', async () => {
+  const put = vi.spyOn(apiClient, 'put');
+  await expect(
+    updateProject(0, { name: 'X', priority: 'High', status: 'Planning' }),
+  ).rejects.toThrow();
+  await expect(
+    updateProject(45, { name: 'X', priority: 'Urgent', status: 'Planning' }),
+  ).rejects.toThrow();
+  expect(put).not.toHaveBeenCalled();
+});
+
+it.each(['Administrator', 'Project Manager'])(
+  'refreshes project identity after an edit by %s and coalesces duplicate submissions',
+  async (role) => {
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = true;
+      },
+    });
+    let saved = false;
+    const get = vi
+      .spyOn(apiClient, 'get')
+      .mockImplementation(async (path) =>
+        path.endsWith('/overview')
+          ? { status: 204 }
+          : response([
+              { ...sample, name: saved ? 'Updated project' : sample.name },
+            ]),
+      );
+    const put = vi.spyOn(apiClient, 'put').mockImplementation(async () => {
+      saved = true;
+      return { status: 200, data: { success: true } };
+    });
+    renderProjectDetail(new QueryClient(), role);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Edit project' }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Edit project' });
+    fireEvent.change(within(dialog).getByLabelText('Project name'), {
+      target: { value: 'Updated project' },
+    });
+    const form = dialog.querySelector('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(
+      await screen.findByRole('heading', { name: 'Updated project' }),
+    ).toBeVisible();
+    expect(put).toHaveBeenCalledExactlyOnceWith('/api/v1/projects/45', {
+      name: 'Updated project',
+      priority: sample.priority,
+      status: sample.status,
+    });
+    expect(
+      get.mock.calls.filter(([path]) => path === '/api/v1/projects'),
+    ).toHaveLength(2);
+  },
+);
+
+it('does not offer project editing to a Team Member', async () => {
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) =>
+    path.endsWith('/overview') ? { status: 204 } : response(),
+  );
+  renderProjectDetail(new QueryClient());
+  await screen.findByRole('heading', { name: sample.name });
+  expect(screen.queryByRole('button', { name: 'Edit project' })).toBeNull();
 });

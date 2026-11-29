@@ -1,5 +1,5 @@
 import { ProjectAssignee } from './ProjectAssignee';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -48,11 +48,12 @@ export function TaskCreateDialog({
   const scope = projectId ?? selectedProject;
   const [invalid, setInvalid] = useState(false);
   const client = useQueryClient();
+  const submitting = useRef(false);
   const mutation = useMutation({
     mutationFn: createTask,
     onSettled: async () => {
       await Promise.all(
-        taskInvalidations.map((queryKey) =>
+        [...taskInvalidations, ['notifications']].map((queryKey) =>
           client.invalidateQueries({ queryKey }),
         ),
       );
@@ -60,7 +61,7 @@ export function TaskCreateDialog({
   });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (mutation.isPending || mutation.isSuccess) return;
+    if (submitting.current || mutation.isSuccess) return;
     const fields = new FormData(event.currentTarget);
     const parsed = taskCreate.safeParse({
       project_id: projectId ? String(projectId) : fields.get('project_id'),
@@ -72,7 +73,17 @@ export function TaskCreateDialog({
       status: fields.get('status'),
     });
     setInvalid(!parsed.success);
-    if (parsed.success) mutation.mutate(parsed.data);
+    if (parsed.success) {
+      submitting.current = true;
+      void mutation
+        .mutateAsync(parsed.data)
+        .catch(() => {
+          // The mutation state drives the dialog error.
+        })
+        .finally(() => {
+          submitting.current = false;
+        });
+    }
   }
   const rejected =
     isAxiosError(mutation.error) && mutation.error.response?.status === 422;
