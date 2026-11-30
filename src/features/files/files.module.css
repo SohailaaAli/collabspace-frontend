@@ -126,11 +126,11 @@
   align-items: center;
   max-inline-size: 100%;
 }
-.entry:has(.entryActions > :nth-child(3)) {
+.entry:has(.entryActions > :nth-child(3 of button)) {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
 }
-.entry:has(.entryActions > :nth-child(3)) .entryActions {
+.entry:has(.entryActions > :nth-child(3 of button)) .entryActions {
   grid-column: 2;
   justify-content: end;
 }

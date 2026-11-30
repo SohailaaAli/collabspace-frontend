@@ -141,10 +141,10 @@ export function ProjectFiles({ id }: { id?: number } = {}) {
               >
                 {t('previous')}
               </Button>
-              <span>
+              <bdi dir="ltr">
                 {numbers.format(meta.current_page)} /{' '}
                 {numbers.format(meta.last_page)}
-              </span>
+              </bdi>
               <Button
                 variant="outline"
                 disabled={page >= meta.last_page}
