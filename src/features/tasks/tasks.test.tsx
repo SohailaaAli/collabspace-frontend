@@ -189,4 +189,39 @@ describe('task contracts', () => {
     expect(translations.fr.moveTask).toBe('D\u00e9placer la t\u00e2che');
     expect(translations.en['In Review']).toBe('In Review');
   });
+
+  it('does not restore a private task snapshot or invalidate queries after the session cache is cleared', async () => {
+    const client = createTestQueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ status: 200, data: board });
+    let rejectWrite = (_error: Error) => {};
+    const patch = vi.spyOn(apiClient, 'patch').mockImplementation(
+      () =>
+        new Promise<never>((_resolve, reject) => {
+          rejectWrite = reject;
+        }),
+    );
+    const { result, unmount } = renderHook(() => useTasks(42), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    try {
+      await waitFor(() => expect(result.current.query.isSuccess).toBe(true));
+      act(() =>
+        result.current.move(result.current.query.data!.tasks[0], 'Completed'),
+      );
+      await waitFor(() => expect(patch).toHaveBeenCalledOnce());
+      const mutation = client.getMutationCache().getAll()[0];
+      unmount();
+      act(() => client.clear());
+      rejectWrite(new Error('Late write failure'));
+      await waitFor(() => expect(mutation.state.status).toBe('error'));
+      expect(client.getQueryData(['tasks', 'board', 42])).toBeUndefined();
+      expect(invalidate).not.toHaveBeenCalled();
+    } finally {
+      rejectWrite(new Error('Test cleanup'));
+      unmount();
+    }
+  });
 });

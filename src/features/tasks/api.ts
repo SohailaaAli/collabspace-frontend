@@ -53,6 +53,8 @@ export function useTasks(projectId?: number, filters?: TaskFilters) {
     retry: false,
   });
   const client = useQueryClient();
+  const findCachedBoard = () =>
+    client.getQueryCache().find({ queryKey: key, exact: true });
   const locked = useRef(false);
   const mutation = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: TaskStatus }) => {
@@ -60,7 +62,10 @@ export function useTasks(projectId?: number, filters?: TaskFilters) {
       if (result === 'unconfirmed') throw new UnconfirmedTaskChange();
     },
     onMutate: async ({ id, status }) => {
+      const entry = findCachedBoard();
       await client.cancelQueries({ queryKey: key, exact: true });
+      if (!entry || entry !== findCachedBoard())
+        throw new Error('Task query was cleared before the update');
       const previous = client.getQueryData<TaskCollection>(key);
       if (previous)
         client.setQueryData<TaskCollection>(key, {
@@ -73,13 +78,24 @@ export function useTasks(projectId?: number, filters?: TaskFilters) {
                 : [{ ...task, status }],
           ),
         });
-      return previous;
+      return { entry, previous };
     },
-    onError: (_error, _move, previous) => {
-      if (previous) client.setQueryData(key, previous);
+    onError: (_error, _move, snapshot) => {
+      if (
+        snapshot?.previous &&
+        client.getQueryCache().get(snapshot.entry.queryHash) === snapshot.entry
+      )
+        client.setQueryData(snapshot.entry.queryKey, snapshot.previous);
     },
-    onSettled: async () => {
+    onSettled: async (_data, _error, _move, snapshot) => {
       try {
+        // Cache clearing on a session change detaches the original query.
+        if (
+          !snapshot ||
+          client.getQueryCache().get(snapshot.entry.queryHash) !==
+            snapshot.entry
+        )
+          return;
         await Promise.all(
           taskInvalidations.map((queryKey) =>
             client.invalidateQueries({ queryKey }),
