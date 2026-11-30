@@ -46,3 +46,9 @@ Until these captures are available, keep populated project-team mapping and runt
 - Obtain sanitized populated and empty responses for `/api/v1/auth/profile/tasks` and `/api/v1/auth/profile/files`, including response metadata and supported filters. Acceptance requires endpoint-specific validation and evidence-backed navigation between pages.
 - Resolve `password` and `password_confirmation` versus `new_password` and `new_password_confirmation` with an approved backend specification or isolated authorized test. Acceptance requires confirmed success and validation response contracts before enabling the form.
 - Recheck populated Profile and Search states when backend evidence is available. The app's shared Search overlay includes a composer, result sections and source scope text in addition to the Figma recent-search list.
+
+## Portfolio P2 remaining acceptance criteria
+
+- Verify the populated calendar and Join screen, reporting series, AI conversation, notifications and profile metrics when the corresponding sanitized evidence is available. Use original frame dimensions for each comparison and record intentional interaction differences.
+- Obtain a reviewed administrator and recovery reference and explicit mobile design guidance where the source provides desktop frames only.
+- Continue to run tests with the checked-in isolation settings and investigate any future stall using the verbose per-file timings. Keep assertion strength and test timeouts unchanged.
