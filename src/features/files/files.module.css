@@ -43,9 +43,9 @@
 .entry {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   min-block-size: 90px;
-  padding: 10px 20px;
+  padding: 10px 16px;
   background: var(--color-white);
   border: 1px solid var(--color-secondary-100);
   border-radius: var(--radius-panel);
@@ -61,12 +61,21 @@
 }
 .entry strong {
   font-weight: var(--font-weight-medium);
+  line-height: 1.25;
 }
 .entry small {
   font-size: var(--font-size-small-caption);
+  line-height: 1.35;
+}
+.entry small + small {
+  margin-block-start: 2px;
 }
 .entry button {
   padding: 8px;
+  flex: 0 0 auto;
+}
+.entry button[data-icon-only] {
+  border-color: transparent;
 }
 @media (max-width: 960px) {
   .grid {
@@ -94,22 +103,12 @@
   max-block-size: 38px;
   object-fit: contain;
 }
-.entry {
-  padding-inline: 16px;
-  gap: 12px;
+.typeIcon[data-pdf] {
+  flex-basis: 40px;
 }
-.entry button {
-  flex: 0 0 auto;
-  border-color: transparent;
+.typeIcon[data-pdf] img {
+  max-inline-size: 40px;
 }
-.entry strong {
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.entry small + small {
-  margin-block-start: 2px;
-}
-
 .fileActions {
   display: flex;
   flex-wrap: wrap;
@@ -119,18 +118,6 @@
 .fileActions > div {
   flex: 1 1 12rem;
 }
-.entry small {
-  line-height: 1.35;
-}
-.typeIcon {
-  flex-basis: 40px;
-  block-size: 40px;
-}
-.typeIcon[data-pdf] img {
-  max-inline-size: 40px;
-  max-block-size: 40px;
-}
-
 .entry > .entryActions {
   flex: none;
   display: flex;
@@ -139,8 +126,13 @@
   align-items: center;
   max-inline-size: 100%;
 }
-.entry:has(.entryActions > :nth-child(2)) {
-  flex-wrap: wrap;
+.entry:has(.entryActions > :nth-child(3)) {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+}
+.entry:has(.entryActions > :nth-child(3)) .entryActions {
+  grid-column: 2;
+  justify-content: end;
 }
 .entryActions button {
   min-block-size: 32px;

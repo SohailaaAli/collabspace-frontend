@@ -295,6 +295,7 @@ function FileEntry({
         )}
         <Button
           variant="outline"
+          iconOnly
           disabled={state === 'pending'}
           aria-label={t('downloadFile') + ' ' + file.name}
           onClick={async () => {
