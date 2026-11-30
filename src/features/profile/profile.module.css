@@ -41,9 +41,6 @@
   align-items: center;
   min-block-size: 116px;
 }
-.metric img {
-  inline-size: 48px;
-}
 .metric strong {
   display: block;
   font-size: var(--font-size-h4);
