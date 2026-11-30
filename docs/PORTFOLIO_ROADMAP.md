@@ -58,3 +58,9 @@ Until these captures are available, keep populated project-team mapping and runt
 - For additional pagination contracts, reuse the shared envelope only after verifying the response shape. Keep row fields, empty semantics and permission tests at the feature boundary.
 - Extend the late-mutation coverage when other features introduce optimistic state. Test cache replacement and concurrent user changes using isolated fixtures.
 - Move cross-feature composition to route entry points when those workflows change. Keep stable feature APIs and current CSS Modules where no concrete defect requires changes.
+
+## Portfolio P4 follow-up
+
+- On authorized staging, verify production header delivery, CORS for the exact frontend origin, denied resource access for each role and logout revocation. Tighten the CSP connection and image sources after deployment origins are confirmed.
+- Record authenticated Lighthouse results alongside signed-out results with repeatable fixture data if the dashboard or list transfer budget changes. Measure font delivery, large project/calendar datasets and polling traffic before further optimization.
+- Complete the live, manual screen-reader and 200% zoom passes in the [manual test plan](MANUAL_TEST_PLAN.md). Retain sanitized status and response evidence for blocked features.
