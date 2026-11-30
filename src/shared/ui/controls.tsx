@@ -65,6 +65,7 @@ type FieldProps = { label: string; hint?: string; error?: string };
 type InputProps = Omit<ComponentPropsWithRef<'input'>, 'children'> &
   FieldProps & {
     startIcon?: ReactNode;
+    labelStyle?: 'stacked' | 'search';
   };
 
 export function Input({
@@ -73,6 +74,7 @@ export function Input({
   hint,
   error,
   startIcon,
+  labelStyle,
   dir,
   'aria-describedby': externalDescription,
   'aria-invalid': invalid,
@@ -88,8 +90,17 @@ export function Input({
     .filter(Boolean)
     .join(' ');
   return (
-    <div className={styles.field}>
-      <label htmlFor={fieldId} className={styles.floatingLabel}>
+    <div className={styles.field} data-label-style={labelStyle}>
+      <label
+        htmlFor={fieldId}
+        className={
+          labelStyle === 'search'
+            ? 'sr-only'
+            : labelStyle === 'stacked'
+              ? styles.stackedLabel
+              : styles.floatingLabel
+        }
+      >
         {label}
       </label>
       <div className={styles.inputSurface} data-invalid={!!error || undefined}>
@@ -100,6 +111,9 @@ export function Input({
         )}
         <input
           {...props}
+          placeholder={
+            props.placeholder ?? (labelStyle === 'search' ? label : undefined)
+          }
           dir={dir ?? (props.type === 'email' ? 'ltr' : undefined)}
           id={fieldId}
           aria-describedby={description || undefined}

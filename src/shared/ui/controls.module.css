@@ -246,3 +246,17 @@
     align-items: center;
   }
 }
+.stackedLabel {
+  color: var(--color-text);
+  font-size: var(--font-size-body-small);
+  font-weight: var(--font-weight-medium);
+}
+.field[data-label-style='stacked'] .inputSurface {
+  min-block-size: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+}
+.field[data-label-style='search'] .inputSurface {
+  min-block-size: 40px;
+  border-radius: var(--radius-pill);
+}

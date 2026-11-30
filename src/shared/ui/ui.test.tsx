@@ -75,6 +75,21 @@ it('keeps an email value left-to-right inside a right-to-left field', () => {
   expect(input).toHaveAttribute('autocomplete', 'email');
 });
 
+it('keeps search and stacked input variants associated with their labels', () => {
+  render(
+    <>
+      <Input type="search" label="Search projects" labelStyle="search" />
+      <Input label="Job title" labelStyle="stacked" error="Check the title." />
+    </>,
+  );
+  expect(
+    screen.getByRole('searchbox', { name: 'Search projects' }),
+  ).toHaveAttribute('placeholder', 'Search projects');
+  expect(
+    screen.getByRole('textbox', { name: 'Job title' }),
+  ).toHaveAccessibleDescription('Check the title.');
+});
+
 it('names icon-only controls and disables native activation', () => {
   const onClick = vi.fn();
   render(
