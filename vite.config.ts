@@ -20,6 +20,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    setupFiles: ['./src/app/validation-config.ts'],
     pool: 'threads',
     maxWorkers: 1,
   },
