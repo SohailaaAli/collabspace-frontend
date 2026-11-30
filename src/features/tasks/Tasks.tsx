@@ -101,6 +101,7 @@ export function Tasks({
             label={t('taskSearch')}
             name="search"
             type="search"
+            labelStyle="search"
             startIcon={<img src={searchIcon} alt="" />}
           />
           <ProjectPicker />

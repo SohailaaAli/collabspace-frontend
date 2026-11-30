@@ -17,6 +17,9 @@
   flex: 0 1 13rem;
   min-inline-size: 0;
 }
+.toolbar > div:first-child:has(input[type='search']) {
+  flex-basis: 20rem;
+}
 
 .create {
   margin-inline-start: auto;
@@ -29,6 +32,27 @@
 .filters summary {
   cursor: pointer;
   margin-block-end: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-field-line);
+  border-radius: var(--radius-button);
+  background: var(--color-white);
+  font-size: var(--font-size-body-small);
+}
+.filters summary::before {
+  content: '';
+  inline-size: 6px;
+  block-size: 6px;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  rotate: 45deg;
+  margin-block-end: 3px;
+}
+.filters[open] summary::before {
+  rotate: 225deg;
+  margin-block-end: -3px;
 }
 
 .board {
