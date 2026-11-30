@@ -194,7 +194,7 @@ describe('task contracts', () => {
     const client = createTestQueryClient();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
     vi.spyOn(apiClient, 'get').mockResolvedValue({ status: 200, data: board });
-    let rejectWrite = (_error: Error) => {};
+    let rejectWrite: (error: Error) => void = () => {};
     const patch = vi.spyOn(apiClient, 'patch').mockImplementation(
       () =>
         new Promise<never>((_resolve, reject) => {
