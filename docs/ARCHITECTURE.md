@@ -1,18 +1,18 @@
 ﻿# Frontend architecture
 
-React, strict TypeScript and Vite. The Phase 1 placeholder renders at the root through React Router and TanStack Query. CSS Modules handle component styles and `src/styles/tokens.css` centralizes verified primitive design values.
+React, strict TypeScript and Vite. React Router composes lazy workspace routes, and TanStack Query manages server state. CSS Modules handle component styles and `src/styles/tokens.css` centralizes verified primitive design values.
 
 | Directory       | Responsibility                                                                           |
 | --------------- | ---------------------------------------------------------------------------------------- |
 | `src/app/`      | Router composition, providers, query client and integration smoke test                   |
 | `src/pages/`    | Route entry points that compose features                                                 |
 | `src/layouts/`  | Route shells                                                                             |
-| `src/features/` | Add when the first approved product domain owns UI, hooks and validated contracts        |
+| `src/features/` | Product UI, business rules, query hooks and validated contracts                          |
 | `src/shared/`   | Shared infrastructure and reusable primitives. The Axios instance lives in `shared/api`. |
-| `src/assets/`   | Add when an approved product slice needs locally shipped assets                          |
+| `src/assets/`   | Locally shipped assets                                                                   |
 | `src/styles/`   | Global stylesheet and centralized design variables                                       |
 
-App composes pages and layouts. Pages and layouts may consume feature entry points and shared modules. Features consume shared modules. Shared modules stay independent of app, route and feature code. Compose cross-feature workflows at the page or app layer.
+App composes pages and layouts. Pages and layouts consume feature entry points and shared modules. Shared modules stay independent of app, route and feature code. Prefer page or app composition for new workflows. Existing feature integrations use narrow interfaces such as the session context, project picker and pure resource models.
 
 - TypeScript uses `strict: true`, and Vite, Vitest and TypeScript share the `@/` alias. Validate consumed response fields at feature boundaries. Use Zod where runtime data needs validation and React Hook Form for approved forms.
 - Copy `.env.example` to `.env.local` to override the public API origin. The Axios instance defaults to the supplied origin when unset. Future feature calls supply `/api/v1` paths and their confirmed auth, payload and download options. Browser-managed multipart boundaries apply.
@@ -65,3 +65,10 @@ AuthLayout and Navbar both render the shared LanguageSwitcher, which supplies la
 ## Phase 4D authorization
 
 The authorization feature exposes typed policy checks, a session-backed hook and reusable access and route guards. Only exact documented system-role strings from auth/me enter the policy. A shared check gates the administrator route, shell navigation and dashboard link. The project creation interaction uses the same policy. Existing authenticated workspace reads and membership-scoped writes remain backend decisions. The users feature owns contracts, queries and mutation dialogs. Updating or deleting the current account reuses session restoration and private cache cleanup. Other account writes invalidate user and dependent workspace data. The existing authenticated 401 interceptor ends the matching session, while 403 remains resource-specific.
+
+## Portfolio P3 API and cache boundaries
+
+- `shared/api/laravel-page.ts` defines the verified Laravel list envelope. Files, Chat and Teams require current and last page fields. Projects and Meetings also require per-page and total counts. Each feature owns row schemas and resource scope checks. Request adapters check that the returned page matches the request before caching it.
+- File row and page parsing live in `features/files/model.ts`. Profile can reuse the parser without importing file transport. File uploads, previews, downloads and list queries remain in the file adapter.
+- Query keys retain the feature prefix and the applicable resource ID, filters and page. An authorized project list snapshot can seed a summary. An invalidated summary refetches when the route mounts even if a list snapshot exists.
+- Session changes clear private queries. A task status mutation tracks the exact query instance it updated. Rollback and invalidation only proceed while that instance is still in the cache, so a late result cannot restore cleared task data or invalidate the replacement session's queries.
