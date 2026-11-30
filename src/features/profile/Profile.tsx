@@ -10,6 +10,9 @@ import { forbidden, recoverable } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
 import { Avatar, Button, Card, Input } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
+import userIcon from '@/assets/user.svg';
+import emailIcon from '@/assets/email.svg';
+import saveIcon from '@/assets/check.svg';
 import projectIcon from './completed.svg';
 import settingsIcon from './profile-gear.svg';
 import editIcon from './profile-edit.svg';
@@ -38,7 +41,7 @@ export function Profile() {
   const settings = path.endsWith('/settings');
   const date = z.iso.datetime({ offset: true }).safeParse(user.created_at);
   return (
-    <section className={styles.page}>
+    <section className={styles.page} data-settings={settings || undefined}>
       <header className={styles.header}>
         <div className={styles.identity}>
           <div className={styles.avatar}>
@@ -241,6 +244,8 @@ function ProfileSettings({
             <Card className={styles.fields}>
               <Input
                 label={t('name')}
+                labelStyle="stacked"
+                startIcon={<img src={userIcon} alt="" />}
                 name="name"
                 defaultValue={user.name}
                 required
@@ -248,18 +253,22 @@ function ProfileSettings({
               />
               <Input
                 label={t('email')}
+                labelStyle="stacked"
+                startIcon={<img src={emailIcon} alt="" />}
                 value={user.email}
                 readOnly
                 type="email"
               />
               <Input
                 label={t('profilePhone')}
+                labelStyle="stacked"
                 name="phone"
                 defaultValue={text(user.phone)}
                 type="tel"
               />
               <Input
                 label={t('status')}
+                labelStyle="stacked"
                 value={String(user.status ?? '')}
                 readOnly
               />
@@ -305,11 +314,13 @@ function ProfileSettings({
             <Card className={styles.fields}>
               <Input
                 label={t('userJobTitle')}
+                labelStyle="stacked"
                 name="job_title"
                 defaultValue={text(user.job_title)}
               />
               <Input
                 label={t('userExperience')}
+                labelStyle="stacked"
                 name="years_of_experience"
                 defaultValue={String(user.years_of_experience ?? '')}
                 type="number"
@@ -318,13 +329,16 @@ function ProfileSettings({
               />
             </Card>
           </div>
-          <Button
-            type="submit"
-            fullWidth
-            disabled={!!avatar && !currentPreview?.url}
-          >
-            {t(busy ? 'working' : 'profileSave')}
-          </Button>
+          <div className={styles.save}>
+            <Button
+              type="submit"
+              fullWidth
+              endIcon={<img src={saveIcon} alt="" />}
+              disabled={!!avatar && !currentPreview?.url}
+            >
+              {t(busy ? 'working' : 'profileSave')}
+            </Button>
+          </div>
         </fieldset>
       </form>
       {mutation.isError && (
