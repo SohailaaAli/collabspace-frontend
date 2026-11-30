@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/client';
-import { deleteFile, readImagePreview } from './api';
+import { deleteFile, downloadFile, readImagePreview } from './api';
 import { parseFilePage } from './model';
 
 const file = {
@@ -80,4 +80,32 @@ it('uses only the documented file deletion endpoint', async () => {
     .mockResolvedValue({ status: 204 });
   await expect(deleteFile(71)).resolves.toBe('confirmed');
   expect(remove).toHaveBeenCalledExactlyOnceWith('/api/v1/files/71');
+});
+
+it('removes the download anchor and revokes its URL even if activation throws', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('URL', {
+    createObjectURL: () => 'blob:fixture-download',
+    revokeObjectURL: vi.fn(),
+  });
+  vi.spyOn(apiClient, 'get').mockResolvedValue({
+    data: new Blob(['fixture'], { type: 'application/pdf' }),
+    headers: {},
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+    throw new Error('Activation failed');
+  });
+  try {
+    await expect(downloadFile(71, 'Example.pdf')).rejects.toThrow(
+      'Activation failed',
+    );
+    expect(document.querySelector('a[download]')).toBeNull();
+    vi.runAllTimers();
+    expect(URL.revokeObjectURL).toHaveBeenCalledExactlyOnceWith(
+      'blob:fixture-download',
+    );
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
 });

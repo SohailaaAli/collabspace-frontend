@@ -77,8 +77,11 @@ export async function downloadFile(fileId: number, name: string) {
   link.href = url;
   link.download =
     safeName && !/^\.+$/.test(safeName) ? safeName : 'file-' + fileId;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try {
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 }
