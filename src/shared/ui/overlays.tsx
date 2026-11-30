@@ -31,8 +31,21 @@ export function Modal({
   const titleId = useId();
   useEffect(() => {
     const element = dialog.current;
-    if (open && element && !element.open) element.showModal();
-    if (!open && element?.open) element.close();
+    if (!open || !element) return;
+    const trigger = document.activeElement;
+    if (!element.open) element.showModal();
+    return () => {
+      const active = document.activeElement;
+      const shouldRestore =
+        active === document.body || element.contains(active);
+      if (element.isConnected && element.open) element.close();
+      if (
+        shouldRestore &&
+        trigger instanceof HTMLElement &&
+        trigger.isConnected
+      )
+        trigger.focus();
+    };
   }, [open]);
 
   return (

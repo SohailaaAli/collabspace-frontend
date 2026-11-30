@@ -155,16 +155,25 @@ it('selects a dropdown option and returns focus to the trigger', () => {
   expect(details.open).toBe(false);
 });
 
-it('opens a named native dialog and sends a close request on cancel', () => {
+it('opens a named dialog, handles cancel and restores focus when it closes or unmounts', () => {
   const onClose = vi.fn();
-  const { container, rerender } = render(
-    <Modal open={false} title="Details" onClose={onClose}>
-      Dialog contents
-    </Modal>,
+  const view = (open?: boolean) => (
+    <>
+      <button type="button">Open details</button>
+      {open !== undefined && (
+        <Modal open={open} title="Details" onClose={onClose}>
+          Dialog contents
+        </Modal>
+      )}
+    </>
   );
+  const { container, rerender } = render(view(false));
   const dialog = container.querySelector('dialog')!;
+  const trigger = screen.getByRole('button', { name: 'Open details' });
+  trigger.focus();
   const show = vi.fn(() => {
     dialog.open = true;
+    dialog.querySelector('button')?.focus();
   });
   Object.assign(dialog, {
     showModal: show,
@@ -172,21 +181,18 @@ it('opens a named native dialog and sends a close request on cancel', () => {
       dialog.open = false;
     },
   });
-  rerender(
-    <Modal open title="Details" onClose={onClose}>
-      Dialog contents
-    </Modal>,
-  );
+  rerender(view(true));
   expect(show).toHaveBeenCalledOnce();
   expect(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
   fireEvent(dialog, new Event('cancel', { cancelable: true }));
   expect(onClose).toHaveBeenCalledOnce();
-  rerender(
-    <Modal open={false} title="Details" onClose={onClose}>
-      Dialog contents
-    </Modal>,
-  );
+  rerender(view(false));
   expect(dialog.open).toBe(false);
+  expect(trigger).toHaveFocus();
+  rerender(view(true));
+  rerender(view());
+  expect(screen.queryByRole('dialog', { name: 'Details' })).toBeNull();
+  expect(trigger).toHaveFocus();
 });
 
 it('exposes feedback semantics and recovers from an unusable avatar image', () => {
