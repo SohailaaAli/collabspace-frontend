@@ -1,6 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiClient } from '@/shared/api/client';
+import {
+  assertRequestedPage,
+  laravelListPage,
+} from '@/shared/api/laravel-page';
 import { mutationResult } from '@/shared/api/resource';
 
 const teamInput = z.object({
@@ -26,13 +30,7 @@ const team = z.object({
   ),
 });
 export type Team = z.infer<typeof team>;
-const pageSchema = z.object({
-  success: z.literal(true),
-  data: z.object({
-    data: z.array(team),
-    meta: z.object({ current_page: idSchema, last_page: idSchema }),
-  }),
-});
+const pageSchema = laravelListPage(team);
 export function useTeamDirectory(search: string, page = 1) {
   return useQuery({
     queryKey: ['teams', 'directory', search, page],
@@ -46,9 +44,10 @@ export function useTeamDirectory(search: string, page = 1) {
           search: search || undefined,
         },
       });
-      return response.status === 204
-        ? null
-        : pageSchema.parse(response.data).data;
+      if (response.status === 204) return null;
+      const decoded = pageSchema.parse(response.data).data;
+      assertRequestedPage(decoded.meta, page);
+      return decoded;
     },
   });
 }

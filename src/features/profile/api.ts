@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiClient } from '@/shared/api/client';
 import { mutationResult } from '@/shared/api/resource';
-import { parseFilePage } from '@/features/files/api';
+import { parseFilePage } from '@/features/files/model';
 import { decodeTasks } from '@/features/tasks/model';
 
 const profileFields = z.object({

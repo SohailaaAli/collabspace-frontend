@@ -80,9 +80,7 @@ export function Projects() {
                 description: String(data.get('description') ?? '') || undefined,
                 start_date: String(data.get('start_date') ?? '') || undefined,
                 deadline: String(data.get('deadline') ?? '') || undefined,
-                priority: priorities.find(
-                  (value) => value === data.get('priority'),
-                )!,
+                priority: data.get('priority'),
                 status: statuses.find((value) => value === data.get('status')),
               })
             }

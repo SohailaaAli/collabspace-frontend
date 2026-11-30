@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/client';
-import { deleteFile, parseFilePage, readImagePreview } from './api';
+import { deleteFile, readImagePreview } from './api';
+import { parseFilePage } from './model';
 
 const file = {
   id: 71,

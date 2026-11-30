@@ -1,40 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { z } from 'zod';
 import { apiClient } from '@/shared/api/client';
+import { assertRequestedPage } from '@/shared/api/laravel-page';
 import { mutationResult } from '@/shared/api/resource';
+import { fileId as fileIdentifier, parseFilePage } from './model';
 
 export const maxUploadBytes = 20 * 1024 * 1024;
-const id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-const fileRow = z.object({
-  id,
-  name: z.string(),
-  file_size: z.number().int().nonnegative(),
-  file_size_formatted: z.string().nullish(),
-  mime_type: z.string().nullish(),
-  project_id: id.nullish(),
-  task_id: id.nullish(),
-  project: z.object({ id, name: z.string() }).nullish(),
-  uploader: z.object({ id, name: z.string() }).nullish(),
-  created_at: z.iso.datetime({ offset: true }),
-});
-export type FileRow = z.infer<typeof fileRow>;
-const filePage = z.object({
-  success: z.literal(true),
-  data: z.object({
-    data: z.array(fileRow),
-    meta: z.object({ current_page: id, last_page: id }),
-  }),
-});
-
-export function parseFilePage(payload: unknown, project?: number) {
-  const page = filePage.parse(payload).data;
-  if (
-    project !== undefined &&
-    page.data.some((file) => file.project_id !== project)
-  )
-    throw new Error('Unexpected project in file results');
-  return page;
-}
 
 export function useFiles(project?: number, page = 1) {
   return useQuery({
@@ -45,9 +15,10 @@ export function useFiles(project?: number, page = 1) {
         signal,
         params: { project_id: project, per_page: 15, page },
       });
-      return response.status === 204
-        ? null
-        : parseFilePage(response.data, project);
+      if (response.status === 204) return null;
+      const decoded = parseFilePage(response.data, project);
+      assertRequestedPage(decoded.meta, page);
+      return decoded;
     },
   });
 }
@@ -61,20 +32,22 @@ export async function uploadProjectFile(
     throw new Error('Invalid upload size');
   const form = new FormData();
   form.append('file', file);
-  form.append('project_id', String(id.parse(project)));
+  form.append('project_id', String(fileIdentifier.parse(project)));
   if (name) form.append('name', name);
   return mutationResult(await apiClient.post<unknown>('/api/v1/files', form));
 }
 
 export async function deleteFile(fileId: number) {
   return mutationResult(
-    await apiClient.delete<unknown>('/api/v1/files/' + id.parse(fileId)),
+    await apiClient.delete<unknown>(
+      '/api/v1/files/' + fileIdentifier.parse(fileId),
+    ),
   );
 }
 
 async function readFileBlob(fileId: number, signal?: AbortSignal) {
   const { data, headers } = await apiClient.get<Blob>(
-    '/api/v1/files/' + id.parse(fileId) + '/download',
+    '/api/v1/files/' + fileIdentifier.parse(fileId) + '/download',
     { responseType: 'blob', signal },
   );
   if (!(data instanceof Blob)) throw new Error('Expected a binary file');

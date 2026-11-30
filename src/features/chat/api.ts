@@ -1,6 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiClient } from '@/shared/api/client';
+import {
+  assertRequestedPage,
+  laravelListPage,
+} from '@/shared/api/laravel-page';
 import { mutationResult } from '@/shared/api/resource';
 const identifier = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const text = z.string().trim().min(1);
@@ -18,15 +22,8 @@ const row = z.object({
   readers_count: z.number().int().nonnegative(),
   created_at: z.iso.datetime({ offset: true }),
 });
-const schema = z.object({
-  success: z.literal(true),
-  data: z.object({
-    data: z.array(row),
-    meta: z.object({ current_page: identifier, last_page: identifier }),
-  }),
-});
-export function decodeMessages(input: unknown, id: number) {
-  const result = schema.parse(input).data;
+const schema = laravelListPage(row);
+function normalizeMessages(result: z.infer<typeof schema>['data'], id: number) {
   if (result.data.some((item) => item.project_id !== id))
     throw new Error('Unexpected project');
   return {
@@ -42,7 +39,7 @@ export function decodeMessages(input: unknown, id: number) {
 const path = (id: number) =>
   '/api/v1/projects/' + identifier.parse(id) + '/messages';
 export function useMessages(id: number, page = 1) {
-  return useQuery<ReturnType<typeof decodeMessages> | 'empty' | 'unmapped'>({
+  return useQuery<ReturnType<typeof normalizeMessages> | 'empty' | 'unmapped'>({
     queryKey: ['chat', id, 'messages', page],
     retry: false,
     refetchInterval: (query) =>
@@ -50,7 +47,9 @@ export function useMessages(id: number, page = 1) {
     refetchIntervalInBackground: false,
     queryFn: async ({
       signal,
-    }): Promise<ReturnType<typeof decodeMessages> | 'empty' | 'unmapped'> => {
+    }): Promise<
+      ReturnType<typeof normalizeMessages> | 'empty' | 'unmapped'
+    > => {
       const result = await apiClient.get<unknown>(path(id), {
         signal,
         params: { page, per_page: 20 },
@@ -60,11 +59,10 @@ export function useMessages(id: number, page = 1) {
         z.object({ success: z.literal(false) }).safeParse(result.data).success
       )
         throw new Error('Request rejected');
-      if (!schema.safeParse(result.data).success) return 'unmapped';
-      const decoded = decodeMessages(result.data, id);
-      if (decoded.meta.current_page !== page)
-        throw new Error('Unexpected message page');
-      return decoded;
+      const parsed = schema.safeParse(result.data);
+      if (!parsed.success) return 'unmapped';
+      assertRequestedPage(parsed.data.data.meta, page);
+      return normalizeMessages(parsed.data.data, id);
     },
   });
 }

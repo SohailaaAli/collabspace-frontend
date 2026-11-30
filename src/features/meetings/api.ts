@@ -1,6 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiClient } from '@/shared/api/client';
+import {
+  assertRequestedPage,
+  countedPageMeta,
+  laravelPage,
+} from '@/shared/api/laravel-page';
 import { mutationResult, resourceId } from '@/shared/api/resource';
 
 export const meetingPeriods = ['upcoming', 'today', 'past'] as const;
@@ -43,18 +48,7 @@ const row = z.object({
   participants_count: count,
   participants: z.array(z.unknown()).optional(),
 });
-const pageSchema = z.object({
-  success: z.literal(true),
-  data: z.object({
-    data: z.array(row),
-    meta: z.object({
-      current_page: idSchema,
-      last_page: idSchema,
-      per_page: idSchema,
-      total: count,
-    }),
-  }),
-});
+const pageSchema = laravelPage(row, countedPageMeta);
 export type Meeting = z.infer<typeof row>;
 export function decodeMeetings(value: unknown) {
   return pageSchema.parse(value).data;
@@ -105,17 +99,17 @@ export function useMeetings(
       });
       if (result.status === 204) return null;
       const first = decodeMeetings(result.data);
+      assertRequestedPage(first.meta, page);
       if (!calendar) return first;
       const rows = new Map(first.data.map((meeting) => [meeting.id, meeting]));
-      for (let next = 2; next <= first.meta.last_page; next++) {
+      for (let next = page + 1; next <= first.meta.last_page; next++) {
         const response = await apiClient.get<unknown>('/api/v1/meetings', {
           signal,
           params: { ...params, page: next },
         });
         if (response.status === 204) break;
         const decoded = decodeMeetings(response.data);
-        if (decoded.meta.current_page !== next)
-          throw new Error('Unexpected meeting page');
+        assertRequestedPage(decoded.meta, next);
         for (const meeting of decoded.data) rows.set(meeting.id, meeting);
       }
       return { ...first, data: [...rows.values()] };

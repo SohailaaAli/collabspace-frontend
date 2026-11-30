@@ -272,6 +272,33 @@ it('uses a matching list result on direct entry and suppresses the summary if ov
   expect(get).toHaveBeenCalledWith('/api/v1/projects', expect.anything());
 });
 
+it('rejects a response for a different list page instead of caching its rows', async () => {
+  vi.spyOn(apiClient, 'get').mockResolvedValue(response([sample], 1, 2));
+  renderProjects('Team Member', '/projects?page=2');
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  expect(screen.queryByText(sample.name)).toBeNull();
+});
+
+it('refetches an invalidated project summary even when a list snapshot is available', async () => {
+  const client = createTestQueryClient();
+  const key = ['projects', 45, 'summary'];
+  client.setQueryData(key, sample);
+  client.setQueryData(
+    ['projects', 'list', { page: 1, search: '', status: '', priority: '' }],
+    decodeProjectPage(response().data),
+  );
+  await client.invalidateQueries({ queryKey: key });
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) =>
+    path === '/api/v1/projects'
+      ? response([{ ...sample, name: 'Updated project' }])
+      : { status: 204 },
+  );
+  renderProjectDetail(client);
+  expect(
+    await screen.findByRole('heading', { name: 'Updated project' }),
+  ).toBeInTheDocument();
+});
+
 it('creates teams only with validated documented fields and recognizes the documented role policy', async () => {
   expect(canAccess('createTeam', ['Administrator'])).toBe(true);
   expect(canAccess('createTeam', ['Project Manager'])).toBe(true);

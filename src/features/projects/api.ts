@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/shared/api/client';
+import {
+  assertRequestedPage,
+  countedPageMeta,
+  laravelPage,
+} from '@/shared/api/laravel-page';
 import { mutationResult, readResource } from '@/shared/api/resource';
 
 export const statuses = [
@@ -24,18 +29,7 @@ const projectRow = z.object({
   files_count: count,
   teams: z.array(z.unknown()),
 });
-const projectPage = z.object({
-  success: z.literal(true),
-  data: z.object({
-    data: z.array(projectRow),
-    meta: z.object({
-      current_page: positive,
-      last_page: positive,
-      per_page: positive,
-      total: count,
-    }),
-  }),
-});
+const projectPage = laravelPage(projectRow, countedPageMeta);
 
 export function decodeProjectPage(payload: unknown) {
   return projectPage.parse(payload).data;
@@ -111,7 +105,10 @@ async function readProjects(filters: ProjectFilters, signal: AbortSignal) {
       priority: filters.priority || undefined,
     },
   });
-  return result.status === 204 ? null : decodeProjectPage(result.data);
+  if (result.status === 204) return null;
+  const decoded = decodeProjectPage(result.data);
+  assertRequestedPage(decoded.meta, filters.page);
+  return decoded;
 }
 
 export function useProjects(filters: ProjectFilters) {
@@ -129,8 +126,6 @@ export async function findProjectSummary(id: number, signal: AbortSignal) {
       signal,
     );
     if (!result) return null;
-    if (result.meta.current_page !== page)
-      throw new Error('Unexpected project page');
     const match = result.data.find((row) => row.id === id);
     if (match) return match;
     if (page >= result.meta.last_page) return null;
@@ -153,12 +148,12 @@ export function useProjectSummary(id: number | undefined) {
         (client.getQueryState(a)?.dataUpdatedAt ?? 0),
     )
     .find(([, page]) => page?.data.some((row) => row.id === id));
-  return useQuery({
+  return useQuery<ProjectRow | null>({
     queryKey: ['projects', id, 'summary'],
     enabled: id !== undefined,
     retry: false,
     initialData: match?.[1]?.data.find((row) => row.id === id),
-    refetchOnMount: match ? false : true,
+    refetchOnMount: (query) => query.state.isInvalidated || !match,
     queryFn: ({ signal }) => findProjectSummary(positive.parse(id), signal),
   });
 }
@@ -173,7 +168,7 @@ export function useProject(id: number, enabled: boolean) {
   });
 }
 
-export async function createProject(input: z.infer<typeof projectInput>) {
+export async function createProject(input: unknown) {
   return mutationResult(
     await apiClient.post<unknown>(
       '/api/v1/projects',

@@ -20,7 +20,7 @@ import {
   uploadProjectFile,
   useFiles,
 } from './api';
-import type { FileRow } from './api';
+import type { FileRow } from './model';
 import styles from './files.module.css';
 
 export function ProjectFiles({ id }: { id?: number } = {}) {
