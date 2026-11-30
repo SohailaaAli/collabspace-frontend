@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/createTestQueryClient';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/client';
@@ -119,7 +120,7 @@ describe('task contracts', () => {
   it.each([true, false])(
     'moves optimistically and reconciles after the server result (%s)',
     async (confirmed) => {
-      const client = new QueryClient({
+      const client = createTestQueryClient({
         defaultOptions: { queries: { retry: false } },
       });
       const invalidate = vi.spyOn(client, 'invalidateQueries');

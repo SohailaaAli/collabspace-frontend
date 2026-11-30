@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/createTestQueryClient';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -22,7 +23,7 @@ function openReports(path: string, allowed: boolean) {
   vi.mocked(usePermission).mockReturnValue(allowed);
   vi.mocked(readResource).mockResolvedValue('unmapped');
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createTestQueryClient()}>
       <MemoryRouter initialEntries={[path]}>
         <Reports />
       </MemoryRouter>

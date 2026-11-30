@@ -6,7 +6,8 @@ import {
   screen,
   within,
 } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/createTestQueryClient';
 import { AxiosError } from 'axios';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -136,7 +137,7 @@ it('searches verified project names and submits their IDs without a manual ID fi
     },
   });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createTestQueryClient()}>
       <form aria-label="Task">
         <ProjectPicker required />
       </form>
@@ -188,7 +189,7 @@ function response(rows = [sample], current = 1, last = 1) {
 }
 
 function renderProjects(role = 'Team Member', path = '/projects') {
-  const client = new QueryClient();
+  const client = createTestQueryClient();
   return render(
     <QueryClientProvider client={client}>
       <SessionContext
@@ -230,7 +231,7 @@ function renderProjects(role = 'Team Member', path = '/projects') {
 }
 
 it('uses a verified cached project to populate the workspace without exposing unverified analytics', async () => {
-  const client = new QueryClient();
+  const client = createTestQueryClient();
   client.setQueryData(
     ['projects', 'list', { page: 2, search: '', status: '', priority: '' }],
     decodeProjectPage(response().data),
@@ -265,7 +266,7 @@ it('uses a matching list result on direct entry and suppresses the summary if ov
     if (path === '/api/v1/projects') return response();
     throw denial;
   });
-  renderProjectDetail(new QueryClient());
+  renderProjectDetail(createTestQueryClient());
   expect(await screen.findByText('Access denied.')).toBeInTheDocument();
   expect(screen.queryByText(sample.name)).toBeNull();
   expect(get).toHaveBeenCalledWith('/api/v1/projects', expect.anything());
@@ -508,7 +509,7 @@ it.each(['Administrator', 'Project Manager'])(
       saved = true;
       return { status: 200, data: { success: true } };
     });
-    renderProjectDetail(new QueryClient(), role);
+    renderProjectDetail(createTestQueryClient(), role);
     fireEvent.click(
       await screen.findByRole('button', { name: 'Edit project' }),
     );
@@ -537,7 +538,7 @@ it('does not offer project editing to a Team Member', async () => {
   vi.spyOn(apiClient, 'get').mockImplementation(async (path) =>
     path.endsWith('/overview') ? { status: 204 } : response(),
   );
-  renderProjectDetail(new QueryClient());
+  renderProjectDetail(createTestQueryClient());
   await screen.findByRole('heading', { name: sample.name });
   expect(screen.queryByRole('button', { name: 'Edit project' })).toBeNull();
 });

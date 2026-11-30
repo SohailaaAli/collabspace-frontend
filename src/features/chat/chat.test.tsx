@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { SessionContext } from '@/features/auth/session-context';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/createTestQueryClient';
 import {
   cleanup,
   fireEvent,
@@ -38,7 +39,7 @@ afterEach(() => {
 });
 
 function renderScreen(children: React.ReactNode) {
-  const client = new QueryClient();
+  const client = createTestQueryClient();
   return render(
     <QueryClientProvider client={client}>
       <SessionContext

@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { AxiosError } from 'axios';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/createTestQueryClient';
 import {
   cleanup,
   fireEvent,
@@ -78,7 +79,7 @@ function renderUsers(role: unknown, id = 7) {
     signUp: vi.fn(),
     signOut: vi.fn(),
   };
-  const client = new QueryClient();
+  const client = createTestQueryClient();
   render(
     <QueryClientProvider client={client}>
       <SessionContext.Provider value={session}>
