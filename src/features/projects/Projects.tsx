@@ -1,4 +1,5 @@
 import projectIcon from '@/assets/dashboard/project-violet.svg';
+import searchIcon from '@/assets/search.svg';
 import { Link, useSearchParams, useNavigate } from 'react-router';
 import { usePermission } from '@/features/authorization/usePermission';
 import { resourceId } from '@/shared/api/resource';
@@ -106,6 +107,8 @@ export function Projects() {
           label={t('searchProjects')}
           name="search"
           type="search"
+          labelStyle="search"
+          startIcon={<img src={searchIcon} alt="" />}
           defaultValue={search}
         />
         <Select
