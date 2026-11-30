@@ -1,7 +1,8 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.15fr);
-  min-block-size: min(47rem, 80dvh);
+  grid-template-columns: minmax(15rem, 31.7%) minmax(0, 1fr);
+  min-block-size: calc(100dvh - 104px);
+  margin-block-start: 8px;
   gap: 24px;
 }
 .directory,
@@ -20,9 +21,9 @@
   font-size: var(--font-size-h3);
 }
 .directory h2 {
-  padding-inline: 8px;
-  border-radius: var(--radius-field);
-  background: var(--color-background);
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--color-field-line);
+  font-size: var(--font-size-h4);
 }
 .directory nav {
   display: grid;
@@ -73,6 +74,7 @@
 @media (max-width: 700px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+    min-block-size: auto;
   }
   .directory nav {
     max-block-size: 12rem;
@@ -123,13 +125,9 @@
   font-size: var(--font-size-small-caption);
 }
 
-.directory h2 {
-  padding: 0 0 14px;
-  border-radius: 0;
-  border-block-end: 1px solid var(--color-field-line);
-  background: transparent;
-  font-size: var(--font-size-h4);
-}
 .selection {
   font-size: var(--font-size-h4);
+}
+.selection p {
+  font-weight: var(--font-weight-regular);
 }

@@ -42,6 +42,7 @@ export function Chats() {
 
         <Input
           type="search"
+          labelStyle="search"
           startIcon={<img src={searchIcon} alt="" />}
           label={t('searchProjects')}
           value={search}
