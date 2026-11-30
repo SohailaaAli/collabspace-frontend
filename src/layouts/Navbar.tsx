@@ -26,7 +26,7 @@ export type NavbarProps = {
   active?: NavItem['label'];
   onNavigation?: () => void;
   onAccount?: () => void;
-  identity?: { name: string; avatarSrc?: string };
+  identity?: { name: string; avatarSrc?: string; jobTitle?: string };
   onSearch?: () => void;
   onNotifications?: () => void;
   profile?: { name: string; subtitle?: string; avatarSrc?: string; to: string };
@@ -104,7 +104,12 @@ export function Navbar({
             onClick={onAccount}
           >
             <span className={styles.profileLabel}>
-              {identity?.name ?? t('account')}
+              <bdi>{identity?.name ?? t('account')}</bdi>
+              {identity?.jobTitle && (
+                <small>
+                  <bdi>{identity.jobTitle}</bdi>
+                </small>
+              )}
             </span>
             <Avatar
               name={identity?.name ?? t('account')}

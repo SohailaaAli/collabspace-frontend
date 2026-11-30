@@ -87,6 +87,10 @@ export function AuthenticatedLayout() {
         identity: profile && {
           name: profile.user.name,
           avatarSrc: avatarSource(profile.user.avatar_url),
+          jobTitle:
+            typeof profile.user.job_title === 'string'
+              ? profile.user.job_title.trim()
+              : undefined,
         },
         onAccount: () => open('account'),
       }}
