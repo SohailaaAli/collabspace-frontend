@@ -14,7 +14,7 @@ import fileCode from '@/assets/dashboard/file-code.png';
 import fileSql from '@/assets/dashboard/file-sql.png';
 import download from '@/assets/dashboard/download.svg';
 import calendar from '@/assets/dashboard/calendar.svg';
-import assistant from '@/assets/dashboard/assistant.png';
+import assistant from '@/assets/dashboard/assistant-thumbnail.png';
 import send from '@/assets/dashboard/send.svg';
 import assistantWashStart from '@/assets/dashboard/assistant-wash-start.svg';
 import assistantWashEnd from '@/assets/dashboard/assistant-wash-end.svg';

@@ -10,7 +10,7 @@
 
 @font-face {
   font-family: Rubik;
-  src: url('../assets/rubik.ttf') format('truetype');
+  src: url('../assets/rubik.woff2') format('woff2');
   font-weight: 300 900;
   font-style: normal;
   font-display: swap;
@@ -41,7 +41,7 @@ textarea {
   font: inherit;
 }
 
-:where(a, button, input, select, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, summary, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--color-primary-500);
   outline-offset: 2px;
 }
