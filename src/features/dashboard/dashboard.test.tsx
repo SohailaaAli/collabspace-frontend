@@ -206,6 +206,7 @@ it('marks the current route and navigates through the compact drawer', () => {
 });
 
 it('opens a debounced project result by keyboard and keeps session sign-out', async () => {
+  await import('@/features/search/GlobalSearch');
   const get = vi.spyOn(apiClient, 'get').mockImplementation(async (url) =>
     url === '/api/v1/projects'
       ? {
