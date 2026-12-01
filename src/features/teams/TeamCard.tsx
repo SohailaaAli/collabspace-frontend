@@ -2,13 +2,14 @@ import { Access } from '@/features/authorization/Access';
 import { useUsers } from '@/features/users/api';
 import { resourceId } from '@/shared/api/resource';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { avatarSource } from '@/features/auth/profile';
 import { useLocale } from '@/shared/locale';
-import { Avatar, Button, Card, Modal, Select } from '@/shared/ui';
+import { Avatar, Card, Modal, Select } from '@/shared/ui';
 import { NamedCombobox } from '@/shared/ui/NamedCombobox';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import { useTeamRoles, updateTeamMember, removeTeamMember } from './api';
-import type { Team } from './api';
+import type { ProjectTeam, Team } from './api';
 import styles from './teams.module.css';
 
 export const teamInvalidations = [
@@ -23,20 +24,37 @@ export function TeamCard({
   team,
   actions,
 }: {
-  team: Team;
+  team: Team | ProjectTeam;
   actions?: React.ReactNode;
 }) {
   const { t, locale } = useLocale();
   const [open, setOpen] = useState(false);
+  const number = new Intl.NumberFormat(locale);
+  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   return (
     <Card className={styles.teamCard}>
       <header>
-        <Button variant="outline" onClick={() => setOpen(true)}>
+        <button
+          type="button"
+          className={styles.teamName}
+          onClick={() => setOpen(true)}
+        >
           <bdi>{team.name}</bdi>
-        </Button>
+        </button>
         <small>
-          {t('meetingParticipants')}{' '}
-          {new Intl.NumberFormat(locale).format(team.members_count)}
+          {'completion_percentage' in team ? (
+            <>
+              {percent.format(team.completion_percentage / 100)} ·{' '}
+              <bdi dir="ltr">
+                {number.format(team.completed_tasks)}/
+                {number.format(team.total_tasks)}
+              </bdi>
+            </>
+          ) : (
+            <>
+              {t('meetingParticipants')} {number.format(team.members_count)}
+            </>
+          )}
         </small>
       </header>
       <ul>
@@ -47,9 +65,22 @@ export function TeamCard({
               src={avatarSource(member.avatar_url ?? null)}
               size="small"
             />
-            <div>
+            <div className={styles.teamMember}>
               <bdi>{member.name}</bdi>
               <small dir="auto">{member.role_in_team}</small>
+              {'progress_percentage' in member && (
+                <div className={styles.memberProgress}>
+                  <progress
+                    aria-label={member.name + ' ' + t('progressLabel')}
+                    max={100}
+                    value={member.progress_percentage}
+                  />
+                  <bdi dir="ltr" title={member.tasks_ratio}>
+                    {number.format(member.tasks_completed)}/
+                    {number.format(member.tasks_total)}
+                  </bdi>
+                </div>
+              )}
             </div>
           </li>
         ))}
@@ -57,13 +88,21 @@ export function TeamCard({
       {actions}
       {open && (
         <Modal title={team.name} open onClose={() => setOpen(false)}>
+          {'completion_percentage' in team && (
+            <Link
+              className={styles.teamLink}
+              to={'/teams?search=' + encodeURIComponent(team.name)}
+            >
+              {t('browseTeams')}
+            </Link>
+          )}
           <Details team={team} />
         </Modal>
       )}
     </Card>
   );
 }
-function Details({ team }: { team: Team }) {
+function Details({ team }: { team: Team | ProjectTeam }) {
   const { t } = useLocale();
   const roles = useTeamRoles();
   const [search, setSearch] = useState('');
@@ -71,7 +110,9 @@ function Details({ team }: { team: Team }) {
   const member = team.members.find((item) => item.id === memberId);
   return (
     <>
-      {team.description && <p dir="auto">{team.description}</p>}
+      {'description' in team && team.description && (
+        <p dir="auto">{team.description}</p>
+      )}
       <Access permission="manageUsers">
         {roles.data?.length ? (
           <AddMember team={team} roles={roles.data} />
@@ -95,7 +136,7 @@ function Details({ team }: { team: Team }) {
               fields={
                 <Select
                   name="role"
-                  label={t('systemRole')}
+                  label={t('selectRole')}
                   defaultValue={
                     roles.data.some(
                       (role) => role.value === member.role_in_team,
@@ -137,7 +178,7 @@ function AddMember({
   team,
   roles,
 }: {
-  team: Team;
+  team: Team | ProjectTeam;
   roles: readonly { value: string }[];
 }) {
   const { t } = useLocale();
@@ -164,7 +205,7 @@ function MemberFields({
   team,
   roles,
 }: {
-  team: Team;
+  team: Team | ProjectTeam;
   roles: readonly { value: string }[];
 }) {
   const { t, locale } = useLocale();

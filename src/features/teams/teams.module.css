@@ -44,6 +44,38 @@
   display: block;
   color: var(--color-field-muted);
 }
+.teamName {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.teamName:hover {
+  text-decoration: underline;
+}
+.teamLink {
+  color: var(--color-primary-700);
+  text-underline-offset: 0.18em;
+}
+.teamMember {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.memberProgress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-small-caption);
+}
+.memberProgress progress {
+  min-inline-size: 0;
+  inline-size: 100%;
+  accent-color: var(--color-primary-500);
+}
 
 .projectGrid {
   display: grid;

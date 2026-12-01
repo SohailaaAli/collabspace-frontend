@@ -13,23 +13,46 @@ const teamInput = z.object({
 });
 
 const idSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+const count = z.number().int().nonnegative();
+const percent = z.number().min(0).max(100);
+const member = z.object({
+  id: idSchema,
+  name: z.string(),
+  avatar_url: z.string().nullish(),
+  role_in_team: z.string(),
+  is_leader: z.boolean(),
+});
 const team = z.object({
   id: idSchema,
   name: z.string(),
   description: z.string().nullish(),
   members_count: z.number().int().nonnegative(),
   active_projects_count: z.number().int().nonnegative(),
+  members: z.array(member),
+});
+export type Team = z.infer<typeof team>;
+const projectTeam = team.pick({ id: true, name: true }).extend({
+  completion_percentage: percent,
+  total_tasks: count,
+  completed_tasks: count,
   members: z.array(
-    z.object({
-      id: idSchema,
-      name: z.string(),
-      avatar_url: z.string().nullish(),
-      role_in_team: z.string(),
-      is_leader: z.boolean(),
+    member.extend({
+      tasks_completed: count,
+      tasks_total: count,
+      tasks_ratio: z.string(),
+      progress_percentage: percent,
     }),
   ),
 });
-export type Team = z.infer<typeof team>;
+export type ProjectTeam = z.infer<typeof projectTeam>;
+const projectRoster = z.object({
+  success: z.literal(true),
+  data: z.array(projectTeam),
+});
+
+export function decodeProjectTeams(payload: unknown) {
+  return projectRoster.safeParse(payload);
+}
 const pageSchema = laravelListPage(team);
 export function useTeamDirectory(search: string, page = 1) {
   return useQuery({
@@ -114,9 +137,7 @@ export function useProjectTeams(id: number) {
         z.object({ success: z.literal(false) }).safeParse(response.data).success
       )
         throw new Error('Request rejected');
-      const result = z
-        .object({ success: z.literal(true), data: z.array(team) })
-        .safeParse(response.data);
+      const result = decodeProjectTeams(response.data);
       return result.success
         ? { state: 'empty' as const, rows: result.data.data }
         : { state: 'unmapped' as const, rows: [] };
@@ -136,7 +157,10 @@ export async function assignTeam(id: number, team: number) {
 export async function removeTeam(id: number, team: number) {
   return mutationResult(
     await apiClient.delete<unknown>(
-      '/api/v1/projects/' + id + '/teams/' + team,
+      '/api/v1/projects/' +
+        idSchema.parse(id) +
+        '/teams/' +
+        idSchema.parse(team),
     ),
   );
 }
