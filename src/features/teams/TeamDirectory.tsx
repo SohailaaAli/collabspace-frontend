@@ -50,7 +50,7 @@ export function TeamDirectory({
         )}
       </header>
       <form
-        className={styles.actions}
+        className={styles.search}
         onSubmit={(event) => {
           event.preventDefault();
           setPage(1);
@@ -66,6 +66,7 @@ export function TeamDirectory({
           name="search"
           defaultValue={search}
           label={t('searchTeams')}
+          labelStyle="search"
         />
         <Button type="submit" variant="outline">
           {t('apply')}

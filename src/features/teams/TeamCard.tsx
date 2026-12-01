@@ -66,8 +66,10 @@ export function TeamCard({
               size="small"
             />
             <div className={styles.teamMember}>
-              <bdi>{member.name}</bdi>
-              <small dir="auto">{member.role_in_team}</small>
+              <div className={styles.memberIdentity}>
+                <bdi>{member.name}</bdi>
+                <small dir="auto">{member.role_in_team}</small>
+              </div>
               {'progress_percentage' in member && (
                 <div className={styles.memberProgress}>
                   <progress

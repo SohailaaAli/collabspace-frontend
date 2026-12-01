@@ -16,9 +16,23 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: 24px;
   align-items: start;
+}
+.search,
+.actionGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.search > div {
+  flex: 0 1 20rem;
+  min-inline-size: 0;
+}
+.teamCard {
+  min-inline-size: 0;
 }
 .teamCard header {
   display: flex;
@@ -31,6 +45,7 @@
 }
 .teamCard ul {
   list-style: none;
+  margin: 4px 0 0;
   padding: 0;
 }
 .teamCard li {
@@ -41,8 +56,13 @@
   border-block-end: 1px solid var(--color-label-background);
 }
 .teamCard li small {
-  display: block;
   color: var(--color-field-muted);
+}
+.memberIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
 }
 .teamName {
   border: 0;
@@ -58,7 +78,12 @@
 }
 .teamLink {
   color: var(--color-primary-700);
+  text-decoration: none;
   text-underline-offset: 0.18em;
+}
+.teamLink:hover,
+.teamLink:focus-visible {
+  text-decoration: underline;
 }
 .teamMember {
   flex: 1;
@@ -72,9 +97,29 @@
   font-size: var(--font-size-small-caption);
 }
 .memberProgress progress {
+  flex: 1;
   min-inline-size: 0;
-  inline-size: 100%;
+  block-size: 4px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  appearance: none;
+  background: var(--color-primary-50);
   accent-color: var(--color-primary-500);
+}
+.memberProgress progress::-webkit-progress-bar {
+  background: var(--color-primary-50);
+  border-radius: var(--radius-pill);
+}
+.memberProgress progress::-webkit-progress-value {
+  background: var(--color-primary-500);
+  border-radius: var(--radius-pill);
+}
+.memberProgress progress::-moz-progress-bar {
+  background: var(--color-primary-500);
+  border-radius: var(--radius-pill);
+}
+.memberProgress bdi {
+  white-space: nowrap;
 }
 
 .projectGrid {

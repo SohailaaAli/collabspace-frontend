@@ -23,22 +23,24 @@ export function ProjectTeams({ id }: { id: number }) {
     <section className={styles.stack}>
       <header className={styles.header}>
         <h2>{t('projectTeams')}</h2>
-        <Link className={styles.teamLink} to="/teams">
-          {t('browseTeams')}
-        </Link>
-        {teams.isSuccess && (
-          <ResourceMutation
-            title={t('assignTeam')}
-            fields={
-              <TeamOptions assigned={rows?.map((team) => team.id) ?? []} />
-            }
-            validationMessage={t('checkDetails')}
-            invalidate={teamInvalidations}
-            action={(data) =>
-              assignTeam(id, resourceId.parse(data.get('team')))
-            }
-          />
-        )}
+        <div className={styles.actionGroup}>
+          <Link className={styles.teamLink} to="/teams">
+            {t('browseTeams')}
+          </Link>
+          {teams.isSuccess && teams.data.state !== 'unmapped' && (
+            <ResourceMutation
+              title={t('assignTeam')}
+              fields={
+                <TeamOptions assigned={rows?.map((team) => team.id) ?? []} />
+              }
+              validationMessage={t('checkDetails')}
+              invalidate={teamInvalidations}
+              action={(data) =>
+                assignTeam(id, resourceId.parse(data.get('team')))
+              }
+            />
+          )}
+        </div>
       </header>
       {rows?.length ? (
         <div className={styles.projectGrid}>

@@ -123,9 +123,10 @@ export async function createTeam(input: unknown) {
   );
 }
 
-export function useProjectTeams(id: number) {
+export function useProjectTeams(id?: number) {
   return useQuery({
     queryKey: ['projects', id, 'teams'],
+    enabled: id !== undefined,
     retry: false,
     queryFn: async ({ signal }) => {
       const response = await apiClient.get<unknown>(
