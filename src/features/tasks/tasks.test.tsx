@@ -22,7 +22,7 @@ import {
   useTasks,
 } from './api';
 import { decodeTask, decodeTasks, taskCreate } from './model';
-import { TaskCreateDialog } from './TaskForms';
+import { TaskCreateDialog, TaskOperation } from './TaskForms';
 
 const row = {
   id: 7,
@@ -40,6 +40,96 @@ afterEach(() => {
 });
 
 describe('task contracts', () => {
+  it('assigns an unassigned task from the authorized project roster and refreshes dependent data', async () => {
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = true;
+        },
+      },
+      close: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = false;
+        },
+      },
+    });
+    const get = vi.spyOn(apiClient, 'get').mockImplementation(async (url) => {
+      if (url === '/api/v1/tasks/7')
+        return {
+          status: 200,
+          data: { success: true, data: { ...row, assigned_to: null } },
+        };
+      if (url !== '/api/v1/projects/42/teams')
+        throw new Error('Unexpected lookup');
+      return {
+        status: 200,
+        data: {
+          success: true,
+          data: [
+            {
+              id: 1,
+              name: 'Example team',
+              completion_percentage: 0,
+              total_tasks: 0,
+              completed_tasks: 0,
+              members: [
+                {
+                  id: 8,
+                  name: 'Example assignee',
+                  avatar_url: null,
+                  role_in_team: 'Member',
+                  is_leader: false,
+                  tasks_completed: 0,
+                  tasks_total: 0,
+                  tasks_ratio: '0/0',
+                  progress_percentage: 0,
+                },
+              ],
+            },
+          ],
+        },
+      };
+    });
+    const patch = vi
+      .spyOn(apiClient, 'patch')
+      .mockResolvedValue({ status: 200, data: { success: true } });
+    const client = createTestQueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const onBack = vi.fn();
+    render(
+      <QueryClientProvider client={client}>
+        <TaskOperation
+          id={7}
+          action="assign"
+          projectId={42}
+          onAssign={vi.fn()}
+          onBack={onBack}
+        />
+      </QueryClientProvider>,
+    );
+    const selector = await screen.findByRole('combobox', {
+      name: 'Select member',
+    });
+    fireEvent.focus(selector);
+    fireEvent.click(screen.getByRole('option', { name: 'Example assignee' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Assign task' }));
+    await waitFor(() => expect(onBack).toHaveBeenCalledOnce());
+    expect(patch).toHaveBeenCalledExactlyOnceWith('/api/v1/tasks/7/assign', {
+      assigned_to: 8,
+    });
+    expect(get.mock.calls.map(([url]) => url)).not.toContain('/api/v1/users');
+    for (const key of [
+      'tasks',
+      'projects',
+      'teams',
+      'dashboard',
+      'notifications',
+    ])
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: [key] });
+  });
+
   it('accepts an empty Laravel task page with nullable ranges', () => {
     expect(
       decodeTasks(

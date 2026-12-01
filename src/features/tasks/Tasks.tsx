@@ -6,9 +6,19 @@ import searchIcon from '@/assets/search.svg';
 import calendar from '@/assets/dashboard/calendar.svg';
 import { useLocale } from '@/shared/locale';
 import { useSession } from '@/features/auth/session-context';
+import { avatarSource } from '@/features/auth/profile';
+import { useProjectTeams } from '@/features/teams/api';
 import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { forbidden, resourceId } from '@/shared/api/resource';
-import { Badge, Button, Card, Input, Select } from '@/shared/ui';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Dropdown,
+  Input,
+  Select,
+} from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { UnconfirmedTaskChange, useTasks } from './api';
 import type { TaskFilters } from './api';
@@ -47,14 +57,24 @@ export function Tasks({
   const [search, setSearch] = useState('');
   const [createFor, setCreateFor] = useState<TaskStatus>();
   const [detail, setDetail] = useState<number | undefined>(initialTask);
-  const [operation, setOperation] = useState<'edit' | 'attach'>();
+  const [operation, setOperation] = useState<'edit' | 'attach' | 'assign'>();
   const drag = useRef<Task | undefined>(undefined);
+  const board = useRef<HTMLDivElement>(null);
   const [target, setTarget] = useState<TaskStatus>();
   const { query, mutation, move } = useTasks(
     projectId,
     projectId ? undefined : filters,
   );
   const data = query.isError ? undefined : query.data;
+  const rosterProject = projectId ?? filters.project_id;
+  const roster = useProjectTeams(rosterProject);
+  const members = new Map(
+    (roster.isError ? [] : (roster.data?.rows ?? []))
+      .flatMap((team) => team.members)
+      .map((member) => [member.id, member]),
+  );
+  const detailProject =
+    data?.tasks.find((task) => task.id === detail)?.project_id ?? projectId;
   const visible = data?.tasks.filter((task) =>
     task.name
       .toLocaleLowerCase(locale)
@@ -174,7 +194,7 @@ export function Tasks({
         </p>
       )}
       {(!query.isError || data) && (
-        <div className={styles.board}>
+        <div ref={board} className={styles.board}>
           {taskStatuses.map((status, index) => (
             <section
               key={status}
@@ -219,71 +239,104 @@ export function Tasks({
                 </Button>
                 {visible
                   ?.filter((task) => task.status === status)
-                  .map((task) => (
-                    <Card
-                      className={styles.task}
-                      key={task.id}
-                      draggable={!mutation.isPending}
-                      onDragStart={(event) => {
-                        drag.current = task;
-                        event.dataTransfer.effectAllowed = 'move';
-                        event.dataTransfer.setData(
-                          'text/plain',
-                          String(task.id),
-                        );
-                      }}
-                      onDragEnd={() => {
-                        drag.current = undefined;
-                        setTarget(undefined);
-                      }}
-                    >
-                      <div className={styles.taskHeading}>
-                        <button
-                          type="button"
-                          dir="auto"
-                          onClick={() => setDetail(task.id)}
-                        >
-                          {task.name}
-                        </button>
-                        {task.priority && (
-                          <Badge tone={tones[task.priority]}>
-                            {t(task.priority)}
-                          </Badge>
-                        )}
-                      </div>
-                      {task.description && <p dir="auto">{task.description}</p>}
-                      {task.due_date && (
-                        <time dateTime={task.due_date}>
-                          <img src={calendar} alt="" />{' '}
-                          {date.format(new Date(task.due_date))}
-                        </time>
-                      )}
-                      <Select
-                        label={t('moveTask')}
-                        variant="compact"
-                        value={task.status}
-                        disabled={mutation.isPending}
-                        onChange={(event) => {
-                          const next = taskStatus.parse(
-                            event.currentTarget.value,
+                  .map((task) => {
+                    const scope = task.project_id ?? projectId;
+                    const assignee =
+                      scope === rosterProject && task.assigned_to
+                        ? members.get(task.assigned_to)
+                        : undefined;
+                    return (
+                      <Card
+                        className={styles.task}
+                        key={task.id}
+                        draggable={!mutation.isPending}
+                        onDragStart={(event) => {
+                          drag.current = task;
+                          event.dataTransfer.effectAllowed = 'move';
+                          event.dataTransfer.setData(
+                            'text/plain',
+                            String(task.id),
                           );
-                          const board = event.currentTarget.closest(
-                            '.' + styles.board,
-                          );
-                          board
-                            ?.querySelector<HTMLElement>(
-                              '[data-column="' +
-                                taskStatuses.indexOf(next) +
-                                '"] h2',
-                            )
-                            ?.focus();
-                          move(task, next);
+                        }}
+                        onDragEnd={() => {
+                          drag.current = undefined;
+                          setTarget(undefined);
                         }}
                       >
-                        <TaskOptions values={taskStatuses} />
-                      </Select>
-                    </Card>
-                  ))}
+                        <div className={styles.taskHeading}>
+                          <button
+                            type="button"
+                            dir="auto"
+                            onClick={() => setDetail(task.id)}
+                          >
+                            {task.name}
+                          </button>
+                          {task.priority && (
+                            <Badge tone={tones[task.priority]}>
+                              {t(task.priority)}
+                            </Badge>
+                          )}
+                        </div>
+                        {task.description && (
+                          <p dir="auto">{task.description}</p>
+                        )}
+                        <div className={styles.taskFooter}>
+                          {assignee ? (
+                            <span
+                              className={styles.assignee}
+                              title={assignee.name}
+                            >
+                              <Avatar
+                                decorative
+                                size="small"
+                                name={assignee.name}
+                                src={avatarSource(assignee.avatar_url ?? null)}
+                              />
+                              <bdi>{assignee.name}</bdi>
+                            </span>
+                          ) : task.assigned_to === null ? (
+                            <span>{t('taskUnassigned')}</span>
+                          ) : null}
+                          {task.due_date && (
+                            <time dateTime={task.due_date}>
+                              <img src={calendar} alt="" />
+                              {date.format(new Date(task.due_date))}
+                            </time>
+                          )}
+                          <Dropdown
+                            label={t('taskActions') + ': ' + task.name}
+                            variant="actions"
+                            options={[
+                              ...(scope
+                                ? [{ value: 'assign', label: t('assignTask') }]
+                                : []),
+                              ...taskStatuses
+                                .filter((next) => next !== status)
+                                .map((next) => ({
+                                  value: next,
+                                  label: t('moveTask') + ': ' + t(next),
+                                  disabled: mutation.isPending,
+                                })),
+                            ]}
+                            onChange={(value) => {
+                              if (value === 'assign') {
+                                setDetail(task.id);
+                                setOperation('assign');
+                              } else {
+                                const next = taskStatus.parse(value);
+                                board.current
+                                  ?.querySelector<HTMLElement>(
+                                    `[data-column="${taskStatuses.indexOf(next)}"] h2`,
+                                  )
+                                  ?.focus();
+                                move(task, next);
+                              }
+                            }}
+                          />
+                        </div>
+                      </Card>
+                    );
+                  })}
               </div>
             </section>
           ))}
@@ -298,7 +351,7 @@ export function Tasks({
       )}
       {detail && !operation && (
         <TaskDetailDialog
-          projectId={projectId}
+          projectId={detailProject}
           id={detail}
           onClose={() => setDetail(undefined)}
           onAction={setOperation}
@@ -308,6 +361,8 @@ export function Tasks({
         <TaskOperation
           id={detail}
           action={operation}
+          projectId={detailProject}
+          onAssign={() => setOperation('assign')}
           onBack={() => setOperation(undefined)}
         />
       )}

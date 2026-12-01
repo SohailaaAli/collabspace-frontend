@@ -61,6 +61,18 @@
 .dropdown[data-variant='language'] .options {
   inset-inline: auto 0;
 }
+.dropdown[data-variant='actions'] summary {
+  justify-content: center;
+  min-inline-size: 32px;
+  border-radius: var(--radius-field);
+  font-size: var(--font-size-body);
+}
+.dropdown[data-variant='actions'] .options {
+  inset-inline: auto 0;
+}
+.dropdown[data-variant='actions'] summary:hover {
+  background: var(--color-label-background);
+}
 .dropdown[data-variant='language'] summary:hover,
 .dropdown[data-variant='language'] .option:hover:not(:disabled) {
   background: var(--color-label-background);

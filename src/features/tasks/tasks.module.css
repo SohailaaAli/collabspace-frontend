@@ -64,7 +64,6 @@
 .column {
   min-inline-size: 0;
   min-block-size: 43rem;
-  overflow: hidden;
   border: 1px solid var(--color-secondary-50);
   border-radius: var(--radius-panel);
   background: var(--color-white);
@@ -82,6 +81,8 @@
   margin: 0;
   padding: 12px 18px;
   background: var(--color-background);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
   font-size: var(--font-size-small-caption);
 }
 
@@ -132,12 +133,34 @@
 
 .task {
   display: grid;
+  grid-template-rows: auto auto 1fr;
   gap: 12px;
   min-inline-size: 0;
+  min-block-size: 10.25rem;
   padding: 16px;
   background: var(--color-background);
   font-size: var(--font-size-small-caption);
   overflow-wrap: anywhere;
+}
+.taskFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: end;
+  gap: 4px 8px;
+  grid-row: 3;
+}
+.taskFooter > details {
+  margin-inline-start: auto;
+}
+.assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.task time {
+  white-space: nowrap;
 }
 
 .taskHeading {
@@ -222,4 +245,8 @@
   inline-size: 18px;
   block-size: 18px;
   opacity: 0.65;
+}
+
+.fields input[type='date'] {
+  min-inline-size: 0;
 }

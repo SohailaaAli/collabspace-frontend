@@ -8,7 +8,7 @@ import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { Button, Input, Modal, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
-import { forbidden, resourceId } from '@/shared/api/resource';
+import { forbidden } from '@/shared/api/resource';
 import taskIcon from '@/assets/dashboard/project-violet.svg';
 import {
   assignTask,
@@ -18,7 +18,13 @@ import {
   taskInvalidations,
   useTaskDetail,
 } from './api';
-import { taskCreate, taskPriorities, taskStatuses } from './model';
+import {
+  taskCreate,
+  taskPriorities,
+  taskPriority,
+  taskStatuses,
+  taskStatus,
+} from './model';
 import type { TaskStatus } from './model';
 import styles from './tasks.module.css';
 
@@ -98,7 +104,7 @@ export function TaskCreateDialog({
         if (!mutation.isPending) onClose();
       }}
     >
-      <form onSubmit={submit}>
+      <form noValidate onSubmit={submit}>
         <fieldset
           className={styles.form}
           disabled={mutation.isPending || mutation.isSuccess}
@@ -162,7 +168,7 @@ export function TaskDetailDialog({
   id: number;
   projectId?: number;
   onClose: () => void;
-  onAction: (action: 'edit' | 'attach') => void;
+  onAction: (action: 'edit' | 'attach' | 'assign') => void;
 }) {
   const { t } = useLocale();
   const query = useTaskDetail(id);
@@ -178,6 +184,11 @@ export function TaskDetailDialog({
             {t(task.status)}
             {task.priority && ' · ' + t(task.priority)}
           </p>
+          {task.due_date && (
+            <p>
+              <time dateTime={task.due_date}>{task.due_date}</time>
+            </p>
+          )}
 
           <div className={styles.actions}>
             <Button
@@ -191,26 +202,12 @@ export function TaskDetailDialog({
             <Button variant="outline" onClick={() => onAction('attach')}>
               {t('uploadFile')}
             </Button>
+            {(task.project_id ?? projectId) && (
+              <Button variant="outline" onClick={() => onAction('assign')}>
+                {t('assignTask')}
+              </Button>
+            )}
           </div>
-          {(projectId ?? task.project_id) && (
-            <ResourceMutation
-              title={t('assignTask')}
-              fields={
-                <ProjectAssignee
-                  project={(projectId ?? task.project_id)!}
-                  required
-                />
-              }
-              validationMessage={t('selectMember')}
-              invalidate={[...taskInvalidations, ['notifications']]}
-              action={(data) =>
-                assignTask(
-                  id,
-                  resourceId.parse(data.get('assigned_to')).toString(),
-                )
-              }
-            />
-          )}
         </div>
       ) : (
         <ResourceFeedback
@@ -228,28 +225,57 @@ export function TaskDetailDialog({
 export function TaskOperation({
   id,
   action,
+  projectId,
+  onAssign,
   onBack,
 }: {
   id: number;
-  action: 'edit' | 'attach';
+  action: 'edit' | 'attach' | 'assign';
+  projectId?: number;
+  onAssign: () => void;
   onBack: () => void;
 }) {
   const { t } = useLocale();
   const query = useTaskDetail(id);
   const task = typeof query.data === 'object' ? query.data : undefined;
+  const scope = task?.project_id ?? projectId;
+  if (action === 'assign' && scope && !forbidden(query.error))
+    return (
+      <ResourceMutation
+        title={t('assignTask')}
+        fields={<ProjectAssignee project={scope} required />}
+        onDialogClose={onBack}
+        onConfirmed={onBack}
+        submitLabel={t('assignTask')}
+        validationMessage={t('selectMember')}
+        invalidate={[...taskInvalidations, ['notifications']]}
+        action={(data) => assignTask(id, data.get('assigned_to'))}
+      />
+    );
   if (query.isError)
     return (
       <Modal title={t('taskDetails')} open onClose={onBack}>
         <ResourceFeedback query={{ ...query, data: undefined }} />
       </Modal>
     );
-  if (!task) return null;
+  if (!task || action === 'assign')
+    return (
+      <Modal title={t('taskDetails')} open onClose={onBack}>
+        <ResourceFeedback
+          query={{
+            ...query,
+            data: typeof query.data === 'string' ? query.data : undefined,
+          }}
+        />
+      </Modal>
+    );
   const title = t(action === 'edit' ? 'editTask' : 'uploadFile');
   return (
     <>
       <ResourceMutation
         title={title}
         onDialogClose={onBack}
+        onConfirmed={onBack}
         invalidate={
           action === 'attach'
             ? [...taskInvalidations, ['files']]
@@ -273,6 +299,11 @@ export function TaskOperation({
               >
                 <TaskOptions values={taskPriorities} />
               </Select>
+              {scope && (
+                <Button variant="outline" onClick={onAssign}>
+                  {t('assignTask')}
+                </Button>
+              )}
               <Select
                 label={t('status')}
                 name="status"
@@ -290,12 +321,8 @@ export function TaskOperation({
           if (action === 'edit')
             return editTask(id, {
               name: String(fields.get('name')),
-              priority: taskPriorities.find(
-                (value) => value === fields.get('priority'),
-              )!,
-              status: taskStatuses.find(
-                (value) => value === fields.get('status'),
-              )!,
+              priority: taskPriority.parse(fields.get('priority')),
+              status: taskStatus.parse(fields.get('status')),
             });
           const file = fields.get('file');
           if (!(file instanceof File) || !file.name)

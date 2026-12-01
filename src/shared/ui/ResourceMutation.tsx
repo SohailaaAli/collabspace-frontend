@@ -16,6 +16,7 @@ export function ResourceMutation({
   invalidate = [],
   destructive = false,
   onDialogClose,
+  onConfirmed,
   validationMessage,
   submitLabel,
   wide,
@@ -26,6 +27,7 @@ export function ResourceMutation({
   invalidate?: ReadonlyArray<readonly unknown[]>;
   destructive?: boolean;
   onDialogClose?: () => void;
+  onConfirmed?: () => void;
   validationMessage?: string;
   submitLabel?: string;
   wide?: boolean;
@@ -36,10 +38,11 @@ export function ResourceMutation({
   const submitting = useRef(false);
   const mutation = useMutation({
     mutationFn: action,
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       await Promise.all(
         invalidate.map((queryKey) => client.invalidateQueries({ queryKey })),
       );
+      if (result === 'confirmed') onConfirmed?.();
     },
   });
 

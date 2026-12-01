@@ -94,7 +94,7 @@ type DropdownProps = {
   options: readonly DropdownOption[];
   value?: string;
   onChange: (value: string) => void;
-  variant?: 'language';
+  variant?: 'language' | 'actions';
 };
 
 export function Dropdown({
@@ -170,8 +170,14 @@ export function Dropdown({
         ref={summary}
         aria-label={selected ? label + ': ' + selected.label : label}
       >
-        <img src={chevron} alt="" />
-        <span lang={selected?.lang}>{selected?.label ?? label}</span>
+        {variant === 'actions' ? (
+          <span aria-hidden="true">⋮</span>
+        ) : (
+          <>
+            <img src={chevron} alt="" />
+            <span lang={selected?.lang}>{selected?.label ?? label}</span>
+          </>
+        )}
       </summary>
       <div className={styles.options} role="group" aria-label={label}>
         {options.map((option) => (
@@ -182,8 +188,8 @@ export function Dropdown({
             aria-pressed={value === option.value}
             disabled={option.disabled}
             onClick={() => {
-              onChange(option.value);
               closeDropdown();
+              onChange(option.value);
             }}
           >
             <span lang={option.lang}>{option.label}</span>
