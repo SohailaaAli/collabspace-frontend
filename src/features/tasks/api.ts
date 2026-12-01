@@ -4,7 +4,10 @@ import { apiClient } from '@/shared/api/client';
 import { mutationResult, resourceId } from '@/shared/api/resource';
 import {
   decodeTask,
+  decodeTaskAssignment,
   decodeTasks,
+  reconcileTaskAssignee,
+  reconcileTaskCollection,
   taskCreate,
   taskId,
   taskStatus,
@@ -47,12 +50,16 @@ export function useTasks(projectId?: number, filters?: TaskFilters) {
   const key = projectId
     ? (['tasks', 'board', projectId] as const)
     : (['tasks', 'list', filters] as const);
+  const client = useQueryClient();
   const query = useQuery({
     queryKey: key,
-    queryFn: ({ signal }) => readTasks(projectId, filters, signal),
+    queryFn: async ({ signal }) =>
+      reconcileTaskCollection(
+        await readTasks(projectId, filters, signal),
+        client.getQueryData<TaskCollection>(key),
+      ),
     retry: false,
   });
-  const client = useQueryClient();
   const findCachedBoard = () =>
     client.getQueryCache().find({ queryKey: key, exact: true });
   const locked = useRef(false);
@@ -118,16 +125,24 @@ export function useTasks(projectId?: number, filters?: TaskFilters) {
 }
 
 export function useTaskDetail(id: number) {
+  const client = useQueryClient();
+  const queryKey = ['tasks', 'detail', id] as const;
   return useQuery({
-    queryKey: ['tasks', 'detail', id],
+    queryKey,
     retry: false,
     queryFn: async ({ signal }) => {
       const { data, status } = await apiClient.get<unknown>(taskPath(id), {
         signal,
       });
-      return status === 204
-        ? ('empty' as const)
-        : (decodeTask(data, id) ?? ('unmapped' as const));
+      if (status === 204) return 'empty' as const;
+      const task = decodeTask(data, id);
+      const previous = client.getQueryData<Task | string>(queryKey);
+      return task
+        ? reconcileTaskAssignee(
+            task,
+            typeof previous === 'object' ? previous : undefined,
+          )
+        : ('unmapped' as const);
     },
   });
 }
@@ -159,11 +174,59 @@ export async function patchTaskStatus(id: number, status: TaskStatus) {
 }
 
 export async function assignTask(id: number, assignee: unknown) {
-  return mutationResult(
-    await apiClient.patch(taskPath(id) + '/assign', {
-      assigned_to: resourceId.parse(assignee),
-    }),
-  );
+  const assignedTo = resourceId.parse(assignee);
+  const response = await apiClient.patch(taskPath(id) + '/assign', {
+    assigned_to: assignedTo,
+  });
+  const result = mutationResult(response);
+  const task =
+    response.status >= 200 && response.status < 300
+      ? decodeTaskAssignment(response.data, id, assignedTo)
+      : undefined;
+  return {
+    result: task ? ('confirmed' as const) : result,
+    task,
+  };
+}
+
+export function useAssignTask() {
+  const client = useQueryClient();
+  return async (id: number, assignee: unknown) => {
+    const entries = client.getQueryCache().findAll({ queryKey: ['tasks'] });
+    const { result, task } = await assignTask(id, assignee);
+    if (!task) return result;
+    await Promise.all(
+      entries
+        .filter(
+          (entry) => client.getQueryCache().get(entry.queryHash) === entry,
+        )
+        .map((entry) =>
+          client.cancelQueries({ queryKey: entry.queryKey, exact: true }),
+        ),
+    );
+    const applyAssignee = (row: Task): Task =>
+      row.id === id
+        ? { ...row, assigned_to: task.assigned_to, assignee: task.assignee }
+        : row;
+    for (const entry of entries) {
+      if (client.getQueryCache().get(entry.queryHash) !== entry) continue;
+      const [, kind, scope] = entry.queryKey;
+      if (kind === 'detail' && scope === id)
+        client.setQueryData<Task | string>(entry.queryKey, (row) =>
+          typeof row === 'object' ? applyAssignee(row) : row,
+        );
+      if (kind === 'board' || kind === 'list')
+        client.setQueryData<TaskCollection>(
+          entry.queryKey,
+          (collection) =>
+            collection && {
+              ...collection,
+              tasks: collection.tasks.map(applyAssignee),
+            },
+        );
+    }
+    return result;
+  };
 }
 
 export async function attachTaskFile(id: number, file: File) {

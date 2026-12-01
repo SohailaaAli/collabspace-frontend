@@ -11,14 +11,15 @@ import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import { forbidden } from '@/shared/api/resource';
 import taskIcon from '@/assets/dashboard/project-violet.svg';
 import {
-  assignTask,
   attachTaskFile,
   createTask,
   editTask,
   taskInvalidations,
+  useAssignTask,
   useTaskDetail,
 } from './api';
 import {
+  reconcileTaskAssignee,
   taskCreate,
   taskPriorities,
   taskPriority,
@@ -26,7 +27,28 @@ import {
   taskStatus,
 } from './model';
 import type { TaskStatus } from './model';
+import type { Task } from './model';
+import { avatarSource } from '@/features/auth/profile';
+import { Avatar } from '@/shared/ui';
 import styles from './tasks.module.css';
+
+export function TaskAssignee({
+  assignee,
+}: {
+  assignee: NonNullable<Task['assignee']>;
+}) {
+  return (
+    <span className={styles.assignee} title={assignee.name}>
+      <Avatar
+        decorative
+        size="small"
+        name={assignee.name}
+        src={avatarSource(assignee.avatar_url ?? null)}
+      />
+      <bdi>{assignee.name}</bdi>
+    </span>
+  );
+}
 
 export function TaskOptions({
   values,
@@ -162,24 +184,34 @@ export function TaskCreateDialog({
 export function TaskDetailDialog({
   id,
   projectId,
+  fallbackTask,
   onClose,
   onAction,
 }: {
   id: number;
   projectId?: number;
+  fallbackTask?: Task;
   onClose: () => void;
   onAction: (action: 'edit' | 'attach' | 'assign') => void;
 }) {
   const { t } = useLocale();
   const query = useTaskDetail(id);
   const data = query.data;
-  const task = !query.isError && typeof data === 'object' ? data : undefined;
+  const task =
+    !query.isError && typeof data === 'object'
+      ? taskWithAssignment(data, fallbackTask)
+      : undefined;
   return (
     <Modal title={t('taskDetails')} open onClose={onClose}>
       {task ? (
         <div className={styles.form}>
           <h3 dir="auto">{task.name}</h3>
           {task.description && <p dir="auto">{task.description}</p>}
+          {task.assignee ? (
+            <TaskAssignee assignee={task.assignee} />
+          ) : (
+            task.assigned_to === null && <p>{t('taskUnassigned')}</p>
+          )}
           <p>
             {t(task.status)}
             {task.priority && ' · ' + t(task.priority)}
@@ -204,7 +236,7 @@ export function TaskDetailDialog({
             </Button>
             {(task.project_id ?? projectId) && (
               <Button variant="outline" onClick={() => onAction('assign')}>
-                {t('assignTask')}
+                {t(task.assigned_to ? 'reassignTask' : 'assignTask')}
               </Button>
             )}
           </div>
@@ -226,30 +258,37 @@ export function TaskOperation({
   id,
   action,
   projectId,
+  fallbackTask,
   onAssign,
   onBack,
 }: {
   id: number;
   action: 'edit' | 'attach' | 'assign';
   projectId?: number;
+  fallbackTask?: Task;
   onAssign: () => void;
   onBack: () => void;
 }) {
   const { t } = useLocale();
   const query = useTaskDetail(id);
-  const task = typeof query.data === 'object' ? query.data : undefined;
+  const task =
+    typeof query.data === 'object'
+      ? taskWithAssignment(query.data, fallbackTask)
+      : undefined;
   const scope = task?.project_id ?? projectId;
-  if (action === 'assign' && scope && !forbidden(query.error))
+  if (
+    action === 'assign' &&
+    scope &&
+    !forbidden(query.error) &&
+    (!query.isPending || fallbackTask?.assigned_to !== undefined)
+  )
     return (
-      <ResourceMutation
-        title={t('assignTask')}
-        fields={<ProjectAssignee project={scope} required />}
-        onDialogClose={onBack}
-        onConfirmed={onBack}
-        submitLabel={t('assignTask')}
-        validationMessage={t('selectMember')}
-        invalidate={[...taskInvalidations, ['notifications']]}
-        action={(data) => assignTask(id, data.get('assigned_to'))}
+      <TaskAssignment
+        key={`${id}:${scope}`}
+        id={id}
+        project={scope}
+        task={task ?? fallbackTask}
+        onBack={onBack}
       />
     );
   if (query.isError)
@@ -300,9 +339,16 @@ export function TaskOperation({
                 <TaskOptions values={taskPriorities} />
               </Select>
               {scope && (
-                <Button variant="outline" onClick={onAssign}>
-                  {t('assignTask')}
-                </Button>
+                <>
+                  {task.assignee ? (
+                    <TaskAssignee assignee={task.assignee} />
+                  ) : (
+                    task.assigned_to === null && <p>{t('taskUnassigned')}</p>
+                  )}
+                  <Button variant="outline" onClick={onAssign}>
+                    {t(task.assigned_to ? 'reassignTask' : 'assignTask')}
+                  </Button>
+                </>
               )}
               <Select
                 label={t('status')}
@@ -331,5 +377,56 @@ export function TaskOperation({
         }}
       />
     </>
+  );
+}
+
+function taskWithAssignment(task: Task, fallback?: Task): Task {
+  if (!fallback || fallback.id !== task.id) return task;
+  if (task.assigned_to === undefined)
+    return {
+      ...task,
+      assigned_to: fallback.assigned_to,
+      assignee: fallback.assignee,
+    };
+  return reconcileTaskAssignee(task, fallback);
+}
+
+function TaskAssignment({
+  id,
+  project,
+  task,
+  onBack,
+}: {
+  id: number;
+  project: number;
+  task?: Task;
+  onBack: () => void;
+}) {
+  const { t } = useLocale();
+  const [selected, setSelected] = useState<number>();
+  const assign = useAssignTask();
+  const current = task?.assigned_to;
+  const title = t(current ? 'reassignTask' : 'assignTask');
+  return (
+    <ResourceMutation
+      title={title}
+      fields={
+        <ProjectAssignee
+          project={project}
+          required
+          current={
+            current ? { id: current, name: task?.assignee?.name } : undefined
+          }
+          onSelect={setSelected}
+        />
+      }
+      onDialogClose={onBack}
+      onConfirmed={onBack}
+      submitLabel={title}
+      submitDisabled={!selected || selected === current}
+      validationMessage={t('selectMember')}
+      invalidate={[...taskInvalidations, ['notifications']]}
+      action={(data) => assign(id, data.get('assigned_to'))}
+    />
   );
 }

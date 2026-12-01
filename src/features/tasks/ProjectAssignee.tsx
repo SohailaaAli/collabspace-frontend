@@ -3,26 +3,37 @@ import { useProjectTeams } from '@/features/teams/api';
 import { useLocale } from '@/shared/locale';
 import { NamedCombobox } from '@/shared/ui/NamedCombobox';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
+import { Avatar } from '@/shared/ui';
+import { avatarSource } from '@/features/auth/profile';
 
 export function ProjectAssignee({
   project,
   required = false,
+  current,
+  onSelect,
 }: {
   project: number;
   required?: boolean;
+  current?: { id: number; name?: string };
+  onSelect?: (id: number | undefined) => void;
 }) {
   const { t, locale } = useLocale();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState<string>();
+  const [selected, setSelected] = useState(current?.id);
   const query = useProjectTeams(project);
   const members = new Map(
     (query.data?.rows ?? [])
       .flatMap((team) => team.members)
       .map((member) => [member.id, member]),
   );
-  const options = [...members.values()].filter((member) =>
-    member.name
-      .toLocaleLowerCase(locale)
-      .includes(search.toLocaleLowerCase(locale)),
+  const term =
+    search ?? current?.name ?? (current && members.get(current.id)?.name) ?? '';
+  const options = [...members.values()].filter(
+    (member) =>
+      selected !== undefined ||
+      member.name
+        .toLocaleLowerCase(locale)
+        .includes(term.toLocaleLowerCase(locale)),
   );
   if (query.isPending || query.isError || !members.size) {
     return (
@@ -37,9 +48,26 @@ export function ProjectAssignee({
       name="assigned_to"
       label={t('selectMember')}
       placeholder={t('selectMember')}
-      options={options}
-      search={search}
+      options={options.map((member) => ({
+        ...member,
+        detail: member.role_in_team,
+        leading: (
+          <Avatar
+            decorative
+            size="small"
+            name={member.name}
+            src={avatarSource(member.avatar_url ?? null)}
+          />
+        ),
+      }))}
+      search={term}
       onSearch={setSearch}
+      onSelect={(id) => {
+        setSelected(id);
+        onSelect?.(id);
+      }}
+      initialSelection={current?.id}
+      inlineOptions
       required={required}
     />
   );

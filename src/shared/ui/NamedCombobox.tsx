@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Input } from './controls';
 import styles from './named-combobox.module.css';
 
@@ -11,12 +12,21 @@ export function NamedCombobox({
   onSelect,
   required = false,
   placeholder,
+  initialSelection,
+  inlineOptions,
 }: {
   label: string;
   placeholder?: string;
   required?: boolean;
   name?: string;
-  options: readonly { id: number; name: string; detail?: string }[];
+  options: readonly {
+    id: number;
+    name: string;
+    detail?: string;
+    leading?: ReactNode;
+  }[];
+  initialSelection?: number;
+  inlineOptions?: boolean;
   search: string;
   onSearch: (value: string) => void;
   onSelect?: (id: number | undefined) => void;
@@ -25,7 +35,7 @@ export function NamedCombobox({
   const [invalid, setInvalid] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(-1);
-  const [selection, setSelection] = useState<number>();
+  const [selection, setSelection] = useState(initialSelection);
   const visible = expanded && options.length > 0;
   function select(option: (typeof options)[number]) {
     setSelection(option.id);
@@ -100,6 +110,7 @@ export function NamedCombobox({
         aria-label={label}
         hidden={!visible}
         className={styles.options}
+        data-inline={inlineOptions || undefined}
       >
         {options.map((option, index) => (
           <li
@@ -111,12 +122,15 @@ export function NamedCombobox({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => select(option)}
           >
-            <bdi>{option.name}</bdi>
-            {option.detail && (
-              <small>
-                <bdi>{option.detail}</bdi>
-              </small>
-            )}
+            {option.leading}
+            <span className={styles.optionText}>
+              <bdi>{option.name}</bdi>
+              {option.detail && (
+                <small>
+                  <bdi>{option.detail}</bdi>
+                </small>
+              )}
+            </span>
           </li>
         ))}
       </ul>

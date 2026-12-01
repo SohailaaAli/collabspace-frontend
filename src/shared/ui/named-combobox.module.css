@@ -21,6 +21,26 @@
   padding: 8px 12px;
   border-radius: var(--radius-field);
 }
+.options[data-inline] {
+  position: static;
+  max-block-size: min(12rem, 32dvh);
+  box-shadow: none;
+}
+.options li:has(.optionText > small),
+.options li:has(.optionText:not(:first-child)) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+}
+.options[hidden] {
+  display: none;
+}
+.optionText {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
 .options li:hover,
 .options li[data-active],
 .options li[aria-selected='true'] {

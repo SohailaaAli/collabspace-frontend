@@ -14,6 +14,12 @@ export const taskPriority = z.enum(taskPriorities);
 export type TaskStatus = z.infer<typeof taskStatus>;
 export const taskId = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const name = z.string().trim().min(1).max(255);
+const assignee = z.object({
+  id: taskId,
+  name,
+  avatar_url: z.string().nullish(),
+  job_title: z.string().nullish(),
+});
 
 export const taskUpdate = z.object({
   name,
@@ -36,9 +42,59 @@ const taskRow = z.object({
   priority: taskPriority.nullish(),
   due_date: z.iso.date().nullish(),
   assigned_to: taskId.nullish(),
+  assignee: assignee.nullish().catch(undefined),
   status: taskStatus.optional(),
 });
 export type Task = z.infer<typeof taskRow> & { status: TaskStatus };
+const assignmentResponse = z.object({
+  id: taskId,
+  assigned_to: taskId,
+  assignee,
+});
+
+export function decodeTaskAssignment(
+  body: unknown,
+  id: number,
+  assignedTo: number,
+) {
+  const parsed = z.object({ data: assignmentResponse }).safeParse(body);
+  if (!parsed.success) return undefined;
+  const assignment = parsed.data.data;
+  return assignment.id === id &&
+    assignment.assigned_to === assignedTo &&
+    assignment.assignee.id === assignedTo
+    ? assignment
+    : undefined;
+}
+
+export function reconcileTaskAssignee(task: Task, previous?: Task): Task {
+  const assignedTo =
+    task.assigned_to === undefined ? task.assignee?.id : task.assigned_to;
+  const candidate =
+    task.assignee ??
+    (assignedTo === previous?.assigned_to ? previous?.assignee : undefined);
+  return {
+    ...task,
+    assigned_to: assignedTo,
+    assignee:
+      candidate && candidate.id !== assignedTo
+        ? undefined
+        : (candidate ?? task.assignee),
+  };
+}
+
+export function reconcileTaskCollection(
+  current: TaskCollection,
+  previous?: TaskCollection,
+) {
+  const byId = new Map(previous?.tasks.map((task) => [task.id, task]));
+  return {
+    ...current,
+    tasks: current.tasks.map((task) =>
+      reconcileTaskAssignee(task, byId.get(task.id)),
+    ),
+  };
+}
 const columns = {
   pending: 'Pending',
   in_progress: 'In Progress',
@@ -76,7 +132,7 @@ function parseTask(value: unknown, column?: TaskStatus): Task | undefined {
   if (!parsed.success) return;
   if (column && parsed.data.status && column !== parsed.data.status) return;
   const status = column ?? parsed.data.status;
-  if (status) return { ...parsed.data, status };
+  if (status) return reconcileTaskAssignee({ ...parsed.data, status });
 }
 
 export function decodeTask(value: unknown, id: number) {

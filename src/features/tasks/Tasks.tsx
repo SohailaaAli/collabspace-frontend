@@ -6,24 +6,16 @@ import searchIcon from '@/assets/search.svg';
 import calendar from '@/assets/dashboard/calendar.svg';
 import { useLocale } from '@/shared/locale';
 import { useSession } from '@/features/auth/session-context';
-import { avatarSource } from '@/features/auth/profile';
 import { useProjectTeams } from '@/features/teams/api';
 import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { forbidden, resourceId } from '@/shared/api/resource';
-import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  Dropdown,
-  Input,
-  Select,
-} from '@/shared/ui';
+import { Badge, Button, Card, Dropdown, Input, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { UnconfirmedTaskChange, useTasks } from './api';
 import type { TaskFilters } from './api';
 import {
   TaskCreateDialog,
+  TaskAssignee,
   TaskDetailDialog,
   TaskOperation,
   TaskOptions,
@@ -73,8 +65,8 @@ export function Tasks({
       .flatMap((team) => team.members)
       .map((member) => [member.id, member]),
   );
-  const detailProject =
-    data?.tasks.find((task) => task.id === detail)?.project_id ?? projectId;
+  const detailTask = data?.tasks.find((task) => task.id === detail);
+  const detailProject = detailTask?.project_id ?? projectId;
   const visible = data?.tasks.filter((task) =>
     task.name
       .toLocaleLowerCase(locale)
@@ -242,9 +234,10 @@ export function Tasks({
                   .map((task) => {
                     const scope = task.project_id ?? projectId;
                     const assignee =
-                      scope === rosterProject && task.assigned_to
+                      task.assignee ??
+                      (scope === rosterProject && task.assigned_to
                         ? members.get(task.assigned_to)
-                        : undefined;
+                        : undefined);
                     return (
                       <Card
                         className={styles.task}
@@ -282,18 +275,7 @@ export function Tasks({
                         )}
                         <div className={styles.taskFooter}>
                           {assignee ? (
-                            <span
-                              className={styles.assignee}
-                              title={assignee.name}
-                            >
-                              <Avatar
-                                decorative
-                                size="small"
-                                name={assignee.name}
-                                src={avatarSource(assignee.avatar_url ?? null)}
-                              />
-                              <bdi>{assignee.name}</bdi>
-                            </span>
+                            <TaskAssignee assignee={assignee} />
                           ) : task.assigned_to === null ? (
                             <span>{t('taskUnassigned')}</span>
                           ) : null}
@@ -308,7 +290,16 @@ export function Tasks({
                             variant="actions"
                             options={[
                               ...(scope
-                                ? [{ value: 'assign', label: t('assignTask') }]
+                                ? [
+                                    {
+                                      value: 'assign',
+                                      label: t(
+                                        task.assigned_to
+                                          ? 'reassignTask'
+                                          : 'assignTask',
+                                      ),
+                                    },
+                                  ]
                                 : []),
                               ...taskStatuses
                                 .filter((next) => next !== status)
@@ -352,6 +343,7 @@ export function Tasks({
       {detail && !operation && (
         <TaskDetailDialog
           projectId={detailProject}
+          fallbackTask={detailTask}
           id={detail}
           onClose={() => setDetail(undefined)}
           onAction={setOperation}
@@ -362,6 +354,7 @@ export function Tasks({
           id={detail}
           action={operation}
           projectId={detailProject}
+          fallbackTask={detailTask}
           onAssign={() => setOperation('assign')}
           onBack={() => setOperation(undefined)}
         />

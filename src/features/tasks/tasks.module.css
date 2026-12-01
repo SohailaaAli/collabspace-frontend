@@ -158,6 +158,10 @@
   align-items: center;
   gap: 4px;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.assignee > :first-child {
+  flex: none;
 }
 .task time {
   white-space: nowrap;
@@ -235,10 +239,24 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .column {
-    min-block-size: 10rem;
+    min-block-size: 0;
+  }
+  .toolbar > div:first-child:has(input[type='search']) {
+    flex: 1 1 100%;
   }
   .toolbar > div {
-    flex: 1 1 100%;
+    flex: 1 1 9rem;
+  }
+  .task {
+    min-block-size: 8rem;
+  }
+  .taskFooter summary,
+  .taskHeading button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  .taskHeading {
+    align-items: center;
   }
 }
 .taskNameIcon {

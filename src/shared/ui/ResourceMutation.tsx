@@ -19,6 +19,7 @@ export function ResourceMutation({
   onConfirmed,
   validationMessage,
   submitLabel,
+  submitDisabled = false,
   wide,
 }: {
   title: string;
@@ -30,6 +31,7 @@ export function ResourceMutation({
   onConfirmed?: () => void;
   validationMessage?: string;
   submitLabel?: string;
+  submitDisabled?: boolean;
   wide?: boolean;
 }) {
   const { t } = useLocale();
@@ -48,7 +50,7 @@ export function ResourceMutation({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current || mutation.isSuccess) return;
+    if (submitDisabled || submitting.current || mutation.isSuccess) return;
     submitting.current = true;
     void mutation
       .mutateAsync(new FormData(event.currentTarget))
@@ -92,7 +94,7 @@ export function ResourceMutation({
             >
               {fields}
               {destructive && <p>{t('confirmChange')}</p>}
-              <Button type="submit">
+              <Button type="submit" disabled={submitDisabled}>
                 {mutation.isPending
                   ? t('working')
                   : (submitLabel ?? t('continue'))}
