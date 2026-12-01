@@ -1,5 +1,7 @@
 import { Select } from '@/shared/ui';
-import { timelinePoints } from './api';
+import { dashboardRows, decodeDashboardRows, timelinePoints } from './api';
+import { downloadFile } from '@/features/files/api';
+import { forbidden } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -184,9 +186,12 @@ function ProjectChart({
   const points = series?.points ?? [];
   const max = Math.max(1, ...points.map((p) => p.value));
   const magnitude = 10 ** Math.floor(Math.log10(max / 4));
-  const tick = Math.ceil(max / (4 * magnitude)) * magnitude;
+  const tick = Math.max(
+    1,
+    Math.ceil(Math.ceil(max / (4 * magnitude)) * magnitude),
+  );
   const positions = points.map((point, index) => [
-    index * (100 / Math.max(1, points.length - 1)),
+    (index + 0.5) * (100 / points.length),
     53 - (point.value / (tick * 5)) * 52,
   ]);
   const path = positions
@@ -198,7 +203,7 @@ function ProjectChart({
       return `C ${middle} ${previousY}, ${middle} ${y}, ${x} ${y}`;
     })
     .join(' ');
-  const tickFormat = new Intl.NumberFormat(locale, { notation: 'compact' });
+  const tickFormat = new Intl.NumberFormat(locale);
   const gradient = useId();
   return (
     <Panel
@@ -267,7 +272,14 @@ function ProjectChart({
             </defs>
             {!live && (
               <path
-                d={path + ' L ' + positions.at(-1)?.[0] + ' 54 L 0 54 Z'}
+                d={
+                  path +
+                  ' L ' +
+                  positions.at(-1)?.[0] +
+                  ' 54 L ' +
+                  positions[0][0] +
+                  ' 54 Z'
+                }
                 fill={'url(#' + gradient + ')'}
               />
             )}
@@ -294,11 +306,11 @@ function ProjectChart({
               ))}
           </svg>
           <figcaption>
-            {points.map((p) => (
+            {points.map((p, index) => (
               <span
-                key={p.label}
+                key={index}
                 className={p.future ? styles.future : undefined}
-                title={p.future ? t('futurePeriod') : undefined}
+                title={p.future ? t('futurePeriod') : p.label}
               >
                 {p.label}
               </span>
@@ -620,11 +632,19 @@ export function DashboardView({
 
 function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
   const { t, locale } = useLocale();
+  const number = new Intl.NumberFormat(locale);
+  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
+  const projects = decodeDashboardRows(
+    dashboardRows.active_projects,
+    data.active_projects,
+  );
+  const teams = decodeDashboardRows(dashboardRows.teams, data.teams);
+  const files = decodeDashboardRows(
+    dashboardRows.recent_files,
+    data.recent_files,
+  );
   const sections = [
-    ['activeProjects', data.active_projects, '/projects', styles.middle],
-    ['recentFiles', data.recent_files, '/files', styles.middle],
     ['Tasks', data.tasks, '/tasks', styles.bottom],
-    ['projectTeams', data.teams, '/teams', styles.bottom],
     ['upcoming', data.upcoming_meetings, '/meetings', styles.bottom],
   ] as const;
   const timeline = data.project_overview ?? {};
@@ -632,7 +652,9 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
   const period =
     typeof timeline.period === 'string'
       ? timeline.period +
-        (typeof timeline.year === 'number' ? ' ? ' + timeline.year : '')
+        (typeof timeline.year === 'number'
+          ? ' · ' + number.format(timeline.year)
+          : '')
       : '';
   const metrics = [
     ['allProjects', 'projects'],
@@ -687,11 +709,7 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
                   )[label],
                 )}
               </h2>
-              <strong>
-                {value == null
-                  ? '—'
-                  : new Intl.NumberFormat(locale).format(value)}
-              </strong>
+              <strong>{value == null ? '—' : number.format(value)}</strong>
             </Card>
           ))}
         {points.success && points.data.length ? (
@@ -701,7 +719,9 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             {typeof timeline.period === 'string' && (
               <p className={styles.muted}>
                 {timeline.period}
-                {typeof timeline.year === 'number' ? ' · ' + timeline.year : ''}
+                {typeof timeline.year === 'number'
+                  ? ' · ' + number.format(timeline.year)
+                  : ''}
               </p>
             )}
             <p className={styles.empty}>
@@ -709,19 +729,102 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             </p>
           </Panel>
         )}
+        <Panel
+          title={t('activeProjects')}
+          to="/projects"
+          className={styles.middle}
+        >
+          <ul className={styles.list}>
+            {projects.rows.map((item, i) => (
+              <li
+                key={item.id}
+                className={styles.listCard}
+                data-project-tone={i % 2 ? 'teal' : 'violet'}
+              >
+                <div className={styles.row}>
+                  <span className={styles.projectIcon}>
+                    <img src={i % 2 ? projectTeal : projectViolet} alt="" />
+                  </span>
+                  <Link className={styles.liveLink} to={'/projects/' + item.id}>
+                    <bdi>{item.name}</bdi>
+                  </Link>
+                </div>
+                <Progress
+                  label={item.name + ' ' + t('progressLabel')}
+                  value={item.progress}
+                />
+                <small>
+                  {percent.format(item.progress / 100)}
+                  {item.tasks_completed !== null &&
+                    item.tasks_total !== null && (
+                      <>
+                        {' '}
+                        · {t('Tasks')}{' '}
+                        <bdi dir="ltr">
+                          {number.format(item.tasks_completed)}/
+                          {number.format(item.tasks_total)}
+                        </bdi>
+                      </>
+                    )}
+                </small>
+              </li>
+            ))}
+          </ul>
+          <LiveSectionState
+            rows={projects.rows.length}
+            incomplete={projects.incomplete}
+            available={data.active_projects !== undefined}
+          />
+        </Panel>
+        <Panel title={t('recentFiles')} to="/files" className={styles.middle}>
+          <ul className={styles.files}>
+            {files.rows.map((file) => (
+              <LiveFile key={file.id} file={file} />
+            ))}
+          </ul>
+          <LiveSectionState
+            rows={files.rows.length}
+            incomplete={files.incomplete}
+            available={data.recent_files !== undefined}
+          />
+        </Panel>
         {sections.map(([title, items, to, slot]) => (
           <Panel key={title} title={t(title)} to={to} className={slot}>
             <p className={styles.empty}>
               {items === undefined
                 ? t('fieldsPending')
                 : items?.items?.length
-                  ? new Intl.NumberFormat(locale).format(items.items.length) +
-                    ' ? ' +
-                    t('partialItems')
+                  ? t('partialItems')
                   : t('noEntries')}
             </p>
           </Panel>
         ))}
+        <Panel title={t('projectTeams')} to="/teams" className={styles.bottom}>
+          <ul className={styles.list}>
+            {teams.rows.map((team) => (
+              <li key={team.id} className={styles.listCard}>
+                <Link
+                  className={styles.liveLink}
+                  to={'/teams?search=' + encodeURIComponent(team.name)}
+                >
+                  <bdi>{team.name}</bdi>
+                </Link>
+                {team.description && (
+                  <small dir="auto">{team.description}</small>
+                )}
+                <small>
+                  {t('meetingParticipants')} {number.format(team.members_count)}{' '}
+                  · {t('Projects')} {number.format(team.projects_count)}
+                </small>
+              </li>
+            ))}
+          </ul>
+          <LiveSectionState
+            rows={teams.rows.length}
+            incomplete={teams.incomplete}
+            available={data.teams !== undefined}
+          />
+        </Panel>
         <Panel title={t('askAI')} className={styles.assistant}>
           <img className={styles.washStart} src={assistantWashStart} alt="" />
           <img className={styles.washEnd} src={assistantWashEnd} alt="" />
@@ -744,5 +847,84 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
         )}
       </div>
     </>
+  );
+}
+
+function LiveSectionState({
+  rows,
+  incomplete,
+  available,
+}: {
+  rows: number;
+  incomplete: boolean;
+  available: boolean;
+}) {
+  const { t } = useLocale();
+  if (rows && !incomplete) return null;
+  return (
+    <p className={styles.empty}>
+      {t(
+        incomplete ? 'partialItems' : available ? 'noEntries' : 'fieldsPending',
+      )}
+    </p>
+  );
+}
+
+type DashboardFile = ReturnType<
+  typeof decodeDashboardRows<typeof dashboardRows.recent_files>
+>['rows'][number];
+function LiveFile({ file }: { file: DashboardFile }) {
+  const { t, locale } = useLocale();
+  const [status, setStatus] = useState<
+    'pending' | 'accessDenied' | 'loadFailed'
+  >();
+  const icon =
+    file.mime_type === 'application/pdf'
+      ? filePdf
+      : /(?:javascript|typescript)/i.test(file.mime_type)
+        ? fileCode
+        : /(?:sql)/i.test(file.mime_type)
+          ? fileSql
+          : undefined;
+  return (
+    <li>
+      {icon ? <img src={icon} alt="" /> : <span aria-hidden="true" />}
+      <div>
+        <Link className={styles.liveLink} to={'/files#file-' + file.id}>
+          <bdi>{file.name}</bdi>
+        </Link>
+        <small>
+          <bdi>{file.uploaded_by.name}</bdi> ·{' '}
+          <bdi>{file.file_size_formatted}</bdi>
+        </small>
+        <small>
+          <bdi>{file.project.name}</bdi> ·{' '}
+          <time dateTime={file.created_at}>
+            {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+              new Date(file.created_at),
+            )}
+          </time>
+        </small>
+        {status && status !== 'pending' && (
+          <small role="alert">{t(status)}</small>
+        )}
+      </div>
+      <button
+        type="button"
+        disabled={status === 'pending'}
+        aria-label={t('downloadFile') + ' ' + file.name}
+        onClick={async () => {
+          setStatus('pending');
+          try {
+            await downloadFile(file.id, file.name);
+            setStatus(undefined);
+          } catch (error) {
+            setStatus(forbidden(error) ? 'accessDenied' : 'loadFailed');
+          }
+        }}
+      >
+        <img src={download} alt="" />
+      </button>
+    </li>
   );
 }

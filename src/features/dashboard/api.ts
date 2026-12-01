@@ -37,6 +37,41 @@ const collections = [
 type Counter = (typeof counters)[number];
 type Collection = (typeof collections)[number];
 type Items = z.infer<typeof collection>;
+const id = metric.min(1);
+const identity = z.object({ id, name: z.string() });
+export const dashboardRows = {
+  active_projects: identity.extend({
+    progress: z.number().min(0).max(100),
+    tasks_total: count.nullable(),
+    tasks_completed: count.nullable(),
+  }),
+  teams: identity.extend({
+    description: z.string().nullable(),
+    members_count: count,
+    projects_count: count,
+  }),
+  recent_files: identity.extend({
+    mime_type: z.string(),
+    file_size_formatted: z.string(),
+    uploaded_by: identity,
+    project: identity,
+    created_at: z.iso.datetime({ offset: true }),
+  }),
+};
+
+export function decodeDashboardRows<Schema extends z.ZodType>(
+  schema: Schema,
+  items: Items | null | undefined,
+) {
+  const rows: z.output<Schema>[] = [];
+  let incomplete = false;
+  for (const value of items?.items ?? []) {
+    const parsed = z.safeParse(schema, value);
+    if (parsed.success) rows.push(parsed.data);
+    else incomplete = true;
+  }
+  return { rows, incomplete };
+}
 export type LiveDashboard = {
   overview: Partial<Record<Counter, number | null>>;
   project_overview?: Record<string, unknown> | null;

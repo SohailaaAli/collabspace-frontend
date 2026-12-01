@@ -113,6 +113,108 @@ it('shows a retryable dashboard error when React Query starts offline', async ()
   }
 });
 
+it('renders verified dashboard rows without turning nullable task counts into zeroes', async () => {
+  vi.spyOn(apiClient, 'get').mockResolvedValue({
+    status: 200,
+    data: {
+      success: true,
+      data: {
+        overview: { projects: 1 },
+        active_projects: {
+          items: [
+            {
+              id: 45,
+              name: 'Example project',
+              progress: 0,
+              tasks_total: null,
+              tasks_completed: null,
+            },
+            {
+              id: 46,
+              name: 'Invalid row',
+              progress: -1,
+              tasks_total: 0,
+              tasks_completed: 0,
+            },
+          ],
+        },
+        teams: {
+          items: [
+            {
+              id: 8,
+              name: 'Example team',
+              description: null,
+              members_count: 0,
+              projects_count: 1,
+            },
+          ],
+        },
+        recent_files: {
+          items: [
+            {
+              id: 71,
+              name: 'Example.pdf',
+              mime_type: 'application/pdf',
+              file_size_formatted: '1 KB',
+              download_url: 'https://example.test/private',
+              uploaded_by: { id: 7, name: 'Example uploader' },
+              project: { id: 45, name: 'Example project' },
+              created_at: '2026-11-26T01:56:02+00:00',
+            },
+          ],
+        },
+        project_overview: {
+          period: 'year',
+          year: 2026,
+          data: [
+            {
+              label: 'Feb',
+              month_number: 2,
+              year: 2026,
+              projects: 1,
+              created_tasks: 0,
+              completed_tasks: 0,
+              is_future: false,
+            },
+            {
+              label: 'Jan',
+              month_number: 1,
+              year: 2026,
+              projects: 0,
+              created_tasks: 0,
+              completed_tasks: 0,
+              is_future: false,
+            },
+          ],
+        },
+      },
+    },
+  });
+  renderDashboard();
+  expect(
+    await screen.findByRole('link', { name: 'Example project' }),
+  ).toHaveAttribute('href', '/projects/45');
+  expect(screen.getByRole('link', { name: 'Example.pdf' })).toHaveAttribute(
+    'href',
+    '/files#file-71',
+  );
+  expect(screen.getByRole('link', { name: 'Example team' })).toHaveAttribute(
+    'href',
+    '/teams?search=Example%20team',
+  );
+  expect(
+    screen.getByRole('progressbar', { name: /Example project/ }),
+  ).toHaveAttribute('value', '0');
+  expect(screen.queryByText('0/0')).toBeNull();
+  expect(screen.queryByText('Invalid row')).toBeNull();
+  expect(screen.getByText('Some items could not be displayed.')).toBeVisible();
+  const chart = screen.getByRole('img', { name: /Jan 0, Feb 1/ });
+  expect(
+    [...chart.querySelectorAll('circle')].map((dot) => dot.getAttribute('cx')),
+  ).toEqual(['25', '75']);
+  expect(screen.queryByText('0.2')).toBeNull();
+});
+
 it('renders empty only for HTTP 204 and supports retry after a network error', async () => {
   const get = vi
     .spyOn(apiClient, 'get')
