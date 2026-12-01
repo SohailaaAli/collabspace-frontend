@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -11,7 +12,7 @@ import { AxiosError } from 'axios';
 import type { AxiosAdapter } from 'axios';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
-import { apiClient } from '@/shared/api/client';
+import { apiClient, startupRequestTimeoutMs } from '@/shared/api/client';
 import { setLocale } from '@/shared/locale';
 import { translations } from '@/shared/translations';
 import { AuthForm } from './AuthForm';
@@ -327,6 +328,62 @@ it('retains the remembered token while an offline restore is retryable', async (
       screen.getByRole('heading', { name: 'Private workspace' }),
     ).toBeInTheDocument(),
   );
+});
+
+it('times out an unanswered identity request and restores the saved session on retry', async () => {
+  localStorage.setItem(sessionStorageKey, syntheticToken);
+  const previousEnv = apiClient.defaults.env;
+  let requestSignal: AbortSignal | undefined;
+  let receivedAuthorization: string | null | undefined;
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockImplementationOnce((input) => {
+      if (!(input instanceof Request)) throw new Error('Expected a request');
+      requestSignal = input.signal;
+      receivedAuthorization = input.headers.get('Authorization');
+      return new Promise((_resolve, reject) => {
+        input.signal.addEventListener(
+          'abort',
+          () => reject(input.signal.reason),
+          { once: true },
+        );
+      });
+    })
+    .mockImplementationOnce(async () => Response.json(identityResponse));
+  apiClient.defaults.adapter = 'fetch';
+  apiClient.defaults.env = { ...previousEnv, fetch };
+  vi.useFakeTimers();
+  try {
+    renderRoutes();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Checking your session',
+    );
+    expect(receivedAuthorization).toBe('Bearer ' + syntheticToken);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(startupRequestTimeoutMs);
+    });
+    expect(requestSignal?.aborted).toBe(true);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Unable to verify your session.',
+    );
+    expect(screen.queryByText('Private workspace')).toBeNull();
+    expect(localStorage.getItem(sessionStorageKey)).toBe(syntheticToken);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(
+      screen.getByRole('heading', { name: 'Private workspace' }),
+    ).toBeVisible();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  } finally {
+    cleanup();
+    vi.useRealTimers();
+    apiClient.defaults.env = previousEnv;
+  }
 });
 
 it('clears a rejected saved session without exposing protected content', async () => {

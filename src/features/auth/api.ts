@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios';
-import { apiClient } from '@/shared/api/client';
+import { apiClient, startupRequestTimeoutMs } from '@/shared/api/client';
 import { fieldErrorsSchema, tokenResponseSchema } from './schemas';
 import type { SignInValues, SignUpValues } from './schemas';
 
@@ -34,6 +34,7 @@ export async function registerAccount(
 export async function verifySession(token: string, signal?: AbortSignal) {
   const response = await apiClient.get<unknown>(base + '/me', {
     signal,
+    timeout: startupRequestTimeoutMs,
     headers: { Authorization: 'Bearer ' + token },
   });
   const profile = profileSchema.safeParse(response.data);

@@ -1,4 +1,6 @@
-﻿import axios from 'axios';
+import axios from 'axios';
+
+export const startupRequestTimeoutMs = 10_000;
 
 export const apiClient = axios.create({
   baseURL:

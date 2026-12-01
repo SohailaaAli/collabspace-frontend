@@ -1,6 +1,10 @@
 import { setLocale } from '@/shared/locale';
 import '@testing-library/jest-dom/vitest';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import {
   cleanup,
   fireEvent,
@@ -16,7 +20,7 @@ import { SessionContext } from '@/features/auth/session-context';
 import { AuthenticatedLayout } from '@/layouts/AuthenticatedLayout';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { WorkspaceDestinationPage } from '@/pages/WorkspaceDestinationPage';
-import { apiClient } from '@/shared/api/client';
+import { apiClient, startupRequestTimeoutMs } from '@/shared/api/client';
 import { DashboardView } from './DashboardView';
 
 let queryClient: QueryClient;
@@ -80,12 +84,33 @@ it('requests the documented endpoint, shows loading, and withholds unknown paylo
   expect(screen.getByRole('status')).toHaveTextContent('Loading dashboard');
   expect(get).toHaveBeenCalledWith('/api/v1/dashboard', {
     signal: expect.any(AbortSignal),
+    timeout: startupRequestTimeoutMs,
   });
   resolveResponse({ status: 200, data: { arbitrary: 'unverified' } });
   expect(
     await screen.findByText('Dashboard data is temporarily unavailable.'),
   ).toBeInTheDocument();
   expect(screen.queryByText('unverified')).toBeNull();
+});
+
+it('shows a retryable dashboard error when React Query starts offline', async () => {
+  const online = onlineManager.isOnline();
+  onlineManager.setOnline(false);
+  const get = vi
+    .spyOn(apiClient, 'get')
+    .mockRejectedValue(new AxiosError('Offline', AxiosError.ERR_NETWORK));
+  try {
+    renderDashboard();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'could not be loaded',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Retry dashboard' }),
+    ).toBeVisible();
+    expect(get).toHaveBeenCalledOnce();
+  } finally {
+    onlineManager.setOnline(online);
+  }
 });
 
 it('renders empty only for HTTP 204 and supports retry after a network error', async () => {

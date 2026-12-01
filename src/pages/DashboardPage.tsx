@@ -13,6 +13,8 @@ export function DashboardPage() {
     queryKey: ['dashboard', 'overview'],
     queryFn: ({ signal }) => fetchDashboard(signal),
     retry: false,
+    // Allow the request to report an offline error instead of pausing startup.
+    networkMode: 'always',
   });
   const forbidden =
     isAxiosError(dashboard.error) && dashboard.error.response?.status === 403;

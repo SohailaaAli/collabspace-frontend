@@ -1,5 +1,5 @@
 ﻿import { z } from 'zod';
-import { apiClient } from '@/shared/api/client';
+import { apiClient, startupRequestTimeoutMs } from '@/shared/api/client';
 import type { DashboardState } from './model';
 
 const metric = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
@@ -75,6 +75,7 @@ export async function fetchDashboard(
 ): Promise<DashboardState> {
   const response = await apiClient.get<unknown>('/api/v1/dashboard', {
     signal,
+    timeout: startupRequestTimeoutMs,
   });
   return response.status === 204
     ? { kind: 'empty' }
