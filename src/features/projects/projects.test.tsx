@@ -18,6 +18,7 @@ import { assignTeam, createTeam } from '@/features/teams/api';
 import { canAccess } from '@/features/authorization/policy';
 import {
   createProject,
+  decodeProjectOverview,
   decodeProjectPage,
   findProjectSummary,
   projectInput,
@@ -270,6 +271,41 @@ it('uses a matching list result on direct entry and suppresses the summary if ov
   expect(await screen.findByText('Access denied.')).toBeInTheDocument();
   expect(screen.queryByText(sample.name)).toBeNull();
   expect(get).toHaveBeenCalledWith('/api/v1/projects', expect.anything());
+});
+
+it('renders the authorized overview identity and progress without a project list match', async () => {
+  const payload = {
+    success: true,
+    data: {
+      id: 45,
+      name: 'Overview-only project',
+      description: 'Details from overview',
+      status: 'In Progress',
+      priority: 'High',
+      progress_percentage: 43,
+      updated_at: '2026-11-26T01:56:02+00:00',
+      chart: { undocumented: [] },
+    },
+  };
+  expect(() => decodeProjectOverview(payload, 46)).toThrow(
+    'Unexpected project identity',
+  );
+  vi.spyOn(apiClient, 'get').mockImplementation(async (url) =>
+    url === '/api/v1/projects/45/overview'
+      ? { status: 200, data: payload }
+      : response([]),
+  );
+  renderProjectDetail(createTestQueryClient());
+  expect(
+    await screen.findByRole('heading', { name: 'Overview-only project' }),
+  ).toBeVisible();
+  expect(screen.getByText('Details from overview')).toBeVisible();
+  expect(
+    screen
+      .getAllByRole('progressbar')
+      .every((meter) => meter.getAttribute('value') === '43'),
+  ).toBe(true);
+  expect(screen.queryByText('undocumented')).toBeNull();
 });
 
 it('rejects a response for a different list page instead of caching its rows', async () => {

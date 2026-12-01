@@ -15,6 +15,9 @@ import {
 import { ProjectTeams } from '@/features/teams/ProjectTeams';
 import { ProjectFiles } from '@/features/files/ProjectFiles';
 import { Tasks } from '@/features/tasks/Tasks';
+import { useProjectTeams } from '@/features/teams/api';
+import { Avatar } from '@/shared/ui';
+import { avatarSource } from '@/features/auth/profile';
 import styles from './projects.module.css';
 
 export const tabs = [
@@ -40,7 +43,16 @@ export function ProjectDetail({
   if (!id.success)
     return <StateMessage kind="error" title={t('invalidProject')} />;
   const denied = forbidden(project.error);
-  const summary = denied || directory.isError ? undefined : directory.data;
+  const overview =
+    project.isSuccess && typeof project.data === 'object'
+      ? project.data
+      : undefined;
+  const listRow = denied || directory.isError ? undefined : directory.data;
+  const summary = denied ? undefined : (overview ?? listRow);
+  const overviewFeedback = {
+    ...project,
+    data: typeof project.data === 'string' ? project.data : undefined,
+  };
   const number = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, {
     style: 'percent',
@@ -98,59 +110,61 @@ export function ProjectDetail({
               value={summary.progress_percentage}
             />
             <div>
-              {t('startDate')} {formatDate(summary.start_date)} ·{' '}
-              {t('deadline')} {formatDate(summary.deadline)}
+              {t('startDate')} {formatDate(listRow?.start_date)} ·{' '}
+              {t('deadline')} {formatDate(listRow?.deadline)}
             </div>
           </Card>
         )}
       </header>
       {tab === 'overview' && summary && (
         <Access permission="createProject">
-          <ResourceMutation
-            title={t('editProject')}
-            validationMessage={t('checkDetails')}
-            invalidate={[['projects'], ['dashboard']]}
-            action={(fields) =>
-              updateProject(summary.id, Object.fromEntries(fields))
-            }
-            fields={
-              <>
-                <Input
-                  name="name"
-                  label={t('projectName')}
-                  defaultValue={summary.name}
-                  required
-                  maxLength={255}
-                />
-                <Select
-                  name="priority"
-                  label={t('priority')}
-                  defaultValue={priority ?? ''}
-                  required
-                >
-                  <option value="">{t('selectPriority')}</option>
-                  {priorities.map((value) => (
-                    <option key={value} value={value}>
-                      {t(value)}
-                    </option>
-                  ))}
-                </Select>
-                <Select
-                  name="status"
-                  label={t('status')}
-                  defaultValue={status ?? ''}
-                  required
-                >
-                  <option value="">{t('selectStatus')}</option>
-                  {statuses.map((value) => (
-                    <option key={value} value={value}>
-                      {t(value)}
-                    </option>
-                  ))}
-                </Select>
-              </>
-            }
-          />
+          <div className={styles.editAction}>
+            <ResourceMutation
+              title={t('editProject')}
+              validationMessage={t('checkDetails')}
+              invalidate={[['projects'], ['dashboard']]}
+              action={(fields) =>
+                updateProject(summary.id, Object.fromEntries(fields))
+              }
+              fields={
+                <>
+                  <Input
+                    name="name"
+                    label={t('projectName')}
+                    defaultValue={summary.name}
+                    required
+                    maxLength={255}
+                  />
+                  <Select
+                    name="priority"
+                    label={t('priority')}
+                    defaultValue={priority ?? ''}
+                    required
+                  >
+                    <option value="">{t('selectPriority')}</option>
+                    {priorities.map((value) => (
+                      <option key={value} value={value}>
+                        {t(value)}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    name="status"
+                    label={t('status')}
+                    defaultValue={status ?? ''}
+                    required
+                  >
+                    <option value="">{t('selectStatus')}</option>
+                    {statuses.map((value) => (
+                      <option key={value} value={value}>
+                        {t(value)}
+                      </option>
+                    ))}
+                  </Select>
+                </>
+              }
+            />
+          </div>
         </Access>
       )}
       <nav className={styles.tabs} aria-label={t('overview')}>
@@ -172,7 +186,7 @@ export function ProjectDetail({
             <Card className={styles.projectChart}>
               <h2>{t('overview')}</h2>
               <ResourceFeedback
-                query={project}
+                query={overviewFeedback}
                 unavailable="projectDetailsUnavailable"
               />
             </Card>
@@ -193,14 +207,30 @@ export function ProjectDetail({
                       : summary.priority || t('unspecified')}
                   </dd>
                 </div>
-                <div>
-                  <dt>{t('projectFiles')}</dt>
-                  <dd>{number.format(summary.files_count)}</dd>
-                </div>
-                <div>
-                  <dt>{t('projectTeams')}</dt>
-                  <dd>{number.format(summary.teams.length)}</dd>
-                </div>
+                {overview?.created_at && (
+                  <div>
+                    <dt>{t('projectCreatedAt')}</dt>
+                    <dd>{formatDate(overview.created_at)}</dd>
+                  </div>
+                )}
+                {overview?.updated_at && (
+                  <div>
+                    <dt>{t('projectUpdatedAt')}</dt>
+                    <dd>{formatDate(overview.updated_at)}</dd>
+                  </div>
+                )}
+                {listRow && (
+                  <>
+                    <div>
+                      <dt>{t('projectFiles')}</dt>
+                      <dd>{number.format(listRow.files_count)}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('projectTeams')}</dt>
+                      <dd>{number.format(listRow.teams.length)}</dd>
+                    </div>
+                  </>
+                )}
               </dl>
             </Card>
             <Card className={styles.projectProgress}>
@@ -216,6 +246,14 @@ export function ProjectDetail({
                   pathLength="100"
                   strokeDasharray={summary.progress_percentage + ' 100'}
                 />
+                <line
+                  x1="64"
+                  x2="64"
+                  y1="64"
+                  y2="31"
+                  transform={`rotate(${summary.progress_percentage * 1.8 - 90} 64 64)`}
+                />
+                <circle cx="64" cy="64" r="4" />
               </svg>
               <p className={styles.progressValue}>
                 {percent.format(summary.progress_percentage / 100)}
@@ -226,13 +264,16 @@ export function ProjectDetail({
                 value={summary.progress_percentage}
               />
             </Card>
+            {overview && (
+              <OverviewMembers projectId={id.data} teamPath={path + '/teams'} />
+            )}
           </div>
         ) : (
           <Card>
             <ResourceFeedback
               query={
                 project.isError || (!directory.isPending && !directory.isError)
-                  ? project
+                  ? overviewFeedback
                   : { ...directory, data: undefined }
               }
               unavailable="projectDetailsUnavailable"
@@ -243,5 +284,50 @@ export function ProjectDetail({
       {tab === 'projectTeams' && <ProjectTeams id={id.data} />}
       {tab === 'projectFiles' && <ProjectFiles key={id.data} id={id.data} />}
     </section>
+  );
+}
+
+function OverviewMembers({
+  projectId,
+  teamPath,
+}: {
+  projectId: number;
+  teamPath: string;
+}) {
+  const { t } = useLocale();
+  const query = useProjectTeams(projectId);
+  const members = query.isSuccess
+    ? [
+        ...new Map(
+          query.data.rows.flatMap((team) =>
+            team.members.map((member) => [member.id, member] as const),
+          ),
+        ).values(),
+      ]
+    : [];
+  return (
+    <Card className={styles.overviewMembers}>
+      <h2>{t('projectTeams')}</h2>
+      {members.length ? (
+        <ul>
+          {members.map((member) => (
+            <li key={member.id}>
+              <Avatar
+                size="small"
+                name={member.name}
+                src={avatarSource(member.avatar_url ?? null)}
+              />
+              <bdi>{member.name}</bdi>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ResourceFeedback
+          query={{ ...query, data: query.data?.state }}
+          unavailable="projectTeamsUnavailable"
+        />
+      )}
+      <Link to={teamPath}>{t('browseTeams')}</Link>
+    </Card>
   );
 }

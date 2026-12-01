@@ -134,6 +134,10 @@
 }
 .projectTitle nav a {
   color: var(--color-field-muted);
+  text-underline-offset: 0.18em;
+}
+.editAction {
+  justify-self: start;
 }
 .schedule {
   inline-size: min(100%, 20rem);
@@ -148,6 +152,23 @@
 .projectProgress {
   grid-column: 2;
   grid-row: 1 / span 2;
+}
+.overviewMembers {
+  grid-column: 2;
+}
+.overviewMembers ul {
+  list-style: none;
+  padding: 0;
+}
+.overviewMembers li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 8px;
+}
+.overviewMembers a {
+  color: var(--color-primary-700);
+  text-underline-offset: 0.18em;
 }
 .gauge {
   display: block;
@@ -164,11 +185,23 @@
 .gauge path + path {
   stroke: var(--color-secondary-500);
 }
+.gauge line,
+.gauge circle {
+  stroke: var(--color-secondary-500);
+  stroke-linecap: round;
+}
+.gauge line {
+  stroke-width: 5;
+}
+.gauge circle {
+  fill: var(--color-white);
+}
 .progressValue {
   text-align: center;
 }
 @media (max-width: 700px) {
-  .projectProgress {
+  .projectProgress,
+  .overviewMembers {
     grid-column: 1;
     grid-row: auto;
   }
@@ -192,22 +225,23 @@
   padding: 10px 12px;
   font-size: var(--font-size-small-caption);
 }
-.schedule progress {
+.schedule progress,
+.projectProgress progress {
   appearance: none;
   block-size: 4px;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-primary-50);
 }
-.schedule progress::-webkit-progress-bar {
+:is(.schedule, .projectProgress) progress::-webkit-progress-bar {
   border-radius: inherit;
   background: var(--color-primary-50);
 }
-.schedule progress::-webkit-progress-value {
+:is(.schedule, .projectProgress) progress::-webkit-progress-value {
   border-radius: inherit;
   background: var(--color-primary-500);
 }
-.schedule progress::-moz-progress-bar {
+:is(.schedule, .projectProgress) progress::-moz-progress-bar {
   border-radius: inherit;
   background: var(--color-primary-500);
 }

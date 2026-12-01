@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/shared/api/client';
+import { apiClient, startupRequestTimeoutMs } from '@/shared/api/client';
 import {
   assertRequestedPage,
   countedPageMeta,
   laravelPage,
 } from '@/shared/api/laravel-page';
-import { mutationResult, readResource } from '@/shared/api/resource';
+import { mutationResult } from '@/shared/api/resource';
 
 export const statuses = [
   'Planning',
@@ -158,13 +158,58 @@ export function useProjectSummary(id: number | undefined) {
   });
 }
 
+const overviewEnvelope = z.object({ success: z.boolean(), data: z.unknown() });
+const overviewSchema = projectRow
+  .pick({
+    id: true,
+    name: true,
+    description: true,
+    status: true,
+    priority: true,
+    progress_percentage: true,
+  })
+  .extend({
+    due_date_indicator: z.unknown().optional(),
+    tasks_statistics: z.unknown().optional(),
+    counts: z.unknown().optional(),
+    teams: z.unknown().optional(),
+    direct_members: z.unknown().optional(),
+    creator: z.unknown().optional(),
+    created_by: positive.nullish(),
+    created_at: z.iso.datetime({ offset: true }).nullish(),
+    updated_at: z.iso.datetime({ offset: true }).nullish(),
+    chart: z.unknown().optional(),
+  });
+
+export function decodeProjectOverview(payload: unknown, id: number) {
+  const envelope = overviewEnvelope.safeParse(payload);
+  if (envelope.success && !envelope.data.success)
+    throw new Error('Request rejected');
+  const result = overviewSchema.safeParse(
+    envelope.success ? envelope.data.data : undefined,
+  );
+  if (!result.success) return 'unmapped' as const;
+  if (result.data.id !== id) throw new Error('Unexpected project identity');
+  return result.data;
+}
+
 export function useProject(id: number, enabled: boolean) {
   return useQuery({
     queryKey: ['projects', id, 'overview'],
     enabled,
     retry: false,
-    queryFn: ({ signal }) =>
-      readResource('/api/v1/projects/' + id + '/overview', signal),
+    queryFn: async ({ signal }) => {
+      const response = await apiClient.get<unknown>(
+        '/api/v1/projects/' + id + '/overview',
+        {
+          signal,
+          timeout: startupRequestTimeoutMs,
+        },
+      );
+      return response.status === 204
+        ? ('empty' as const)
+        : decodeProjectOverview(response.data, id);
+    },
   });
 }
 
