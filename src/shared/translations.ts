@@ -139,7 +139,10 @@ export const translations = {
     authBusy: 'An authentication request is already in progress.',
     authRate: 'Too many attempts. Wait a moment and try again.',
     accountDenied: 'The server denied access to this account.',
-    badCredentials: 'The email or password was not accepted.',
+    badCredentials:
+      'The email or password was not accepted. Check both and try again.',
+    projectCreatedAt: 'Created',
+    projectUpdatedAt: 'Last updated',
     checkDetails: 'Check your details and try again.',
     emailTaken: 'Email is already in use.',
     fieldRejected: 'The server rejected this value. Check it and try again.',
@@ -455,7 +458,10 @@ export const translations = {
     authBusy: 'يوجد طلب مصادقة قيد التنفيذ.',
     authRate: 'محاولات كثيرة. انتظر قليلًا وحاول مجددًا.',
     accountDenied: 'رفض الخادم الوصول إلى الحساب.',
-    badCredentials: 'لم يُقبل البريد الإلكتروني أو كلمة المرور.',
+    badCredentials:
+      'لم يُقبل البريد الإلكتروني أو كلمة المرور. تحقّق منهما وحاول مجددًا.',
+    projectCreatedAt: 'تاريخ الإنشاء',
+    projectUpdatedAt: 'آخر تحديث',
     checkDetails: 'تحقق من بياناتك وحاول مجددًا.',
     emailTaken: 'البريد الإلكتروني مستخدم بالفعل.',
     fieldRejected: 'رفض الخادم هذه القيمة. تحقق منها وحاول مجددًا.',
@@ -769,7 +775,10 @@ export const translations = {
     authBusy: 'Une demande d’authentification est déjà en cours.',
     authRate: 'Trop de tentatives. Patientez et réessayez.',
     accountDenied: 'Le serveur a refusé l’accès au compte.',
-    badCredentials: 'L’adresse e-mail ou le mot de passe est incorrect.',
+    badCredentials:
+      'L’adresse e-mail ou le mot de passe est incorrect. Vérifiez les deux et réessayez.',
+    projectCreatedAt: 'Date de création',
+    projectUpdatedAt: 'Dernière mise à jour',
     checkDetails: 'Vérifiez vos informations et réessayez.',
     emailTaken: 'Cette adresse e-mail est déjà utilisée.',
     fieldRejected:
