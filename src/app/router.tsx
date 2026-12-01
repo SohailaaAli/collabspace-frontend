@@ -7,6 +7,8 @@ import {
 import { useLocale } from '@/shared/locale';
 import { GuestOnly, RequireSession } from '@/features/auth/RouteGuards';
 import { RequirePermission } from '@/features/authorization/Access';
+import { Button } from '@/shared/ui';
+import { loadStartupModule } from './startup-deadline';
 
 function RouteLoading() {
   const { t } = useLocale();
@@ -20,7 +22,11 @@ function RouteFailure() {
   return (
     <main>
       <h1>{t(missing ? 'routeNotFound' : 'routeLoadFailed')}</h1>
-      <Link to="/">{t('backDashboard')}</Link>
+      {missing ? (
+        <Link to="/">{t('backDashboard')}</Link>
+      ) : (
+        <Button onClick={() => window.location.reload()}>{t('retry')}</Button>
+      )}
     </main>
   );
 }
@@ -30,9 +36,10 @@ export const router = createBrowserRouter([
     ? [
         {
           path: '/__ui',
-          lazy: async () => ({
-            Component: (await import('@/dev/UiPreview')).default,
-          }),
+          lazy: () =>
+            loadStartupModule(async () => ({
+              Component: (await import('@/dev/UiPreview')).default,
+            })),
         },
       ]
     : []),
@@ -43,22 +50,25 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/sign-in',
-        lazy: async () => ({
-          Component: (await import('@/pages/SignInPage')).SignInPage,
-        }),
+        lazy: () =>
+          loadStartupModule(async () => ({
+            Component: (await import('@/pages/SignInPage')).SignInPage,
+          })),
       },
       {
         path: '/forgot-password',
-        lazy: async () => ({
-          Component: (await import('@/features/auth/RecoveryForm'))
-            .RecoveryForm,
-        }),
+        lazy: () =>
+          loadStartupModule(async () => ({
+            Component: (await import('@/features/auth/RecoveryForm'))
+              .RecoveryForm,
+          })),
       },
       {
         path: '/sign-up',
-        lazy: async () => ({
-          Component: (await import('@/pages/SignUpPage')).SignUpPage,
-        }),
+        lazy: () =>
+          loadStartupModule(async () => ({
+            Component: (await import('@/pages/SignUpPage')).SignUpPage,
+          })),
       },
     ],
   },
@@ -69,33 +79,38 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        lazy: async () => ({
-          Component: (await import('@/layouts/AuthenticatedLayout'))
-            .AuthenticatedLayout,
-        }),
+        lazy: () =>
+          loadStartupModule(async () => ({
+            Component: (await import('@/layouts/AuthenticatedLayout'))
+              .AuthenticatedLayout,
+          })),
         children: [
           {
             element: <RequirePermission permission="manageUsers" />,
             children: [
               {
                 path: 'admin/users',
-                lazy: async () => ({
-                  Component: (await import('@/pages/UsersPage')).UsersPage,
-                }),
+                lazy: () =>
+                  loadStartupModule(async () => ({
+                    Component: (await import('@/pages/UsersPage')).UsersPage,
+                  })),
               },
             ],
           },
           {
             index: true,
-            lazy: async () => ({
-              Component: (await import('@/pages/DashboardPage')).DashboardPage,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/pages/DashboardPage'))
+                  .DashboardPage,
+              })),
           },
           {
             path: 'projects',
-            lazy: async () => ({
-              Component: (await import('@/pages/ProjectsPage')).ProjectsPage,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/pages/ProjectsPage')).ProjectsPage,
+              })),
           },
           ...[
             'projects/:projectId',
@@ -104,22 +119,25 @@ export const router = createBrowserRouter([
             'projects/:projectId/files',
           ].map((path) => ({
             path,
-            lazy: async () => ({
-              Component: (await import('@/pages/ProjectDetailPage'))
-                .ProjectDetailPage,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/pages/ProjectDetailPage'))
+                  .ProjectDetailPage,
+              })),
           })),
           {
             path: 'tasks',
-            lazy: async () => ({
-              Component: (await import('@/pages/TasksPage')).TasksPage,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/pages/TasksPage')).TasksPage,
+              })),
           },
           {
             path: 'teams',
-            lazy: async () => ({
-              Component: (await import('@/pages/TeamsPage')).TeamsPage,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/pages/TeamsPage')).TeamsPage,
+              })),
           },
           ...[
             'profile',
@@ -128,50 +146,58 @@ export const router = createBrowserRouter([
             'profile/files',
           ].map((path) => ({
             path,
-            lazy: async () => ({
-              Component: (await import('@/features/profile/Profile')).Profile,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/features/profile/Profile')).Profile,
+              })),
           })),
           ...['chats', 'chats/:projectId'].map((path) => ({
             path,
-            lazy: async () => ({
-              Component: (await import('@/pages/ChatsPage')).ChatsPage,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/pages/ChatsPage')).ChatsPage,
+              })),
           })),
           {
             path: 'meetings',
-            lazy: async () => ({
-              Component: (await import('@/features/meetings/Meetings'))
-                .Meetings,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/features/meetings/Meetings'))
+                  .Meetings,
+              })),
           },
           {
             path: 'reports',
-            lazy: async () => ({
-              Component: (await import('@/features/reports/Reports')).Reports,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/features/reports/Reports')).Reports,
+              })),
           },
           {
             path: 'ask-ai',
-            lazy: async () => ({
-              Component: (await import('@/features/assistant/Assistant'))
-                .Assistant,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/features/assistant/Assistant'))
+                  .Assistant,
+              })),
           },
           {
             path: 'files',
-            lazy: async () => ({
-              Component: (await import('@/features/files/ProjectFiles'))
-                .ProjectFiles,
-            }),
+            lazy: () =>
+              loadStartupModule(async () => ({
+                Component: (await import('@/features/files/ProjectFiles'))
+                  .ProjectFiles,
+              })),
           },
           ...(import.meta.env.DEV
             ? [
                 {
                   path: '__dashboard',
-                  lazy: async () => ({
-                    Component: (await import('@/dev/DashboardPreview')).default,
-                  }),
+                  lazy: () =>
+                    loadStartupModule(async () => ({
+                      Component: (await import('@/dev/DashboardPreview'))
+                        .default,
+                    })),
                 },
               ]
             : []),

@@ -14,3 +14,9 @@ Figma references inspected for these changes include Dashboard `285:13263`, Proj
 ### Team Member Management authorization
 
 Postman documents GET /api/v1/team-roles, POST /api/v1/teams/:id/members and DELETE /api/v1/teams/:id/members/:userId. The role catalog provides allowed team roles. GET /api/v1/users is Administrator-only, and the export provides no Project Manager-authorized lookup for users outside the existing roster. Existing member changes keep using roster identities and backend authorization. Adding new users as a Project Manager requires an authorized candidate source and role-specific backend evidence.
+
+### BUG-001 recurrence
+
+The configured-origin guest preview reached Sign In on a normal hard refresh. A cold Vite trace stayed before React mounted with local JavaScript requests pending. Holding the production Dashboard JavaScript request open reproduced the persistent router loading state in a fresh browser, before any API traffic. The ten-second identity and dashboard request limits do not bound JavaScript loading.
+
+A small entry script now bounds the application import, and the router bounds its lazy imports. Each allows twenty seconds and offers a reload on failure. Session and data requests keep their existing timeout and authorization behavior. Browser checks exercised the normal guest refresh and both held module requests. A signed-in browser run against the real API requires an authorized session.
