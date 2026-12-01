@@ -205,9 +205,24 @@
 }
 .liveLink {
   color: inherit;
-  text-decoration-color: var(--color-primary-500);
-  text-underline-offset: 0.18em;
+  text-decoration: none;
   overflow-wrap: anywhere;
+}
+.liveLink:hover,
+.liveLink:focus-visible,
+.prompt:hover,
+.prompt:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.taskHeading,
+.activityActor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.taskHeading {
+  justify-content: space-between;
 }
 .list,
 .files,
@@ -377,6 +392,7 @@
   background: var(--color-background);
   color: var(--color-text);
   cursor: pointer;
+  text-decoration: none;
 }
 .prompt img {
   align-self: end;
@@ -420,13 +436,12 @@
 }
 
 .actualPoint {
-  fill: var(--color-primary-500);
+  stroke: var(--color-primary-500);
+  stroke-width: 6px;
 }
 .futurePoint {
-  fill: var(--color-white);
   stroke: var(--color-secondary-300);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 4px;
 }
 .future {
   color: var(--color-secondary-300);

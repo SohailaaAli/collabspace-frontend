@@ -1,6 +1,8 @@
 import { Select } from '@/shared/ui';
 import { dashboardRows, decodeDashboardRows, timelinePoints } from './api';
 import { downloadFile } from '@/features/files/api';
+import { avatarSource } from '@/features/auth/profile';
+import { taskPriorities, taskStatuses } from '@/features/tasks/model';
 import { forbidden } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
 import { useId, useState } from 'react';
@@ -29,7 +31,12 @@ const labels = ['pendingTasks', 'In Progress', 'Completed'] as const;
 const metrics = ['pending', 'inProgress', 'completed'] as const;
 const icons = [pending, inProgressIcon, completedIcon];
 const fileIcons = { pdf: filePdf, code: fileCode, sql: fileSql };
-const priority = { High: 'danger', Medium: 'warning', Low: 'success' } as const;
+const priority = {
+  Critical: 'danger',
+  High: 'danger',
+  Medium: 'warning',
+  Low: 'success',
+} as const;
 
 function Progress({
   label,
@@ -292,11 +299,11 @@ function ProjectChart({
             />
             {live &&
               positions.map(([x, y], index) => (
-                <circle
+                <path
                   key={index}
-                  cx={x}
-                  cy={y}
-                  r={1.2}
+                  d={`M ${x} ${y} h 0`}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
                   className={
                     points[index].future
                       ? styles.futurePoint
@@ -643,10 +650,19 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
     dashboardRows.recent_files,
     data.recent_files,
   );
-  const sections = [
-    ['Tasks', data.tasks, '/tasks', styles.bottom],
-    ['upcoming', data.upcoming_meetings, '/meetings', styles.bottom],
-  ] as const;
+  const tasks = decodeDashboardRows(dashboardRows.tasks, data.tasks);
+  const activity = decodeDashboardRows(
+    dashboardRows.recent_activity,
+    data.recent_activity,
+  );
+  const taskDate = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  });
+  const activityDate = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
   const timeline = data.project_overview ?? {};
   const points = timelinePoints.safeParse(timeline.data);
   const period =
@@ -788,17 +804,57 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             available={data.recent_files !== undefined}
           />
         </Panel>
-        {sections.map(([title, items, to, slot]) => (
-          <Panel key={title} title={t(title)} to={to} className={slot}>
-            <p className={styles.empty}>
-              {items === undefined
-                ? t('fieldsPending')
-                : items?.items?.length
-                  ? t('partialItems')
-                  : t('noEntries')}
-            </p>
-          </Panel>
-        ))}
+        <Panel title={t('Tasks')} to="/tasks" className={styles.bottom}>
+          <ul className={styles.list}>
+            {tasks.rows.map((task) => {
+              const level = taskPriorities.find(
+                (value) => value.toLowerCase() === task.priority.toLowerCase(),
+              );
+              const status = taskStatuses.find(
+                (value) =>
+                  value.toLowerCase() ===
+                  task.status.toLowerCase().replaceAll('_', ' '),
+              );
+              return (
+                <li key={task.id} className={styles.listCard}>
+                  <div className={styles.taskHeading}>
+                    <bdi>{task.name}</bdi>
+                    {level ? (
+                      <Badge tone={priority[level]}>{t(level)}</Badge>
+                    ) : (
+                      <bdi>{task.priority}</bdi>
+                    )}
+                  </div>
+                  <small>
+                    {status ? t(status) : <bdi>{task.status_label}</bdi>}
+                  </small>
+                  <small>
+                    <bdi>{task.project.name}</bdi>
+                    {task.assignee && (
+                      <>
+                        {' '}
+                        · <bdi>{task.assignee.name}</bdi>
+                      </>
+                    )}
+                  </small>
+                  {task.due_date && (
+                    <small>
+                      {t('taskDueDate')}{' '}
+                      <time dateTime={task.due_date}>
+                        {taskDate.format(new Date(task.due_date))}
+                      </time>
+                    </small>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <LiveSectionState
+            rows={tasks.rows.length}
+            incomplete={tasks.incomplete}
+            available={data.tasks !== undefined}
+          />
+        </Panel>
         <Panel title={t('projectTeams')} to="/teams" className={styles.bottom}>
           <ul className={styles.list}>
             {teams.rows.map((team) => (
@@ -825,6 +881,15 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             available={data.teams !== undefined}
           />
         </Panel>
+        <Panel title={t('upcoming')} to="/meetings" className={styles.bottom}>
+          <p className={styles.empty}>
+            {data.upcoming_meetings === undefined
+              ? t('fieldsPending')
+              : data.upcoming_meetings?.items?.length
+                ? t('partialItems')
+                : t('noEntries')}
+          </p>
+        </Panel>
         <Panel title={t('askAI')} className={styles.assistant}>
           <img className={styles.washStart} src={assistantWashStart} alt="" />
           <img className={styles.washEnd} src={assistantWashEnd} alt="" />
@@ -838,11 +903,32 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
         </Panel>
         {data.recent_activity !== undefined && (
           <Panel title={t('recentActivity')} className={styles.liveActivity}>
-            <p className={styles.empty}>
-              {data.recent_activity?.items?.length
-                ? t('partialItems')
-                : t('noEntries')}
-            </p>
+            <ul className={styles.list}>
+              {activity.rows.map((entry) => (
+                <li key={entry.id} className={styles.listCard}>
+                  <div className={styles.activityActor}>
+                    <Avatar
+                      decorative
+                      size="small"
+                      name={entry.user.name}
+                      src={avatarSource(entry.user.avatar_url)}
+                    />
+                    <bdi>{entry.user.name}</bdi>
+                  </div>
+                  <span dir="auto">{entry.description}</span>
+                  <small>
+                    <time dateTime={entry.created_at}>
+                      {activityDate.format(new Date(entry.created_at))}
+                    </time>
+                  </small>
+                </li>
+              ))}
+            </ul>
+            <LiveSectionState
+              rows={activity.rows.length}
+              incomplete={activity.incomplete}
+              available
+            />
           </Panel>
         )}
       </div>

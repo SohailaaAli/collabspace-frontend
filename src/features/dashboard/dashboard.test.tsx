@@ -210,9 +210,80 @@ it('renders verified dashboard rows without turning nullable task counts into ze
   expect(screen.getByText('Some items could not be displayed.')).toBeVisible();
   const chart = screen.getByRole('img', { name: /Jan 0, Feb 1/ });
   expect(
-    [...chart.querySelectorAll('circle')].map((dot) => dot.getAttribute('cx')),
+    [...chart.querySelectorAll('path[stroke-linecap="round"]')].map((dot) => {
+      expect(dot).toHaveAttribute('vector-effect', 'non-scaling-stroke');
+      return dot.getAttribute('d')?.split(' ')[1];
+    }),
   ).toEqual(['25', '75']);
   expect(screen.queryByText('0.2')).toBeNull();
+});
+
+it('renders populated task and activity collections from the Dashboard contract', async () => {
+  const user = { id: 7, name: 'Example actor', avatar_url: null };
+  const pagination = { current_page: 1, per_page: 15, total: 4 };
+  const createdAt = '2026-12-01T01:29:42+00:00';
+  vi.spyOn(apiClient, 'get').mockResolvedValue({
+    status: 200,
+    data: {
+      success: true,
+      data: {
+        tasks: {
+          pagination: { ...pagination, total: 1 },
+          items: [
+            {
+              id: 420,
+              name: 'Example authentication task',
+              priority: 'high',
+              status: 'pending',
+              status_label: 'Pending',
+              due_date: '2026-12-05',
+              project: { id: 45, name: 'Example workspace project' },
+              assignee: null,
+            },
+          ],
+        },
+        recent_activity: {
+          pagination,
+          items: [
+            ['task', 'created'],
+            ['auth', 'signed_in'],
+            ['project', 'updated'],
+            ['chat', 'sent'],
+          ].map(([category, action], index) => ({
+            id: index + 1,
+            category,
+            action,
+            description: `Example ${category} activity`,
+            user,
+            created_at: createdAt,
+          })),
+        },
+      },
+    },
+  });
+
+  renderDashboard();
+  const tasks = await screen.findByRole('region', { name: 'Tasks' });
+  expect(within(tasks).getByText('Example authentication task')).toBeVisible();
+  expect(within(tasks).getByText('Example workspace project')).toBeVisible();
+  expect(within(tasks).getByText('High')).toHaveAttribute(
+    'data-tone',
+    'danger',
+  );
+  expect(within(tasks).getByText('To-do')).toBeVisible();
+  expect(tasks.querySelector('time')).toHaveAttribute('datetime', '2026-12-05');
+  expect(
+    within(tasks).getByRole('link', { name: /View all/i }),
+  ).toHaveAttribute('href', '/tasks');
+  const activity = screen.getByRole('region', { name: 'Recent activity' });
+  expect(within(activity).getAllByText('Example actor')).toHaveLength(4);
+  for (const category of ['task', 'auth', 'project', 'chat']) {
+    expect(
+      within(activity).getByText(`Example ${category} activity`),
+    ).toBeVisible();
+  }
+  expect(activity.querySelector('time')).toHaveAttribute('datetime', createdAt);
+  expect(screen.queryByText('Some items could not be displayed.')).toBeNull();
 });
 
 it('renders empty only for HTTP 204 and supports retry after a network error', async () => {

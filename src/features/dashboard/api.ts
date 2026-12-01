@@ -39,7 +39,29 @@ type Collection = (typeof collections)[number];
 type Items = z.infer<typeof collection>;
 const id = metric.min(1);
 const identity = z.object({ id, name: z.string() });
+const pagination = z.object({
+  current_page: metric.min(1),
+  per_page: metric.min(1),
+  total: metric,
+});
+const paginatedCollection = collection.extend({ pagination });
 export const dashboardRows = {
+  tasks: identity.extend({
+    priority: z.string(),
+    status: z.string(),
+    status_label: z.string(),
+    due_date: z.iso.date().nullable(),
+    project: identity,
+    assignee: identity.nullable(),
+  }),
+  recent_activity: z.object({
+    id,
+    category: z.string(),
+    action: z.string(),
+    description: z.string(),
+    user: identity.extend({ avatar_url: z.string().nullable() }),
+    created_at: z.iso.datetime({ offset: true }),
+  }),
   active_projects: identity.extend({
     progress: z.number().min(0).max(100),
     tasks_total: count.nullable(),
@@ -97,7 +119,11 @@ export function decodeDashboard(body: unknown): DashboardState {
   const timeline = object.nullable().safeParse(raw.project_overview);
   if (timeline.success) data.project_overview = timeline.data;
   for (const key of collections) {
-    const parsed = collection.nullable().safeParse(raw[key]);
+    const schema =
+      key === 'tasks' || key === 'recent_activity'
+        ? paginatedCollection
+        : collection;
+    const parsed = schema.nullable().safeParse(raw[key]);
     if (parsed.success) data[key] = parsed.data;
   }
   return Object.keys(data.overview).length || Object.keys(data).length > 1
