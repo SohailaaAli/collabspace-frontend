@@ -144,12 +144,13 @@ export function ProjectOverviewChart({ chart }: { chart: Chart }) {
               vectorEffect="non-scaling-stroke"
             />
             {points.map((p, i) => (
-              <circle
+              <path
                 key={i}
-                cx={p.x}
-                cy={p.y}
-                r="0.65"
-                fill={
+                d={`M ${p.x} ${p.y} h 0`}
+                strokeLinecap="round"
+                strokeWidth={p.is_future ? 4 : 6}
+                vectorEffect="non-scaling-stroke"
+                stroke={
                   p.is_future
                     ? 'var(--color-secondary-300)'
                     : 'var(--color-primary-500)'

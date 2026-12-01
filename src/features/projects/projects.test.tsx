@@ -397,7 +397,11 @@ it('renders overdue dates, zero task statistics and all twelve verified chart po
   const chart = screen.getByRole('img', {
     name: /Created tasks: Jan 2026 0.*Dec 2026 0 \(Future period\)/,
   });
-  expect(chart.querySelectorAll('circle')).toHaveLength(12);
+  expect(
+    chart.querySelectorAll(
+      'path[stroke-linecap="round"][vector-effect="non-scaling-stroke"]',
+    ),
+  ).toHaveLength(12);
   fireEvent.change(screen.getByRole('combobox', { name: 'Metric' }), {
     target: { value: 'progress_percentage' },
   });

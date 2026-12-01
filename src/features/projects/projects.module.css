@@ -222,7 +222,7 @@
 }
 .gauge {
   display: block;
-  inline-size: 46%;
+  inline-size: 55%;
   max-inline-size: 180px;
   margin: 36px auto 12px;
 }
