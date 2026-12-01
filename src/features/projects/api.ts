@@ -159,6 +159,51 @@ export function useProjectSummary(id: number | undefined) {
 }
 
 const overviewEnvelope = z.object({ success: z.boolean(), data: z.unknown() });
+const percentage = z.number().min(0).max(100);
+const dueDateIndicator = z.object({
+  start_date: z.iso.date(),
+  deadline: z.iso.date(),
+  total_days: count,
+  days_remaining: z.number().int(),
+  is_overdue: z.boolean(),
+});
+const taskStatistics = z.object({
+  total: count,
+  pending: count,
+  in_progress: count,
+  in_review: count,
+  completed: count,
+  completion_rate: percentage,
+  pending_percentage: percentage,
+  in_progress_percentage: percentage,
+  in_review_percentage: percentage,
+  completed_percentage: percentage,
+});
+const overviewCounts = z.object({
+  files: count,
+  meetings: count,
+  messages: count,
+  teams: count,
+  direct_members: count,
+});
+const overviewChart = z.object({
+  period: z.literal('year'),
+  year: z.number().int().min(1).max(9999),
+  group_by: z.literal('month'),
+  data: z.array(
+    z.object({
+      month: z.string(),
+      month_number: z.number().int().min(1).max(12),
+      year: z.number().int().min(1).max(9999),
+      label: z.string(),
+      created_tasks: count,
+      completed_tasks: count,
+      progress_percentage: percentage,
+      is_future: z.boolean(),
+    }),
+  ),
+});
+export type ProjectOverviewChart = z.infer<typeof overviewChart>;
 const overviewSchema = projectRow
   .pick({
     id: true,
@@ -172,9 +217,6 @@ const overviewSchema = projectRow
     due_date_indicator: z.unknown().optional(),
     tasks_statistics: z.unknown().optional(),
     counts: z.unknown().optional(),
-    teams: z.unknown().optional(),
-    direct_members: z.unknown().optional(),
-    creator: z.unknown().optional(),
     created_by: positive.nullish(),
     created_at: z.iso.datetime({ offset: true }).nullish(),
     updated_at: z.iso.datetime({ offset: true }).nullish(),
@@ -190,7 +232,15 @@ export function decodeProjectOverview(payload: unknown, id: number) {
   );
   if (!result.success) return 'unmapped' as const;
   if (result.data.id !== id) throw new Error('Unexpected project identity');
-  return result.data;
+  const data = result.data;
+  return {
+    ...data,
+    due_date_indicator: dueDateIndicator.safeParse(data.due_date_indicator)
+      .data,
+    tasks_statistics: taskStatistics.safeParse(data.tasks_statistics).data,
+    counts: overviewCounts.safeParse(data.counts).data,
+    chart: overviewChart.safeParse(data.chart).data,
+  };
 }
 
 export function useProject(id: number, enabled: boolean) {

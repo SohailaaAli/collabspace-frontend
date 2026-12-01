@@ -315,6 +315,97 @@ it('rejects a response for a different list page instead of caching its rows', a
   expect(screen.queryByText(sample.name)).toBeNull();
 });
 
+it('renders overdue dates, zero task statistics and all twelve verified chart points', async () => {
+  const payload = {
+    success: true,
+    data: {
+      ...sample,
+      due_date_indicator: {
+        start_date: '2026-11-24',
+        deadline: '2026-11-27',
+        total_days: 3,
+        days_remaining: -4,
+        is_overdue: true,
+      },
+      tasks_statistics: {
+        total: 0,
+        pending: 0,
+        in_progress: 0,
+        in_review: 0,
+        completed: 0,
+        completion_rate: 0,
+        pending_percentage: 0,
+        in_progress_percentage: 0,
+        in_review_percentage: 0,
+        completed_percentage: 0,
+      },
+      counts: {
+        files: 1,
+        meetings: 1,
+        messages: 3,
+        teams: 1,
+        direct_members: 2,
+      },
+      chart: {
+        period: 'year',
+        year: 2026,
+        group_by: 'month',
+        data: [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ].map((month, index) => ({
+          month,
+          month_number: index + 1,
+          year: 2026,
+          label: month + ' 2026',
+          created_tasks: 0,
+          completed_tasks: 0,
+          progress_percentage: 0,
+          is_future: index === 11,
+        })),
+      },
+    },
+  };
+  vi.spyOn(apiClient, 'get').mockImplementation(async (url) =>
+    url === '/api/v1/projects/45/overview'
+      ? { status: 200, data: payload }
+      : response([]),
+  );
+  renderProjectDetail(createTestQueryClient());
+  expect(await screen.findByText('Overdue')).toBeVisible();
+  expect(screen.getByText('-4')).toBeVisible();
+  expect(screen.getByText('Nov 27, 2026')).toHaveAttribute(
+    'datetime',
+    '2026-11-27',
+  );
+  expect(
+    screen.getByText('Direct members').nextElementSibling,
+  ).toHaveTextContent('2');
+  expect(
+    screen.getByText('Completion Rate').nextElementSibling,
+  ).toHaveTextContent('0%');
+  const chart = screen.getByRole('img', {
+    name: /Created tasks: Jan 2026 0.*Dec 2026 0 \(Future period\)/,
+  });
+  expect(chart.querySelectorAll('circle')).toHaveLength(12);
+  fireEvent.change(screen.getByRole('combobox', { name: 'Metric' }), {
+    target: { value: 'progress_percentage' },
+  });
+  expect(
+    screen.getByRole('img', { name: /Progress: Jan 2026 0%/i }),
+  ).toBeVisible();
+});
+
 it('refetches an invalidated project summary even when a list snapshot is available', async () => {
   const client = createTestQueryClient();
   const key = ['projects', 45, 'summary'];

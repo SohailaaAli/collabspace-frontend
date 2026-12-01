@@ -18,6 +18,7 @@ import { Tasks } from '@/features/tasks/Tasks';
 import { useProjectTeams } from '@/features/teams/api';
 import { Avatar } from '@/shared/ui';
 import { avatarSource } from '@/features/auth/profile';
+import { ProjectOverviewChart } from './ProjectOverviewChart';
 import styles from './projects.module.css';
 
 export const tabs = [
@@ -27,6 +28,19 @@ export const tabs = [
   'projectFiles',
 ] as const;
 const paths = ['', '/tasks', '/teams', '/files'];
+const taskStatuses = [
+  ['pendingTasks', 'pending', 'pending_percentage'],
+  ['In Progress', 'in_progress', 'in_progress_percentage'],
+  ['In Review', 'in_review', 'in_review_percentage'],
+  ['Completed', 'completed', 'completed_percentage'],
+] as const;
+const workspaceCounts = [
+  ['projectFiles', 'files'],
+  ['Meetings', 'meetings'],
+  ['projectMessages', 'messages'],
+  ['projectTeams', 'teams'],
+  ['projectDirectMembers', 'direct_members'],
+] as const;
 
 export function ProjectDetail({
   tab = 'overview',
@@ -49,6 +63,9 @@ export function ProjectDetail({
       : undefined;
   const listRow = denied || directory.isError ? undefined : directory.data;
   const summary = denied ? undefined : (overview ?? listRow);
+  const due = overview?.due_date_indicator;
+  const stats = overview?.tasks_statistics;
+  const counts = overview?.counts;
   const overviewFeedback = {
     ...project,
     data: typeof project.data === 'string' ? project.data : undefined,
@@ -103,16 +120,30 @@ export function ProjectDetail({
 
         {summary && (
           <Card className={styles.schedule}>
-            <strong>{t('deadline')}</strong>
+            <div className={styles.scheduleTitle}>
+              <strong>{t('deadline')}</strong>
+              {due?.is_overdue && (
+                <Badge tone="danger">{t('projectOverdue')}</Badge>
+              )}
+            </div>
             <progress
               aria-label={t('progress')}
               max={100}
               value={summary.progress_percentage}
             />
             <div>
-              {t('startDate')} {formatDate(listRow?.start_date)} ·{' '}
-              {t('deadline')} {formatDate(listRow?.deadline)}
+              {t('startDate')}{' '}
+              {formatDate(due?.start_date ?? listRow?.start_date)} ·{' '}
+              {t('deadline')} {formatDate(due?.deadline ?? listRow?.deadline)}
             </div>
+            {due && (
+              <div>
+                {t('projectDaysRemaining')}{' '}
+                <bdi>{number.format(due.days_remaining)}</bdi> ·{' '}
+                {t('projectTotalDays')}{' '}
+                <bdi>{number.format(due.total_days)}</bdi>
+              </div>
+            )}
           </Card>
         )}
       </header>
@@ -184,11 +215,17 @@ export function ProjectDetail({
               </p>
             </Card>
             <Card className={styles.projectChart}>
-              <h2>{t('overview')}</h2>
-              <ResourceFeedback
-                query={overviewFeedback}
-                unavailable="projectDetailsUnavailable"
-              />
+              {overview?.chart ? (
+                <ProjectOverviewChart chart={overview.chart} />
+              ) : (
+                <>
+                  <h2>{t('overview')}</h2>
+                  <ResourceFeedback
+                    query={overviewFeedback}
+                    unavailable="projectDetailsUnavailable"
+                  />
+                </>
+              )}
             </Card>
             <Card className={styles.projectFacts}>
               <h2>{t('projectDetails')}</h2>
@@ -219,18 +256,25 @@ export function ProjectDetail({
                     <dd>{formatDate(overview.updated_at)}</dd>
                   </div>
                 )}
-                {listRow && (
-                  <>
-                    <div>
-                      <dt>{t('projectFiles')}</dt>
-                      <dd>{number.format(listRow.files_count)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t('projectTeams')}</dt>
-                      <dd>{number.format(listRow.teams.length)}</dd>
-                    </div>
-                  </>
-                )}
+                {counts
+                  ? workspaceCounts.map(([label, key]) => (
+                      <div key={key}>
+                        <dt>{t(label)}</dt>
+                        <dd>{number.format(counts[key])}</dd>
+                      </div>
+                    ))
+                  : listRow && (
+                      <>
+                        <div>
+                          <dt>{t('projectFiles')}</dt>
+                          <dd>{number.format(listRow.files_count)}</dd>
+                        </div>
+                        <div>
+                          <dt>{t('projectTeams')}</dt>
+                          <dd>{number.format(listRow.teams.length)}</dd>
+                        </div>
+                      </>
+                    )}
               </dl>
             </Card>
             <Card className={styles.projectProgress}>
@@ -263,6 +307,30 @@ export function ProjectDetail({
                 max={100}
                 value={summary.progress_percentage}
               />
+              {stats && (
+                <dl className={styles.taskBreakdown}>
+                  <div>
+                    <dt>{t('Tasks')}</dt>
+                    <dd>{number.format(stats.total)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('completionRate')}</dt>
+                    <dd>{percent.format(stats.completion_rate / 100)}</dd>
+                  </div>
+                  {taskStatuses.map(([label, key, percentage]) => (
+                    <div key={key}>
+                      <dt>{t(label)}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          {number.format(stats[key])}/
+                          {number.format(stats.total)}
+                        </bdi>{' '}
+                        · {percent.format(stats[percentage] / 100)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </Card>
             {overview && (
               <OverviewMembers projectId={id.data} teamPath={path + '/teams'} />
