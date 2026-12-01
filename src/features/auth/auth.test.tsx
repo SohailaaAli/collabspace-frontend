@@ -410,6 +410,22 @@ it('reports invalid credentials without storing a token', async () => {
   expect(sessionStorage.getItem(sessionStorageKey)).toBeNull();
 });
 
+it('distinguishes a rejected identity check from invalid credentials', async () => {
+  useAdapter((path) =>
+    path.endsWith('/login')
+      ? { status: 200, data: { data: { token: syntheticToken } } }
+      : { status: 401, data: {} },
+  );
+  renderRoutes('/sign-in');
+  await fillSignIn();
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+  expect((await screen.findByRole('alert')).textContent).toContain(
+    translations.en.sessionUnauthorized,
+  );
+  expect(screen.queryByText(translations.en.badCredentials)).toBeNull();
+  expect(sessionStorage.getItem(sessionStorageKey)).toBeNull();
+});
+
 it('keeps protected routes closed when the saved token returns an invalid identity', async () => {
   localStorage.setItem(sessionStorageKey, syntheticToken);
   useAdapter(() => ({

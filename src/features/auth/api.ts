@@ -63,6 +63,7 @@ export function isAccessDenied(error: unknown) {
 
 export function authFailure(error: unknown, mode: 'sign-in' | 'sign-up') {
   const status = isAxiosError(error) ? error.response?.status : undefined;
+  const request = isAxiosError(error) ? error.config?.url : undefined;
   const fields =
     status === 422 && isAxiosError(error)
       ? fieldErrorsSchema.safeParse(error.response?.data)
@@ -76,8 +77,10 @@ export function authFailure(error: unknown, mode: 'sign-in' | 'sign-up') {
           ? 'authRate'
           : status === 403
             ? 'accountDenied'
-            : status === 401 && mode === 'sign-in'
-              ? 'badCredentials'
+            : status === 401
+              ? mode === 'sign-in' && request === base + '/login'
+                ? 'badCredentials'
+                : 'sessionUnauthorized'
               : status === 422
                 ? 'checkDetails'
                 : isAxiosError(error) && !error.response
