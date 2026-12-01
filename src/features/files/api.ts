@@ -3,8 +3,10 @@ import { apiClient } from '@/shared/api/client';
 import { assertRequestedPage } from '@/shared/api/laravel-page';
 import { mutationResult } from '@/shared/api/resource';
 import { fileId as fileIdentifier, parseFilePage } from './model';
+import { filePresentation, maxFileBytes, normalizeFileMime } from './file-type';
+import type { PreviewKind } from './file-type';
 
-export const maxUploadBytes = 20 * 1024 * 1024;
+export const maxUploadBytes = maxFileBytes;
 
 export function useFiles(project?: number, page = 1) {
   return useQuery({
@@ -60,13 +62,29 @@ async function readFileBlob(fileId: number, signal?: AbortSignal) {
   return data;
 }
 
-export const previewTypes = ['image/png', 'image/jpeg', 'image/webp'];
-
-export async function readImagePreview(fileId: number, signal?: AbortSignal) {
+export async function readFilePreview(
+  fileId: number,
+  kind: PreviewKind,
+  signal?: AbortSignal,
+) {
   const blob = await readFileBlob(fileId, signal);
-  if (!previewTypes.includes(blob.type) || blob.size > maxUploadBytes)
-    throw new Error('Unsupported preview');
-  return blob;
+  const mime = normalizeFileMime(blob.type);
+  if (blob.size > 0 && blob.size <= maxFileBytes) {
+    if (
+      kind === 'image' &&
+      filePresentation({ name: '', mime_type: mime }).preview === 'image'
+    )
+      return blob;
+    if (
+      kind === 'pdf' &&
+      ['', 'application/pdf', 'application/octet-stream'].includes(mime)
+    ) {
+      const header = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
+      if (header.length === 5 && String.fromCharCode(...header) === '%PDF-')
+        return blob.slice(0, blob.size, 'application/pdf');
+    }
+  }
+  throw new Error('Unsupported preview');
 }
 
 export async function downloadFile(fileId: number, name: string) {

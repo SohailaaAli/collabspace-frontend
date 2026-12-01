@@ -17,7 +17,6 @@ export type DashboardViewModel = {
   files: readonly {
     name: string;
     byline: string;
-    kind: 'pdf' | 'code' | 'sql';
   }[];
   tasks: readonly {
     name: string;

@@ -198,6 +198,12 @@ it('renders verified dashboard rows without turning nullable task counts into ze
     'href',
     '/files#file-71',
   );
+  expect(
+    screen
+      .getByRole('link', { name: 'Example.pdf' })
+      .closest('li')
+      ?.querySelector('[data-file-type="pdf"][data-compact="true"]'),
+  ).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Example team' })).toHaveAttribute(
     'href',
     '/teams?search=Example%20team',

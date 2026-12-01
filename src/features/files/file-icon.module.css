@@ -1,0 +1,31 @@
+.icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  inline-size: 30px;
+  block-size: 36px;
+  color: var(--color-field-muted);
+}
+.icon[data-compact] {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.icon img,
+.icon svg {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+.icon svg {
+  inline-size: 100%;
+}
+.icon[data-file-type='word'],
+.icon[data-file-type='image'] {
+  color: var(--color-primary-700);
+}
+.icon[data-file-type='spreadsheet'] {
+  color: var(--color-success-ink);
+}
+.icon[data-file-type='archive'] {
+  color: var(--color-warning-ink);
+}

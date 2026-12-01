@@ -73,7 +73,7 @@ export const dashboardRows = {
     projects_count: count,
   }),
   recent_files: identity.extend({
-    mime_type: z.string(),
+    mime_type: z.string().nullish(),
     file_size_formatted: z.string(),
     uploaded_by: identity,
     project: identity,

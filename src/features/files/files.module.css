@@ -91,24 +91,6 @@
   }
 }
 
-.typeIcon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 30px;
-  block-size: 38px;
-  color: var(--color-field-muted);
-}
-.typeIcon img {
-  max-inline-size: 30px;
-  max-block-size: 38px;
-  object-fit: contain;
-}
-.typeIcon[data-pdf] {
-  flex-basis: 40px;
-}
-.typeIcon[data-pdf] img {
-  max-inline-size: 40px;
-}
 .fileActions {
   display: flex;
   flex-wrap: wrap;
@@ -135,8 +117,12 @@
   justify-content: end;
 }
 .entryActions button {
-  min-block-size: 32px;
+  min-block-size: 36px;
   font-size: var(--font-size-small-caption);
+}
+.previewLink {
+  color: var(--color-primary-700);
+  justify-self: start;
 }
 .preview {
   display: block;

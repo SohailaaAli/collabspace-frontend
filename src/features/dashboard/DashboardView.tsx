@@ -13,9 +13,7 @@ import trend from '@/assets/dashboard/trend.svg';
 import completedIcon from '@/assets/dashboard/completed.svg';
 import projectViolet from '@/assets/dashboard/project-violet.svg';
 import projectTeal from '@/assets/dashboard/project-teal.svg';
-import filePdf from '@/assets/dashboard/file-pdf.png';
-import fileCode from '@/assets/dashboard/file-code.png';
-import fileSql from '@/assets/dashboard/file-sql.png';
+import { FileIcon } from '@/features/files/FileIcon';
 import download from '@/assets/dashboard/download.svg';
 import calendar from '@/assets/dashboard/calendar.svg';
 import assistant from '@/assets/dashboard/assistant-thumbnail.png';
@@ -30,7 +28,6 @@ import styles from './dashboard.module.css';
 const labels = ['pendingTasks', 'In Progress', 'Completed'] as const;
 const metrics = ['pending', 'inProgress', 'completed'] as const;
 const icons = [pending, inProgressIcon, completedIcon];
-const fileIcons = { pdf: filePdf, code: fileCode, sql: fileSql };
 const priority = {
   Critical: 'danger',
   High: 'danger',
@@ -478,7 +475,7 @@ export function DashboardView({
               <ul className={styles.files}>
                 {data.files.map((item) => (
                   <li key={item.name}>
-                    <img src={fileIcons[item.kind]} alt="" />
+                    <FileIcon file={item} compact />
                     <div>
                       <span>{item.name}</span>
                       <small>{item.byline}</small>
@@ -964,17 +961,9 @@ function LiveFile({ file }: { file: DashboardFile }) {
   const [status, setStatus] = useState<
     'pending' | 'accessDenied' | 'loadFailed'
   >();
-  const icon =
-    file.mime_type === 'application/pdf'
-      ? filePdf
-      : /(?:javascript|typescript)/i.test(file.mime_type)
-        ? fileCode
-        : /(?:sql)/i.test(file.mime_type)
-          ? fileSql
-          : undefined;
   return (
     <li>
-      {icon ? <img src={icon} alt="" /> : <span aria-hidden="true" />}
+      <FileIcon file={file} compact />
       <div>
         <Link className={styles.liveLink} to={'/files#file-' + file.id}>
           <bdi>{file.name}</bdi>

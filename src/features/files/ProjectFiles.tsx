@@ -7,16 +7,14 @@ import { useLocale } from '@/shared/locale';
 import { Button, Input, Modal } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
-import pdf from './pdf.svg';
-import code from '@/assets/dashboard/file-code.png';
-import sql from '@/assets/dashboard/file-sql.png';
+import { FileIcon } from './FileIcon';
+import { filePresentation } from './file-type';
+import type { PreviewKind } from './file-type';
 import download from './download.svg';
 import {
   deleteFile,
   downloadFile,
-  previewTypes,
-  readImagePreview,
-  maxUploadBytes,
+  readFilePreview,
   uploadProjectFile,
   useFiles,
 } from './api';
@@ -210,22 +208,7 @@ function FileEntry({
     timeZone: 'UTC',
   });
   const bytes = new Intl.NumberFormat(locale, { style: 'unit', unit: 'byte' });
-  const mime = file.mime_type?.split(';', 1)[0].trim().toLowerCase() ?? '';
-  const extension = /\.([a-z0-9]{1,12})$/i.exec(file.name)?.[1].toLowerCase();
-  const fallback =
-    !mime || ['application/octet-stream', 'text/plain'].includes(mime);
-  const icon =
-    mime === 'application/pdf' || (fallback && extension === 'pdf')
-      ? pdf
-      : ['application/sql', 'text/x-sql', 'application/x-sql'].includes(mime) ||
-          (fallback && extension === 'sql')
-        ? sql
-        : /(?:javascript|typescript|json|ecmascript)/.test(mime) ||
-            (fallback &&
-              extension &&
-              /^(jsx?|tsx?|mjs|cjs|json|css|html|py)$/.test(extension))
-          ? code
-          : undefined;
+  const { preview: previewKind } = filePresentation(file);
   return (
     <li
       id={anchorId}
@@ -233,25 +216,7 @@ function FileEntry({
       tabIndex={anchor ? -1 : undefined}
       className={styles.entry}
     >
-      <span
-        className={styles.typeIcon}
-        data-pdf={icon === pdf || undefined}
-        aria-hidden="true"
-      >
-        {icon ? (
-          <img src={icon} alt="" />
-        ) : (
-          <svg
-            viewBox="0 0 24 24"
-            width="24"
-            height="24"
-            fill="none"
-            stroke="currentColor"
-          >
-            <path d="M6 3h8l4 4v14H6zM14 3v5h4" />
-          </svg>
-        )}
-      </span>
+      <FileIcon file={file} />
       <div>
         <strong>
           <bdi>{file.name}</bdi>
@@ -275,7 +240,7 @@ function FileEntry({
         )}
       </div>
       <div className={styles.entryActions}>
-        {previewTypes.includes(mime) && file.file_size <= maxUploadBytes && (
+        {previewKind && (
           <Button
             variant="outline"
             onClick={() => setPreview(true)}
@@ -311,18 +276,24 @@ function FileEntry({
           <img src={download} alt="" />
         </Button>
       </div>
-      {preview && (
-        <ImagePreview file={file} onClose={() => setPreview(false)} />
+      {preview && previewKind && (
+        <FilePreview
+          file={file}
+          kind={previewKind}
+          onClose={() => setPreview(false)}
+        />
       )}
     </li>
   );
 }
 
-function ImagePreview({
+function FilePreview({
   file,
+  kind,
   onClose,
 }: {
   file: FileRow;
+  kind: PreviewKind;
   onClose: () => void;
 }) {
   const { t } = useLocale();
@@ -331,7 +302,7 @@ function ImagePreview({
   useEffect(() => {
     const controller = new AbortController();
     let objectUrl: string | undefined;
-    void readImagePreview(file.id, controller.signal)
+    void readFilePreview(file.id, kind, controller.signal)
       .then((blob) => {
         if (controller.signal.aborted) return;
         objectUrl = URL.createObjectURL(blob);
@@ -345,11 +316,20 @@ function ImagePreview({
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [file.id]);
+  }, [file.id, kind]);
   return (
     <Modal open title={t('previewFile')} onClose={onClose}>
       {failure ? (
         <p role="alert">{t(failure)}</p>
+      ) : url && kind === 'pdf' ? (
+        <a
+          className={styles.previewLink}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t('openPdfPreview')}
+        </a>
       ) : url ? (
         <img
           className={styles.preview}

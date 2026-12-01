@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/client';
-import { deleteFile, downloadFile, readImagePreview } from './api';
+import { deleteFile, downloadFile, readFilePreview } from './api';
+import { filePresentation, maxFileBytes } from './file-type';
+import { Blob as NodeBlob } from 'node:buffer';
 import { parseFilePage } from './model';
 
 const file = {
@@ -64,14 +66,77 @@ it('requests a preview only through the authenticated binary endpoint and reject
       headers: {},
     });
   const { signal } = new AbortController();
-  await expect(readImagePreview(71, signal)).resolves.toMatchObject({
+  await expect(readFilePreview(71, 'image', signal)).resolves.toMatchObject({
     type: 'image/png',
   });
   expect(get).toHaveBeenNthCalledWith(1, '/api/v1/files/71/download', {
     responseType: 'blob',
     signal,
   });
-  await expect(readImagePreview(71)).rejects.toThrow('Unsupported preview');
+  await expect(readFilePreview(71, 'image')).rejects.toThrow(
+    'Unsupported preview',
+  );
+});
+
+it.each([
+  ['document', ' Application/PDF; charset=binary ', 'pdf', 'pdf'],
+  ['photo.JPEG', null, 'image', 'image'],
+  ['motion.GIF', 'image/gif', 'image', 'image'],
+  ['handout.docx', 'application/octet-stream', 'word', undefined],
+  ['budget', 'application/vnd.ms-excel', 'spreadsheet', undefined],
+  ['budget.csv', 'text/plain', 'spreadsheet', undefined],
+  ['bundle.rar', null, 'archive', undefined],
+  ['bundle', 'application/zip', 'archive', undefined],
+  ['misleading.pdf', 'text/html', 'generic', undefined],
+  ['vector.svg', 'image/svg+xml', 'generic', undefined],
+  ['unknown.bin', null, 'generic', undefined],
+])(
+  'classifies %s using MIME and a constrained extension fallback',
+  (name, mime_type, kind, preview) => {
+    expect(filePresentation({ name, mime_type })).toEqual({ kind, preview });
+  },
+);
+
+it('keeps empty and oversized files downloadable without offering a preview', () => {
+  for (const file_size of [0, maxFileBytes + 1])
+    expect(filePresentation({ name: 'report.pdf', file_size })).toEqual({
+      kind: 'pdf',
+      preview: undefined,
+    });
+});
+
+it('accepts PDF bytes from the authenticated endpoint and rejects mislabeled content', async () => {
+  vi.stubGlobal('Blob', NodeBlob);
+  const get = vi.spyOn(apiClient, 'get');
+  get.mockResolvedValueOnce({
+    data: new Blob(['%PDF-1.7'], { type: 'application/octet-stream' }),
+    headers: {},
+  });
+  get.mockResolvedValueOnce({
+    data: new Blob(['<html>'], { type: 'application/pdf' }),
+    headers: {},
+  });
+  get.mockResolvedValueOnce({
+    data: new Blob(['%PDF-1.7'], { type: 'text/html' }),
+    headers: { 'content-disposition': 'attachment' },
+  });
+  try {
+    await expect(readFilePreview(71, 'pdf')).resolves.toMatchObject({
+      type: 'application/pdf',
+    });
+    await expect(readFilePreview(71, 'pdf')).rejects.toThrow(
+      'Unsupported preview',
+    );
+    await expect(readFilePreview(71, 'pdf')).rejects.toThrow(
+      'Unsupported preview',
+    );
+    expect(get).toHaveBeenNthCalledWith(1, '/api/v1/files/71/download', {
+      responseType: 'blob',
+      signal: undefined,
+    });
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it('uses only the documented file deletion endpoint', async () => {

@@ -43,17 +43,14 @@ export const dashboardExample: DashboardViewModel = {
     {
       name: 'UX_Research_Summary.pdf',
       byline: 'By Morgan Lee • 13:00',
-      kind: 'pdf',
     },
     {
       name: 'Dashboard_Layout_React.jsx',
       byline: 'By Sam Patel • 14:06',
-      kind: 'code',
     },
     {
       name: 'Database_Schema_v2.sql',
       byline: 'By Avery Chen • 13:00',
-      kind: 'sql',
     },
   ],
   tasks: [

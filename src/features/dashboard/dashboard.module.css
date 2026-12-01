@@ -281,22 +281,14 @@
   align-items: center;
   gap: 10px;
   min-block-size: 70px;
+  padding-block: 8px;
   border-block-end: 1px solid var(--color-card-line);
   font-size: var(--font-size-body-small);
-}
-.files li:first-child {
-  min-block-size: 52px;
-  align-items: start;
 }
 .files li:last-child {
   border: 0;
 }
-.files li > img {
-  inline-size: 24px;
-  block-size: 24px;
-  object-fit: contain;
-}
-.files li span,
+.files li > div span,
 .files li small {
   display: block;
   overflow-wrap: anywhere;

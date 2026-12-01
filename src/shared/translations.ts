@@ -1,6 +1,7 @@
 export const translations = {
   en: {
     previewFile: 'Preview',
+    openPdfPreview: 'Open PDF in a new tab',
     selectPriority: 'Select priority',
     selectStatus: 'Select status',
     selectTeam: 'Select team',
@@ -328,6 +329,7 @@ export const translations = {
   },
   ar: {
     previewFile: '\u0645\u0639\u0627\u064a\u0646\u0629',
+    openPdfPreview: 'فتح ملف PDF في علامة تبويب جديدة',
     editProject:
       '\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0634\u0631\u0648\u0639',
     selectPriority: 'اختر الأولوية',
@@ -648,6 +650,7 @@ export const translations = {
   },
   fr: {
     previewFile: 'Aperçu',
+    openPdfPreview: 'Ouvrir le PDF dans un nouvel onglet',
     editProject: 'Modifier le projet',
     selectPriority: 'Sélectionner une priorité',
     selectStatus: 'Sélectionner un statut',
