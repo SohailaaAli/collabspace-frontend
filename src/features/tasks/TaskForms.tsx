@@ -9,6 +9,7 @@ import { Button, Input, Modal, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import { forbidden, resourceId } from '@/shared/api/resource';
+import taskIcon from '@/assets/dashboard/project-violet.svg';
 import {
   assignTask,
   attachTaskFile,
@@ -51,12 +52,13 @@ export function TaskCreateDialog({
   const submitting = useRef(false);
   const mutation = useMutation({
     mutationFn: createTask,
-    onSettled: async () => {
+    onSettled: async (result) => {
       await Promise.all(
         [...taskInvalidations, ['notifications']].map((queryKey) =>
           client.invalidateQueries({ queryKey }),
         ),
       );
+      if (result === 'confirmed') onClose();
     },
   });
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -101,7 +103,16 @@ export function TaskCreateDialog({
           className={styles.form}
           disabled={mutation.isPending || mutation.isSuccess}
         >
-          <Input name="name" label={t('taskName')} required maxLength={255} />
+          <Input
+            name="name"
+            label={t('taskName')}
+            placeholder={t('taskName')}
+            startIcon={
+              <img className={styles.taskNameIcon} src={taskIcon} alt="" />
+            }
+            required
+            maxLength={255}
+          />
           {!projectId && (
             <ProjectPicker required onSelect={setSelectedProject} />
           )}
@@ -134,10 +145,8 @@ export function TaskCreateDialog({
             )}
           </p>
         )}
-        {mutation.isSuccess && (
-          <p role="status">
-            {t(mutation.data === 'confirmed' ? 'operationDone' : 'unconfirmed')}
-          </p>
+        {mutation.isSuccess && mutation.data === 'unconfirmed' && (
+          <p role="status">{t('unconfirmed')}</p>
         )}
       </form>
     </Modal>

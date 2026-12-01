@@ -218,3 +218,8 @@
     flex: 1 1 100%;
   }
 }
+.taskNameIcon {
+  inline-size: 18px;
+  block-size: 18px;
+  opacity: 0.65;
+}

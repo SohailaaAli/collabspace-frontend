@@ -1,7 +1,15 @@
 import type { ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createTestQueryClient } from '@/test/createTestQueryClient';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/client';
 import { translations } from '@/shared/translations';
@@ -14,6 +22,7 @@ import {
   useTasks,
 } from './api';
 import { decodeTask, decodeTasks, taskCreate } from './model';
+import { TaskCreateDialog } from './TaskForms';
 
 const row = {
   id: 7,
@@ -23,9 +32,128 @@ const row = {
 };
 const board = { pending: [row], in_progress: [], in_review: [], completed: [] };
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+});
 
 describe('task contracts', () => {
+  it('accepts an empty Laravel task page with nullable ranges', () => {
+    expect(
+      decodeTasks(
+        {
+          success: true,
+          data: {
+            data: [],
+            meta: {
+              current_page: 1,
+              last_page: 1,
+              per_page: 15,
+              total: 0,
+              from: null,
+              to: null,
+            },
+          },
+        },
+        false,
+      ),
+    ).toEqual({ tasks: [], incomplete: false });
+  });
+
+  it.each([true, false])(
+    'selects a member from the project roster and closes only after confirmed creation (%s)',
+    async (confirmed) => {
+      Object.defineProperties(HTMLDialogElement.prototype, {
+        showModal: {
+          configurable: true,
+          value(this: HTMLDialogElement) {
+            this.open = true;
+          },
+        },
+        close: {
+          configurable: true,
+          value(this: HTMLDialogElement) {
+            this.open = false;
+          },
+        },
+      });
+      const get = vi.spyOn(apiClient, 'get').mockResolvedValue({
+        status: 200,
+        data: {
+          success: true,
+          data: [
+            {
+              id: 6,
+              name: 'Example team',
+              completion_percentage: 0,
+              total_tasks: 0,
+              completed_tasks: 0,
+              members: [
+                {
+                  id: 8,
+                  name: 'Example assignee',
+                  avatar_url: null,
+                  role_in_team: 'Member',
+                  is_leader: false,
+                  tasks_completed: 0,
+                  tasks_total: 0,
+                  tasks_ratio: '0/0',
+                  progress_percentage: 0,
+                },
+              ],
+            },
+          ],
+        },
+      });
+      const post = vi
+        .spyOn(apiClient, 'post')
+        .mockResolvedValue(
+          confirmed
+            ? { status: 201, data: { success: true } }
+            : { status: 200, data: {} },
+        );
+      const onClose = vi.fn();
+      render(
+        <QueryClientProvider client={createTestQueryClient()}>
+          <TaskCreateDialog projectId={42} status="Pending" onClose={onClose} />
+        </QueryClientProvider>,
+      );
+      const assignee = await screen.findByRole('combobox', {
+        name: 'Select member',
+      });
+      fireEvent.focus(assignee);
+      fireEvent.click(screen.getByRole('option', { name: 'Example assignee' }));
+      fireEvent.change(screen.getByLabelText('Task name'), {
+        target: { value: 'Draft outline' },
+      });
+      fireEvent.change(screen.getByLabelText('Priority'), {
+        target: { value: 'High' },
+      });
+      fireEvent.submit(screen.getByLabelText('Task name').closest('form')!);
+      await waitFor(() =>
+        expect(post).toHaveBeenCalledWith(
+          '/api/v1/tasks',
+          expect.objectContaining({
+            project_id: 42,
+            assigned_to: 8,
+            name: 'Draft outline',
+          }),
+        ),
+      );
+      if (confirmed)
+        await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+      else {
+        await screen.findByText(translations.en.unconfirmed);
+        expect(onClose).not.toHaveBeenCalled();
+      }
+      expect(get).toHaveBeenCalledWith(
+        '/api/v1/projects/42/teams',
+        expect.anything(),
+      );
+    },
+  );
   it('validates documented dates, identities and enums', () => {
     const input = { name: ' Layout ', priority: 'High', project_id: '42' };
     expect(taskCreate.parse(input)).toEqual({

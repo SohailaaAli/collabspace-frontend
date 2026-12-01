@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { resourceId } from '@/shared/api/resource';
+import { countedPageMeta } from '@/shared/api/laravel-page';
 
 export const taskStatuses = [
   'Pending',
@@ -55,6 +56,13 @@ const envelope = z.object({
   data: z.unknown().optional(),
 });
 const items = z.object({ items: z.array(z.unknown()) });
+const taskPage = z.object({
+  data: z.array(z.unknown()),
+  meta: countedPageMeta.extend({
+    from: taskId.nullish(),
+    to: taskId.nullish(),
+  }),
+});
 
 export function taskPayload(value: unknown) {
   const parsed = envelope.safeParse(value);
@@ -97,11 +105,13 @@ export function decodeTasks(value: unknown, grouped: boolean): TaskCollection {
       for (const row of parsed.data[key]) add(row, columns[key]);
     }
   } else {
+    const page = taskPage.safeParse(payload);
     const parsed = items.safeParse(
       Array.isArray(payload) ? { items: payload } : payload,
     );
-    if (!parsed.success) return { ...result, incomplete: true };
-    for (const row of parsed.data.items) add(row);
+    const rows = page.success ? page.data.data : parsed.data?.items;
+    if (!rows) return { ...result, incomplete: true };
+    for (const row of rows) add(row);
   }
   return result;
 }
