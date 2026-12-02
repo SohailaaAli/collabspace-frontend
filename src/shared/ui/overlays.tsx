@@ -16,7 +16,7 @@ type ModalProps = {
   onClose: () => void;
   wide?: boolean;
   compact?: boolean;
-  placement?: 'center' | 'start';
+  placement?: 'center' | 'start' | 'top-end';
 };
 
 export function Modal({

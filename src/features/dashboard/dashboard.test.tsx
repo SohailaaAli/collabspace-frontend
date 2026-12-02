@@ -433,6 +433,7 @@ function renderShell(signOut = vi.fn(async () => {})) {
 }
 
 it('marks the current route and navigates through the compact drawer', () => {
+  vi.spyOn(apiClient, 'get').mockResolvedValue({ status: 204 });
   renderShell();
   const nav = screen.getByRole('navigation', { name: 'Workspace' });
   expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
@@ -448,6 +449,28 @@ it('marks the current route and navigates through the compact drawer', () => {
     'aria-current',
     'page',
   );
+});
+
+it('shows the verified unread total on the authenticated Navbar', async () => {
+  const get = vi.spyOn(apiClient, 'get').mockResolvedValue({
+    status: 200,
+    data: {
+      success: true,
+      data: [],
+      meta: {
+        current_page: 1,
+        last_page: 1,
+        per_page: 15,
+        total: 0,
+        unread_count: 3,
+      },
+    },
+  });
+  renderShell();
+  const bell = screen.getByRole('button', { name: 'Notifications' });
+  expect(await within(bell).findByText('3')).toBeInTheDocument();
+  expect(bell).toHaveAccessibleDescription('Unread: 3');
+  expect(get.mock.calls.map(([url]) => url)).toEqual(['/api/v1/notifications']);
 });
 
 it('opens a debounced project result by keyboard and keeps session sign-out', async () => {
@@ -468,7 +491,9 @@ it('opens a debounced project result by keyboard and keeps session sign-out', as
   const search = screen.getByRole('dialog', { name: 'Search' });
   const input = await within(search).findByRole('searchbox');
   fireEvent.change(input, { target: { value: 'Search example' } });
-  expect(get).not.toHaveBeenCalled();
+  expect(get.mock.calls.some(([url]) => url === '/api/v1/projects')).toBe(
+    false,
+  );
   const result = await within(search).findByRole('link', {
     name: 'Search example',
   });

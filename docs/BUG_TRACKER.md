@@ -92,3 +92,27 @@ Edge verified populated Administrator, sparse Project Manager and empty Dashboar
 Reviewed Figma Meetings `114:2597` and Join Meeting `114:3107`. Sparse responses exposed a frontend composition issue. The calendar left the participant area blank for an empty roster, hid it entirely in narrow lanes, and omitted the Join link when a URL was absent.
 
 Calendar cards now share a title, localized time range, participant area and Join slot. The participant area shows two stacked avatars or initials when space allows, a remaining count when applicable, and a compact total for count-only and narrow states. Missing or unsafe links show an unavailable control in the same slot. List and details share the participant and Join treatments. The full week remains available on desktop and tablet, and phones select a day within the same week. The calendar reserves enough visual lane height for short events while retaining their actual times. Scheduling, list filters and authorization keep their existing contracts.
+
+## P011 Chat and Notifications
+
+| Issue    | Correction and scope                                                                                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI-048   | Separate project directory and conversation scrolling.                                                                                                                     |
+| UI-049   | Distinguish duplicate project names with localized dates and a project ID when both dates match.                                                                           |
+| UI-050   | Use separate conversation header and composer surfaces with compact incoming and outgoing bubbles.                                                                         |
+| UI-051   | Show sender names, avatars or initials, and localized timestamps.                                                                                                          |
+| UI-052   | Replace full-size message actions with a keyboard-operable ellipsis menu.                                                                                                  |
+| UI-053   | Show localized message read states. Reserve the unread-only label for the notification filter.                                                                             |
+| UI-054   | Preserve the draft on failed or unconfirmed sends and compare reply, attachment and mention selections when preventing duplicate sends.                                    |
+| UI-055   | Send replies with the documented parent ID and show the selected reply text before sending.                                                                                |
+| UI-056   | Offer named mentions from the authorized project-team roster and submit documented user IDs.                                                                               |
+| UI-057   | Attach existing project files through the documented file ID and page through authorized files.                                                                            |
+| UI-058   | Show one pane on mobile with a route back to the project directory.                                                                                                        |
+| UI-059   | Use logical sizing and localized dates, numbers and controls in English, Arabic and French.                                                                                |
+| NOTIF-01 | Decode the verified direct data array and root pagination metadata with UUID identifiers.                                                                                  |
+| NOTIF-02 | Use verified list metadata for the Navbar badge and preserve the unread filter across paging. The separate unread-count endpoint has no captured response.                 |
+| NOTIF-03 | Expose documented mark-read, mark-all and delete operations. A verified chat mention opens its protected project route and highlights the message when its page is loaded. |
+
+Postman confirms outgoing reply, file and mention fields, pagination, and notification mutation paths. Required follow-up evidence includes populated historical message parent, attachment and mention bodies, and sanitized zero/nonzero responses from the dedicated notification unread-count endpoint. Earlier messages can be found using conversation history pagination. Notification types without verified destination fields display their server title and body without a link.
+
+P011 visual comparison uses the 1440 × 1024 project conversation reference (127:1135) and the notification overlay (209:6425). The local fixture comparison and browser matrix are under ignored storage at `.local/p011/`. The workspace uses authorized projects and date labels in the directory. The Figma direct inbox, team channels, call controls and thread panel require separate verified APIs. The notification overlay adds accessible filter, read and delete controls and pagination around the Figma row structure.

@@ -29,6 +29,7 @@ export type NavbarProps = {
   identity?: { name: string; avatarSrc?: string; jobTitle?: string };
   onSearch?: () => void;
   onNotifications?: () => void;
+  notificationCount?: number;
   profile?: { name: string; subtitle?: string; avatarSrc?: string; to: string };
 };
 
@@ -41,9 +42,13 @@ export function Navbar({
   identity,
   onSearch,
   onNotifications,
+  notificationCount,
   profile,
 }: NavbarProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const badge = notificationCount
+    ? new Intl.NumberFormat(locale).format(notificationCount)
+    : undefined;
   return (
     <header className={styles.navbar} data-drawer={!!onNavigation || undefined}>
       <Link className={styles.brand} to={brandTo}>
@@ -89,9 +94,18 @@ export function Navbar({
             type="button"
             className={styles.notifications}
             aria-label={t('notifications')}
+            aria-description={
+              badge ? t('messageUnread') + ': ' + badge : undefined
+            }
+            aria-haspopup="dialog"
             onClick={onNotifications}
           >
             <img src={notificationIcon} alt="" />
+            {badge && (
+              <span className={styles.notificationBadge} aria-hidden="true">
+                {badge}
+              </span>
+            )}
           </button>
         )}
         <LanguageSwitcher />

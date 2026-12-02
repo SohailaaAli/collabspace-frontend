@@ -132,7 +132,9 @@ it.each([
         screen.queryByRole('link', { name: 'User Management' }),
       ).toBeNull();
       expect(screen.queryByRole('button', { name: 'Add user' })).toBeNull();
-      expect(get).not.toHaveBeenCalled();
+      expect(get.mock.calls.map(([url]) => url)).toEqual([
+        '/api/v1/notifications',
+      ]);
     }
   },
 );

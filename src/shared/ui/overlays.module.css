@@ -193,3 +193,34 @@
 .modal[data-compact] {
   inline-size: min(311px, calc(100% - 32px));
 }
+
+.modal[data-placement='top-end'] {
+  inset: auto;
+  inset-block-start: 80px;
+  inset-inline-end: clamp(12px, 8vw, 120px);
+  margin: 0;
+  max-block-size: calc(100dvh - 92px);
+}
+
+.modal[data-placement='top-end']::backdrop {
+  background: transparent;
+}
+
+.modal[data-placement='top-end'] .modalBody {
+  padding: 8px 0;
+  gap: 4px;
+}
+
+.modal[data-placement='top-end'] header {
+  padding-inline: 16px;
+}
+
+.modal[data-placement='top-end'] h2 {
+  font-size: var(--font-size-body);
+}
+
+@media (max-width: 700px) {
+  .modal[data-placement='top-end'] {
+    inset-inline-end: 12px;
+  }
+}

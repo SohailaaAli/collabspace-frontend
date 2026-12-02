@@ -70,11 +70,18 @@ export async function sendMessage(
   id: number,
   message: string,
   parent?: number,
+  references?: { file?: number; mentions: number[] },
 ) {
   return mutationResult(
     await apiClient.post<unknown>(path(id), {
       message: text.parse(message),
       ...(parent ? { parent_id: identifier.parse(parent) } : {}),
+      ...(references?.file
+        ? { file_attachment_id: identifier.parse(references.file) }
+        : {}),
+      ...(references?.mentions.length
+        ? { mentions: z.array(identifier).parse(references.mentions) }
+        : {}),
     }),
   );
 }

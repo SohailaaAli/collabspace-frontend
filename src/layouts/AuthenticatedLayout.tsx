@@ -4,6 +4,7 @@ import { useLocale } from '@/shared/locale';
 import { avatarSource } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/session-context';
 import { usePermission } from '@/features/authorization/usePermission';
+import { useNotifications } from '@/features/notifications/api';
 import { Button, Modal } from '@/shared/ui';
 import { lazy, Suspense } from 'react';
 import { navigationLabels } from './Navbar';
@@ -55,6 +56,11 @@ export function AuthenticatedLayout() {
   const location = useLocation();
   const [panel, setPanel] = useState<Panel>();
   const userId = profile?.user.id;
+  const notifications = useNotifications(false, 1, userId !== undefined);
+  const notificationCount =
+    !notifications.isError && typeof notifications.data === 'object'
+      ? notifications.data.meta.unread_count
+      : undefined;
   const [history, setHistory] = useState<{
     userId: typeof userId;
     terms: string[];
@@ -83,6 +89,7 @@ export function AuthenticatedLayout() {
         items,
         onSearch: () => open('search'),
         onNotifications: () => open('notifications'),
+        notificationCount,
         onNavigation: () => open('navigation'),
         identity: profile && {
           name: profile.user.name,
@@ -99,7 +106,13 @@ export function AuthenticatedLayout() {
       <Modal
         open={!!panel}
         compact={panel === 'search' || panel === 'notifications'}
-        placement={panel === 'navigation' ? 'start' : 'center'}
+        placement={
+          panel === 'navigation'
+            ? 'start'
+            : panel === 'notifications'
+              ? 'top-end'
+              : 'center'
+        }
         title={t(panel ? titles[panel] : 'workspace')}
         onClose={() => setPanel(undefined)}
       >
@@ -134,7 +147,7 @@ export function AuthenticatedLayout() {
         )}
         {panel === 'notifications' && (
           <Suspense fallback={<p role="status">{t('working')}</p>}>
-            <Notifications />
+            <Notifications onNavigate={() => setPanel(undefined)} />
           </Suspense>
         )}
         {panel === 'account' && (

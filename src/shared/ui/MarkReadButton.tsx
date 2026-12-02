@@ -6,9 +6,11 @@ import { Button } from './controls';
 export function MarkReadButton({
   action,
   queryKey,
+  single,
 }: {
   action: () => Promise<'confirmed' | 'unconfirmed'>;
   queryKey: readonly unknown[];
+  single?: boolean;
 }) {
   const { t } = useLocale();
   const client = useQueryClient();
@@ -23,7 +25,9 @@ export function MarkReadButton({
         disabled={mutation.isPending}
         onClick={() => mutation.mutate()}
       >
-        {t(mutation.isPending ? 'working' : 'markAllRead')}
+        {t(
+          mutation.isPending ? 'working' : single ? 'markRead' : 'markAllRead',
+        )}
       </Button>
       {mutation.isError && (
         <p role="alert">
