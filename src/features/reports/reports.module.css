@@ -14,7 +14,12 @@
 }
 .metric,
 .chart {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
   padding: 16px;
+  border: 0;
+  border-radius: var(--radius-panel);
 }
 .metric {
   min-block-size: 174px;
@@ -26,12 +31,42 @@
 .chart h2 {
   font-size: var(--font-size-h5);
   font-weight: var(--font-weight-medium);
-  margin: 0 0 12px;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
-@media (max-width: 750px) {
+.scope {
+  margin-block: 4px 0;
+  font-size: var(--font-size-body-small);
+}
+.status {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-block: 16px;
+  text-align: center;
+}
+.link {
+  justify-self: start;
+  color: var(--color-primary-600);
+}
+@media (max-width: 920px) {
+  .metrics,
+  .charts {
+    column-gap: 16px;
+  }
+  .metric h2,
+  .chart h2 {
+    font-size: var(--font-size-h6);
+  }
+}
+@media (max-width: 700px) {
   .metrics,
   .charts {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .reports {
+    gap: 12px;
   }
   .chart,
   .metric {

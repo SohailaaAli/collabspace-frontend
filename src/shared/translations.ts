@@ -35,6 +35,7 @@ export const translations = {
     reportTaskDeadline: 'Task Completion Time vs Deadline',
     reportProjectProgress: 'Projects Progress',
     reportWorkerActivity: 'Worker Activity Rate',
+    reportPersonalScope: 'Your activity',
     reportDetailed: 'Submit a detailed report',
     reportSubmissionUnavailable:
       'Detailed report submission is currently unavailable.',
@@ -375,6 +376,7 @@ export const translations = {
     reportTaskDeadline: 'مدة إكمال المهام مقارنة بالموعد النهائي',
     reportProjectProgress: 'تقدم المشاريع',
     reportWorkerActivity: 'معدل نشاط الأعضاء',
+    reportPersonalScope: 'نشاطك الشخصي',
     reportDetailed: 'إرسال تقرير مفصل',
     reportSubmissionUnavailable: 'إرسال التقارير المفصلة غير متاح حاليًا.',
     reportUnavailable: 'بيانات التقرير غير متاحة حاليًا.',
@@ -704,6 +706,7 @@ export const translations = {
     reportTaskDeadline: 'Durée des tâches par rapport aux échéances',
     reportProjectProgress: 'Avancement des projets',
     reportWorkerActivity: 'Taux d’activité des membres',
+    reportPersonalScope: 'Votre activité',
     reportDetailed: 'Soumettre un rapport détaillé',
     reportSubmissionUnavailable:
       'L’envoi de rapports détaillés est actuellement indisponible.',
