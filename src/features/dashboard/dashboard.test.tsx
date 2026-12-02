@@ -281,6 +281,14 @@ it('renders populated task and activity collections from the Dashboard contract'
   expect(
     within(tasks).getByRole('link', { name: /View all/i }),
   ).toHaveAttribute('href', '/tasks');
+  const taskBody = within(tasks).getByRole('group', { name: 'Tasks' });
+  expect(taskBody).toHaveAttribute('tabindex', '0');
+  expect(
+    within(taskBody).getByText('Example authentication task'),
+  ).toBeVisible();
+  expect(
+    within(taskBody).queryByRole('link', { name: /View all/i }),
+  ).toBeNull();
   const activity = screen.getByRole('region', { name: 'Recent activity' });
   expect(within(activity).getAllByText('Example actor')).toHaveLength(4);
   for (const category of ['task', 'auth', 'project', 'chat']) {
@@ -290,6 +298,32 @@ it('renders populated task and activity collections from the Dashboard contract'
   }
   expect(activity.querySelector('time')).toHaveAttribute('datetime', createdAt);
   expect(screen.queryByText('Some items could not be displayed.')).toBeNull();
+});
+
+it('retains every verified row inside the independent scroll body and leaves unknown upcoming items unmapped', async () => {
+  const items = Array.from({ length: 15 }, (_, index) => ({
+    id: index + 1,
+    name: `Example team ${index + 1}`,
+    description: null,
+    members_count: index,
+    projects_count: 1,
+  }));
+  vi.spyOn(apiClient, 'get').mockResolvedValue({
+    status: 200,
+    data: {
+      success: true,
+      data: { teams: { items }, upcoming_meetings: { items: [{}] } },
+    },
+  });
+  renderDashboard();
+  const teams = await screen.findByRole('region', { name: 'Teams' });
+  const body = within(teams).getByRole('group', { name: 'Teams' });
+  expect(within(body).getAllByRole('listitem')).toHaveLength(15);
+  expect(within(body).getByText('Example team 15')).toBeInTheDocument();
+  expect(within(body).queryByRole('link', { name: /View all/i })).toBeNull();
+  expect(
+    await screen.findByText('Some items could not be displayed.'),
+  ).toBeVisible();
 });
 
 it('renders empty only for HTTP 204 and supports retry after a network error', async () => {

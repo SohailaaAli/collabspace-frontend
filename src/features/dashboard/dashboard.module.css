@@ -3,8 +3,16 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
 }
-.grid > * {
+.metrics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: inherit;
+  gap: inherit;
+}
+.grid > *,
+.metrics > * {
   min-inline-size: 0;
+  min-block-size: 0;
 }
 .metric,
 .panel {
@@ -21,6 +29,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex: none;
+}
+.heading h2 {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 .heading h2,
 .completion h2 {
@@ -139,21 +152,44 @@
 }
 .overview {
   grid-column: span 2;
-  min-block-size: 285px;
 }
 .panel {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-block-size: 100%;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
 }
-.middle {
-  min-block-size: 276px;
+.middle,
+.overview {
+  block-size: 285px;
 }
 .bottom,
 .assistant {
-  min-block-size: 414px;
+  block-size: 414px;
+}
+.panelBody {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-field-line) transparent;
+  padding: 3px;
+  margin: -3px;
+}
+.panelBody > * {
+  flex: none;
+}
+.panelBody > ul:empty {
+  display: none;
+}
+.panelBody > ul:not(:empty) + .empty {
+  margin-block: 12px 0;
 }
 .filters {
   display: flex;
@@ -173,7 +209,9 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 10px;
-  margin: auto 0 0;
+  margin: auto auto 0;
+  inline-size: 100%;
+  max-inline-size: 37rem;
   color: var(--color-field-muted);
 }
 .chartAxis {
@@ -185,7 +223,7 @@
 .chart svg {
   display: block;
   inline-size: 100%;
-  block-size: 188px;
+  aspect-ratio: 100 / 34;
 }
 .chart:dir(rtl) svg {
   transform: scaleX(-1);
@@ -352,6 +390,9 @@
   margin: auto;
   text-align: center;
 }
+.assistantIntro p {
+  margin-block: 8px 0;
+}
 .assistantIntro img {
   inline-size: 48px;
   block-size: 48px;
@@ -385,6 +426,8 @@
   color: var(--color-text);
   cursor: pointer;
   text-decoration: none;
+  flex: none;
+  margin-block-start: auto;
 }
 .prompt img {
   align-self: end;
@@ -417,9 +460,20 @@
   .overview {
     grid-column: auto;
   }
+  .middle,
   .bottom,
+  .overview {
+    block-size: auto;
+  }
+  .panelBody {
+    min-block-size: 4rem;
+    max-block-size: 18rem;
+  }
   .assistant {
-    min-block-size: 320px;
+    block-size: 320px;
+  }
+  .prompt {
+    min-block-size: 112px;
   }
   .overview .heading {
     align-items: start;
@@ -445,8 +499,7 @@
 
 @media (max-width: 600px) {
   .chart figcaption {
-    flex-wrap: wrap;
-    gap: 4px;
+    gap: 2px;
   }
 }
 
@@ -459,6 +512,12 @@
 
 .liveActivity {
   grid-column: 1 / -1;
+  block-size: 20rem;
+}
+@media (max-width: 600px) {
+  .liveActivity {
+    block-size: auto;
+  }
 }
 
 .metric > h2 {

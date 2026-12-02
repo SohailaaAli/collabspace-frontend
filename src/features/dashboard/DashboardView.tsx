@@ -105,12 +105,14 @@ function Panel({
   to,
   toolbar,
   className,
+  scrollable = false,
   children,
 }: {
   title: string;
   to?: string;
   toolbar?: ReactNode;
   className?: string;
+  scrollable?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLocale();
@@ -127,7 +129,18 @@ function Panel({
             </Link>
           )}
         </div>
-        {children}
+        {scrollable ? (
+          <div
+            className={styles.panelBody}
+            role="group"
+            aria-labelledby={id}
+            tabIndex={0}
+          >
+            {children}
+          </div>
+        ) : (
+          children
+        )}
       </Card>
     </section>
   );
@@ -196,7 +209,7 @@ function ProjectChart({
   );
   const positions = points.map((point, index) => [
     (index + 0.5) * (100 / points.length),
-    53 - (point.value / (tick * 5)) * 52,
+    33 - (point.value / (tick * 5)) * 32,
   ]);
   const path = positions
     .map(([x, y], index) => {
@@ -240,8 +253,7 @@ function ProjectChart({
             ))}
           </div>
           <svg
-            viewBox="0 0 100 54"
-            preserveAspectRatio="none"
+            viewBox="0 0 100 34"
             role="img"
             aria-label={
               activeProject +
@@ -280,9 +292,9 @@ function ProjectChart({
                   path +
                   ' L ' +
                   positions.at(-1)?.[0] +
-                  ' 54 L ' +
+                  ' 34 L ' +
                   positions[0][0] +
-                  ' 54 Z'
+                  ' 34 Z'
                 }
                 fill={'url(#' + gradient + ')'}
               />
@@ -440,6 +452,7 @@ export function DashboardView({
             title={t('activeProjects')}
             to="/projects"
             className={styles.middle}
+            scrollable
           >
             {data?.projects.length ? (
               <ul className={styles.list}>
@@ -470,7 +483,12 @@ export function DashboardView({
               <p className={styles.empty}>{t('noEntries')}</p>
             )}
           </Panel>
-          <Panel title={t('recentFiles')} to="/files" className={styles.middle}>
+          <Panel
+            title={t('recentFiles')}
+            to="/files"
+            className={styles.middle}
+            scrollable
+          >
             {data?.files.length ? (
               <ul className={styles.files}>
                 {data.files.map((item) => (
@@ -494,7 +512,12 @@ export function DashboardView({
               <p className={styles.empty}>{t('noEntries')}</p>
             )}
           </Panel>
-          <Panel title={t('Tasks')} to="/tasks" className={styles.bottom}>
+          <Panel
+            title={t('Tasks')}
+            to="/tasks"
+            className={styles.bottom}
+            scrollable
+          >
             {data?.tasks.length ? (
               <ul className={styles.list}>
                 {data.tasks.map((item) => (
@@ -523,6 +546,7 @@ export function DashboardView({
           <Panel
             title={t('projectTeams')}
             className={styles.bottom}
+            scrollable
             toolbar={
               <Filter
                 label={t('teamFilter')}
@@ -567,7 +591,12 @@ export function DashboardView({
               <p className={styles.empty}>{t('noEntries')}</p>
             )}
           </Panel>
-          <Panel title={t('upcoming')} to="/meetings" className={styles.bottom}>
+          <Panel
+            title={t('upcoming')}
+            to="/meetings"
+            className={styles.bottom}
+            scrollable
+          >
             {data?.meetings.length ? (
               <ul className={styles.list}>
                 {data.meetings.map((item) => (
@@ -705,26 +734,30 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
     <>
       <h1 className="sr-only">{t('Dashboard')}</h1>
       <div className={styles.grid}>
-        {(['projects', 'tasks', 'meetings', 'teams'] as const)
-          .map((label) => [label, data.overview[label]] as const)
-          .filter(([, value]) => value !== undefined)
-          .map(([label, value]) => (
-            <Card key={label} className={styles.metric}>
-              <h2>
-                {t(
-                  (
-                    {
-                      projects: 'Projects',
-                      tasks: 'Tasks',
-                      meetings: 'Meetings',
-                      teams: 'projectTeams',
-                    } as const
-                  )[label],
-                )}
-              </h2>
-              <strong>{value == null ? '—' : number.format(value)}</strong>
-            </Card>
-          ))}
+        {Object.keys(data.overview).length > 0 && (
+          <div className={styles.metrics}>
+            {(['projects', 'tasks', 'meetings', 'teams'] as const)
+              .map((label) => [label, data.overview[label]] as const)
+              .filter(([, value]) => value !== undefined)
+              .map(([label, value]) => (
+                <Card key={label} className={styles.metric}>
+                  <h2>
+                    {t(
+                      (
+                        {
+                          projects: 'Projects',
+                          tasks: 'Tasks',
+                          meetings: 'Meetings',
+                          teams: 'projectTeams',
+                        } as const
+                      )[label],
+                    )}
+                  </h2>
+                  <strong>{value == null ? '—' : number.format(value)}</strong>
+                </Card>
+              ))}
+          </div>
+        )}
         {points.success && points.data.length ? (
           <ProjectChart data={series} live />
         ) : (
@@ -746,6 +779,7 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
           title={t('activeProjects')}
           to="/projects"
           className={styles.middle}
+          scrollable
         >
           <ul className={styles.list}>
             {projects.rows.map((item, i) => (
@@ -789,7 +823,12 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             available={data.active_projects !== undefined}
           />
         </Panel>
-        <Panel title={t('recentFiles')} to="/files" className={styles.middle}>
+        <Panel
+          title={t('recentFiles')}
+          to="/files"
+          className={styles.middle}
+          scrollable
+        >
           <ul className={styles.files}>
             {files.rows.map((file) => (
               <LiveFile key={file.id} file={file} />
@@ -801,7 +840,12 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             available={data.recent_files !== undefined}
           />
         </Panel>
-        <Panel title={t('Tasks')} to="/tasks" className={styles.bottom}>
+        <Panel
+          title={t('Tasks')}
+          to="/tasks"
+          className={styles.bottom}
+          scrollable
+        >
           <ul className={styles.list}>
             {tasks.rows.map((task) => {
               const level = taskPriorities.find(
@@ -852,7 +896,12 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             available={data.tasks !== undefined}
           />
         </Panel>
-        <Panel title={t('projectTeams')} to="/teams" className={styles.bottom}>
+        <Panel
+          title={t('projectTeams')}
+          to="/teams"
+          className={styles.bottom}
+          scrollable
+        >
           <ul className={styles.list}>
             {teams.rows.map((team) => (
               <li key={team.id} className={styles.listCard}>
@@ -878,7 +927,12 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
             available={data.teams !== undefined}
           />
         </Panel>
-        <Panel title={t('upcoming')} to="/meetings" className={styles.bottom}>
+        <Panel
+          title={t('upcoming')}
+          to="/meetings"
+          className={styles.bottom}
+          scrollable
+        >
           <p className={styles.empty}>
             {data.upcoming_meetings === undefined
               ? t('fieldsPending')
@@ -899,7 +953,11 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
           </Link>
         </Panel>
         {data.recent_activity !== undefined && (
-          <Panel title={t('recentActivity')} className={styles.liveActivity}>
+          <Panel
+            title={t('recentActivity')}
+            className={styles.liveActivity}
+            scrollable
+          >
             <ul className={styles.list}>
               {activity.rows.map((entry) => (
                 <li key={entry.id} className={styles.listCard}>
