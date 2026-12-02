@@ -157,6 +157,27 @@ it('selects a dropdown option and returns focus to the trigger', () => {
   expect(details.open).toBe(false);
 });
 
+it('uses the vertical dots asset for action menus and preserves keyboard activation', () => {
+  const choose = vi.fn();
+  const { container } = render(
+    <Dropdown
+      label="Task actions"
+      variant="actions"
+      onChange={choose}
+      options={[{ value: 'assign', label: 'Assign task' }]}
+    />,
+  );
+  const trigger = container.querySelector('summary')!;
+  expect(trigger).not.toHaveTextContent('?');
+  expect(trigger.querySelector('img')).toHaveAttribute('alt', '');
+  fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+  const option = screen.getByRole('button', { name: 'Assign task' });
+  expect(option).toHaveFocus();
+  fireEvent.click(option);
+  expect(choose).toHaveBeenCalledExactlyOnceWith('assign');
+  expect(trigger).toHaveFocus();
+});
+
 it('portals filtered member choices outside the field grid and flips above a low trigger', () => {
   function Fields() {
     const [search, setSearch] = useState('');

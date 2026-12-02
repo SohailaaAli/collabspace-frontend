@@ -68,7 +68,10 @@
   justify-content: center;
   min-inline-size: 32px;
   border-radius: var(--radius-field);
-  font-size: var(--font-size-body);
+}
+.dropdown summary .actionDots,
+.dropdown:not([open]) summary .actionDots {
+  transform: rotate(90deg);
 }
 .dropdown[data-variant='actions'] summary:hover {
   background: var(--color-label-background);
@@ -125,6 +128,25 @@
 .option:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+.options[data-variant='actions'] {
+  padding: 6px;
+}
+.options[data-variant='actions'] .option {
+  min-block-size: 36px;
+  padding: 6px 10px;
+  text-align: start;
+  border: 0;
+  border-radius: var(--radius-field);
+}
+.options[data-variant='actions'] .option:hover:not(:disabled),
+.options[data-variant='actions'] .option:focus-visible {
+  background: var(--color-primary-50);
+}
+.optionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .tabList {
   display: flex;

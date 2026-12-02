@@ -5,6 +5,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import close from '@/assets/close.svg';
 import chevron from '@/assets/chevron.svg';
 import check from '@/assets/selected.svg';
+import dots from '@/assets/task-dots.svg';
 import { Button } from './controls';
 import styles from './overlays.module.css';
 
@@ -88,6 +89,7 @@ export type DropdownOption = {
   label: string;
   lang?: string;
   disabled?: boolean;
+  icon?: ReactNode;
 };
 
 type DropdownProps = {
@@ -196,7 +198,7 @@ export function Dropdown({
         }}
       >
         {variant === 'actions' ? (
-          <span aria-hidden="true">?</span>
+          <img className={styles.actionDots} src={dots} alt="" />
         ) : (
           <>
             <img src={chevron} alt="" />
@@ -225,7 +227,10 @@ export function Dropdown({
                   onChange(option.value);
                 }}
               >
-                <span lang={option.lang}>{option.label}</span>
+                <span className={styles.optionLabel} lang={option.lang}>
+                  {option.icon}
+                  {option.label}
+                </span>
                 {value === option.value && <img src={check} alt="" />}
               </button>
             ))}

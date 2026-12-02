@@ -1,9 +1,12 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { z } from 'zod';
 import { isAxiosError } from 'axios';
 import add from '@/assets/add.svg';
+import taskAdd from '@/assets/task-add.svg';
 import searchIcon from '@/assets/search.svg';
-import calendar from '@/assets/dashboard/calendar.svg';
+import calendar from '@/assets/task-calendar.svg';
+import userIcon from '@/assets/user.svg';
+import chevron from '@/assets/chevron.svg';
 import { useLocale } from '@/shared/locale';
 import { useSession } from '@/features/auth/session-context';
 import { useProjectTeams } from '@/features/teams/api';
@@ -53,6 +56,8 @@ export function Tasks({
   const drag = useRef<Task | undefined>(undefined);
   const board = useRef<HTMLDivElement>(null);
   const [target, setTarget] = useState<TaskStatus>();
+  const [mobileColumn, setMobileColumn] = useState<TaskStatus>('Pending');
+  const columnPrefix = useId();
   const { query, mutation, move } = useTasks(
     projectId,
     projectId ? undefined : filters,
@@ -73,7 +78,12 @@ export function Tasks({
       .includes(search.trim().toLocaleLowerCase(locale)),
   );
   const date = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+  const fullDate = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'full',
     timeZone: 'UTC',
   });
   const moveError = mutation.error;
@@ -124,13 +134,6 @@ export function Tasks({
           <Button type="submit" variant="outline">
             {t('apply')}
           </Button>
-          <Button
-            className={styles.create}
-            endIcon={<img src={add} alt="" />}
-            onClick={() => setCreateFor('Pending')}
-          >
-            {t('createTask')}
-          </Button>
           <details className={styles.filters}>
             <summary>{t('taskFilters')}</summary>
             <div className={styles.toolbar}>
@@ -150,6 +153,13 @@ export function Tasks({
               </Select>
             </div>
           </details>
+          <Button
+            className={styles.create}
+            endIcon={<img src={add} alt="" />}
+            onClick={() => setCreateFor('Pending')}
+          >
+            {t('createTask')}
+          </Button>
         </form>
       )}
       {(!data || data.incomplete) && (
@@ -186,152 +196,221 @@ export function Tasks({
         </p>
       )}
       {(!query.isError || data) && (
-        <div ref={board} className={styles.board}>
-          {taskStatuses.map((status, index) => (
-            <section
-              key={status}
-              className={styles.column}
-              data-column={index}
-              data-drop={target === status || undefined}
-              aria-label={t(status)}
-              onDragOver={(event) => {
-                if (
-                  !drag.current ||
-                  drag.current.status === status ||
-                  mutation.isPending
-                )
-                  return;
-                event.preventDefault();
-                event.dataTransfer.dropEffect = 'move';
-                setTarget(status);
-              }}
-              onDragLeave={(event) => {
-                if (!(
-                  event.relatedTarget instanceof Node &&
-                  event.currentTarget.contains(event.relatedTarget)
-                ))
-                  setTarget(undefined);
-              }}
-              onDrop={(event) => {
-                event.preventDefault();
-                if (drag.current) move(drag.current, status);
-                drag.current = undefined;
-                setTarget(undefined);
-              }}
-            >
-              <h2 tabIndex={-1}>{t(status)}</h2>
-              <div className={styles.columnBody}>
-                <Button
-                  className={styles.add}
-                  variant="outline"
-                  endIcon={<img src={add} alt="" />}
-                  onClick={() => setCreateFor(status)}
+        <>
+          <div
+            className={styles.columnNavigation}
+            role="group"
+            aria-label={t('status')}
+          >
+            {taskStatuses.map((status, index) => (
+              <Button
+                key={status}
+                variant="outline"
+                aria-controls={columnPrefix + index}
+                aria-pressed={mobileColumn === status}
+                onClick={() => setMobileColumn(status)}
+              >
+                {t(status === 'Completed' ? 'completedTasks' : status)}
+              </Button>
+            ))}
+          </div>
+          <div ref={board} className={styles.board}>
+            {taskStatuses.map((status, index) => {
+              const title = t(
+                status === 'Completed' ? 'completedTasks' : status,
+              );
+              const tasks =
+                visible?.filter((task) => task.status === status) ?? [];
+              return (
+                <section
+                  key={status}
+                  id={columnPrefix + index}
+                  className={styles.column}
+                  data-mobile-active={mobileColumn === status || undefined}
+                  data-column={index}
+                  data-drop={target === status || undefined}
+                  aria-label={title}
+                  onDragOver={(event) => {
+                    if (
+                      !drag.current ||
+                      drag.current.status === status ||
+                      mutation.isPending
+                    )
+                      return;
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                    setTarget(status);
+                  }}
+                  onDragLeave={(event) => {
+                    if (!(
+                      event.relatedTarget instanceof Node &&
+                      event.currentTarget.contains(event.relatedTarget)
+                    ))
+                      setTarget(undefined);
+                  }}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    if (drag.current) move(drag.current, status);
+                    drag.current = undefined;
+                    setTarget(undefined);
+                  }}
                 >
-                  {t('addTask')}
-                </Button>
-                {visible
-                  ?.filter((task) => task.status === status)
-                  .map((task) => {
-                    const scope = task.project_id ?? projectId;
-                    const assignee =
-                      task.assignee ??
-                      (scope === rosterProject && task.assigned_to
-                        ? members.get(task.assigned_to)
-                        : undefined);
-                    return (
-                      <Card
-                        className={styles.task}
-                        key={task.id}
-                        draggable={!mutation.isPending}
-                        onDragStart={(event) => {
-                          drag.current = task;
-                          event.dataTransfer.effectAllowed = 'move';
-                          event.dataTransfer.setData(
-                            'text/plain',
-                            String(task.id),
-                          );
-                        }}
-                        onDragEnd={() => {
-                          drag.current = undefined;
-                          setTarget(undefined);
-                        }}
-                      >
-                        <div className={styles.taskHeading}>
-                          <button
-                            type="button"
-                            dir="auto"
-                            onClick={() => setDetail(task.id)}
-                          >
-                            {task.name}
-                          </button>
-                          {task.priority && (
-                            <Badge tone={tones[task.priority]}>
-                              {t(task.priority)}
-                            </Badge>
-                          )}
-                        </div>
-                        {task.description && (
-                          <p dir="auto">{task.description}</p>
-                        )}
-                        <div className={styles.taskFooter}>
-                          {assignee ? (
-                            <TaskAssignee assignee={assignee} />
-                          ) : task.assigned_to === null ? (
-                            <span>{t('taskUnassigned')}</span>
-                          ) : null}
-                          {task.due_date && (
-                            <time dateTime={task.due_date}>
-                              <img src={calendar} alt="" />
-                              {date.format(new Date(task.due_date))}
-                            </time>
-                          )}
-                          <Dropdown
-                            label={t('taskActions') + ': ' + task.name}
-                            variant="actions"
-                            options={[
-                              ...(scope
-                                ? [
-                                    {
-                                      value: 'assign',
-                                      label: t(
-                                        task.assigned_to
-                                          ? 'reassignTask'
-                                          : 'assignTask',
-                                      ),
-                                    },
-                                  ]
-                                : []),
-                              ...taskStatuses
-                                .filter((next) => next !== status)
-                                .map((next) => ({
-                                  value: next,
-                                  label: t('moveTask') + ': ' + t(next),
-                                  disabled: mutation.isPending,
-                                })),
-                            ]}
-                            onChange={(value) => {
-                              if (value === 'assign') {
-                                setDetail(task.id);
-                                setOperation('assign');
-                              } else {
-                                const next = taskStatus.parse(value);
-                                board.current
-                                  ?.querySelector<HTMLElement>(
-                                    `[data-column="${taskStatuses.indexOf(next)}"] h2`,
-                                  )
-                                  ?.focus();
-                                move(task, next);
-                              }
+                  <div className={styles.columnHeading}>
+                    <h2 tabIndex={-1}>{title}</h2>
+                    <Dropdown
+                      label={t('taskActions') + ': ' + title}
+                      variant="actions"
+                      options={[
+                        {
+                          value: 'add',
+                          label: t('addTask'),
+                          icon: <img src={add} alt="" />,
+                        },
+                      ]}
+                      onChange={() => setCreateFor(status)}
+                    />
+                  </div>
+                  <div className={styles.columnBody}>
+                    <Button
+                      className={styles.add}
+                      variant="outline"
+                      endIcon={<img src={taskAdd} alt="" />}
+                      onClick={() => setCreateFor(status)}
+                    >
+                      {t('addTask')}
+                    </Button>
+                    <div
+                      className={styles.taskList}
+                      role="group"
+                      aria-label={title}
+                      tabIndex={tasks.length ? 0 : undefined}
+                    >
+                      {tasks.map((task) => {
+                        const scope = task.project_id ?? projectId;
+                        const assignee =
+                          task.assignee ??
+                          (scope === rosterProject && task.assigned_to
+                            ? members.get(task.assigned_to)
+                            : undefined);
+                        return (
+                          <Card
+                            className={styles.task}
+                            key={task.id}
+                            draggable={!mutation.isPending}
+                            onDragStart={(event) => {
+                              drag.current = task;
+                              event.dataTransfer.effectAllowed = 'move';
+                              event.dataTransfer.setData(
+                                'text/plain',
+                                String(task.id),
+                              );
                             }}
-                          />
-                        </div>
-                      </Card>
-                    );
-                  })}
-              </div>
-            </section>
-          ))}
-        </div>
+                            onDragEnd={() => {
+                              drag.current = undefined;
+                              setTarget(undefined);
+                            }}
+                          >
+                            <div className={styles.taskHeading}>
+                              <button
+                                type="button"
+                                dir="auto"
+                                onClick={() => setDetail(task.id)}
+                              >
+                                {task.name}
+                              </button>
+                              {task.priority && (
+                                <Badge tone={tones[task.priority]}>
+                                  {t(task.priority)}
+                                </Badge>
+                              )}
+                            </div>
+                            {task.description && (
+                              <p dir="auto">{task.description}</p>
+                            )}
+                            <div className={styles.taskFooter}>
+                              {assignee ? (
+                                <TaskAssignee assignee={assignee} />
+                              ) : task.assigned_to === null ? (
+                                <span>{t('taskUnassigned')}</span>
+                              ) : null}
+                              {task.due_date && (
+                                <time
+                                  dateTime={task.due_date}
+                                  title={fullDate.format(
+                                    new Date(task.due_date),
+                                  )}
+                                >
+                                  {date.format(new Date(task.due_date))}
+                                  <img src={calendar} alt="" />
+                                </time>
+                              )}
+                              <Dropdown
+                                label={t('taskActions') + ': ' + task.name}
+                                variant="actions"
+                                options={[
+                                  ...(scope
+                                    ? [
+                                        {
+                                          value: 'assign',
+                                          label: t(
+                                            task.assigned_to
+                                              ? 'reassignTask'
+                                              : 'assignTask',
+                                          ),
+                                          icon: (
+                                            <img
+                                              className={styles.menuIcon}
+                                              src={userIcon}
+                                              alt=""
+                                            />
+                                          ),
+                                        },
+                                      ]
+                                    : []),
+                                  ...taskStatuses
+                                    .filter((next) => next !== status)
+                                    .map((next) => ({
+                                      value: next,
+                                      label: t('moveTask') + ': ' + t(next),
+                                      disabled: mutation.isPending,
+                                      icon: (
+                                        <img
+                                          className={styles.menuIcon}
+                                          src={chevron}
+                                          alt=""
+                                        />
+                                      ),
+                                    })),
+                                ]}
+                                onChange={(value) => {
+                                  if (value === 'assign') {
+                                    setDetail(task.id);
+                                    setOperation('assign');
+                                  } else {
+                                    const next = taskStatus.parse(value);
+                                    setMobileColumn(next);
+                                    requestAnimationFrame(() =>
+                                      board.current
+                                        ?.querySelector<HTMLElement>(
+                                          `[data-column="${taskStatuses.indexOf(next)}"] h2`,
+                                        )
+                                        ?.focus(),
+                                    );
+                                    move(task, next);
+                                  }
+                                }}
+                              />
+                            </div>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </>
       )}
       {createFor && (
         <TaskCreateDialog
