@@ -33,6 +33,12 @@ export const translations = {
     profileRefreshFailed: 'Your profile could not be refreshed.',
     profilePassword: 'Change password',
     searchRecent: 'Recent searches',
+    searchNoRecent: 'Your recent searches will appear here.',
+    searchClearRecent: 'Clear history',
+    searchMinimum: 'Enter at least two characters to search.',
+    searchNoMatchFor: 'We couldn’t find anything for',
+    searchTryDifferent: 'Try a different keyword or check your spelling.',
+    searchClearQuery: 'Clear search',
     searchRemove: 'Remove search',
     searchScope:
       'Projects and teams use server search. Tasks and files are matched on the first available page.',
@@ -346,6 +352,12 @@ export const translations = {
     restart: 'Request a new code',
     routeLoadFailed: 'This page could not be opened.',
     routeNotFound: 'Page not found.',
+    routeMissingDescription:
+      'This page may have moved or the link may be out of date.',
+    routeFailureDescription:
+      'Something interrupted loading. Try opening the page again, or return to your dashboard.',
+    routeDashboard: 'Go to Dashboard',
+    routeBack: 'Go back',
   },
   ar: {
     previewFile: '\u0645\u0639\u0627\u064a\u0646\u0629',
@@ -384,6 +396,12 @@ export const translations = {
     profileClearAvatarSelection: 'إلغاء اختيار الصورة',
     profilePassword: 'تغيير كلمة المرور',
     searchRecent: 'عمليات البحث الأخيرة',
+    searchNoRecent: 'ستظهر عمليات البحث الأخيرة هنا.',
+    searchClearRecent: 'مسح السجل',
+    searchMinimum: 'أدخل حرفين على الأقل للبحث.',
+    searchNoMatchFor: 'لم نجد نتائج عن',
+    searchTryDifferent: 'جرّب كلمة مختلفة أو تحقق من الإملاء.',
+    searchClearQuery: 'مسح البحث',
     searchRemove: 'إزالة البحث',
     searchScope:
       'يبحث الخادم في المشاريع والفرق. تُطابق المهام والملفات في أول صفحة متاحة.',
@@ -687,6 +705,11 @@ export const translations = {
     restart: 'طلب رمز جديد',
     routeLoadFailed: 'تعذّر فتح هذه الصفحة.',
     routeNotFound: 'الصفحة غير موجودة.',
+    routeMissingDescription: 'ربما نُقلت الصفحة أو أصبح الرابط قديمًا.',
+    routeFailureDescription:
+      'توقف تحميل الصفحة. حاول فتحها مجددًا أو ارجع إلى لوحة المعلومات.',
+    routeDashboard: 'انتقل إلى لوحة المعلومات',
+    routeBack: 'رجوع',
   },
   fr: {
     previewFile: 'Aperçu',
@@ -725,6 +748,12 @@ export const translations = {
     profileClearAvatarSelection: 'Effacer l’image sélectionnée',
     profilePassword: 'Changer le mot de passe',
     searchRecent: 'Recherches récentes',
+    searchNoRecent: 'Vos recherches récentes apparaîtront ici.',
+    searchClearRecent: 'Effacer l’historique',
+    searchMinimum: 'Saisissez au moins deux caractères pour rechercher.',
+    searchNoMatchFor: 'Aucun résultat pour',
+    searchTryDifferent: 'Essayez un autre mot-clé ou vérifiez l’orthographe.',
+    searchClearQuery: 'Effacer la recherche',
     searchRemove: 'Supprimer la recherche',
     searchScope:
       'Le serveur recherche les projets et les équipes. Les tâches et fichiers sont filtrés sur la première page disponible.',
@@ -1045,5 +1074,11 @@ export const translations = {
     restart: 'Demander un nouveau code',
     routeLoadFailed: 'Impossible d’ouvrir cette page.',
     routeNotFound: 'Page introuvable.',
+    routeMissingDescription:
+      'Cette page a peut-être été déplacée ou le lien est obsolète.',
+    routeFailureDescription:
+      'Le chargement a été interrompu. Réessayez ou revenez au tableau de bord.',
+    routeDashboard: 'Aller au tableau de bord',
+    routeBack: 'Revenir en arrière',
   },
 };

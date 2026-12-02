@@ -1,13 +1,9 @@
-import {
-  createBrowserRouter,
-  isRouteErrorResponse,
-  Link,
-  useRouteError,
-} from 'react-router';
+import { createBrowserRouter } from 'react-router';
+import type { RouteObject } from 'react-router';
 import { useLocale } from '@/shared/locale';
 import { GuestOnly, RequireSession } from '@/features/auth/RouteGuards';
 import { RequirePermission } from '@/features/authorization/Access';
-import { Button } from '@/shared/ui';
+import { RouteFailure, RouteState } from './RouteState';
 import { loadStartupModule } from './startup-deadline';
 
 function RouteLoading() {
@@ -15,23 +11,7 @@ function RouteLoading() {
   return <p role="status">{t('working')}</p>;
 }
 
-function RouteFailure() {
-  const { t } = useLocale();
-  const error = useRouteError();
-  const missing = isRouteErrorResponse(error) && error.status === 404;
-  return (
-    <main>
-      <h1>{t(missing ? 'routeNotFound' : 'routeLoadFailed')}</h1>
-      {missing ? (
-        <Link to="/">{t('backDashboard')}</Link>
-      ) : (
-        <Button onClick={() => window.location.reload()}>{t('retry')}</Button>
-      )}
-    </main>
-  );
-}
-
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   ...(import.meta.env.DEV
     ? [
         {
@@ -205,4 +185,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-]);
+  { path: '*', element: <RouteState missing /> },
+];
+
+export const router = createBrowserRouter(routes);

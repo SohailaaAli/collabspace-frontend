@@ -27,6 +27,11 @@ export function GlobalSearch({ recent, onRecent, onClose }: Props) {
     const timer = window.setTimeout(() => setQuery(input.trim()), 300);
     return () => clearTimeout(timer);
   }, [input]);
+  const clear = () => {
+    setInput('');
+    inputRef.current?.focus();
+  };
+  const term = input.trim();
   return (
     <div
       className={styles.search}
@@ -52,10 +57,11 @@ export function GlobalSearch({ recent, onRecent, onClose }: Props) {
         value={input}
         onChange={(event) => setInput(event.currentTarget.value)}
       />
-      {query === input.trim() && query.length >= 2 ? (
+      {term.length >= 2 && query === term ? (
         <Results
           key={query}
           query={query}
+          onClear={clear}
           onChoose={() => {
             onRecent(
               [query, ...recent.filter((item) => item !== query)].slice(0, 5),
@@ -63,18 +69,47 @@ export function GlobalSearch({ recent, onRecent, onClose }: Props) {
             onClose();
           }}
         />
+      ) : term ? (
+        <p className={styles.scope} role="status">
+          {t(term.length < 2 ? 'searchMinimum' : 'working')}
+        </p>
       ) : (
         <section>
-          <h3>{t('searchRecent')}</h3>
+          <div className={styles.recentHeader}>
+            <h3>{t('searchRecent')}</h3>
+            {recent.length > 0 && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  onRecent([]);
+                  inputRef.current?.focus();
+                }}
+              >
+                {t('searchClearRecent')}
+              </Button>
+            )}
+          </div>
+          {!recent.length && (
+            <p className={styles.scope}>{t('searchNoRecent')}</p>
+          )}
           {recent.map((item) => (
             <div key={item} className={styles.recent}>
-              <Button variant="secondary" onClick={() => setInput(item)}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setInput(item);
+                  inputRef.current?.focus();
+                }}
+              >
                 <bdi>{item}</bdi>
               </Button>
               <Button
                 variant="secondary"
                 aria-label={t('searchRemove') + ' ' + item}
-                onClick={() => onRecent(recent.filter((term) => term !== item))}
+                onClick={() => {
+                  onRecent(recent.filter((term) => term !== item));
+                  inputRef.current?.focus();
+                }}
               >
                 <img src={removeIcon} alt="" />
               </Button>
@@ -82,11 +117,20 @@ export function GlobalSearch({ recent, onRecent, onClose }: Props) {
           ))}
         </section>
       )}
+      <p className={styles.scope}>{t('searchScope')}</p>
     </div>
   );
 }
 
-function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
+function Results({
+  query,
+  onChoose,
+  onClear,
+}: {
+  query: string;
+  onChoose: () => void;
+  onClear: () => void;
+}) {
   const { t, locale } = useLocale();
   const projects = useProjectOptions(query);
   const teams = useTeamDirectory(query);
@@ -102,6 +146,7 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
     {
       label: t('Projects'),
       rows: (projects.isError ? [] : (projects.data ?? [])).map((item) => ({
+        id: item.id,
         name: item.name,
         to: '/projects/' + item.id,
       })),
@@ -109,6 +154,7 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
     {
       label: t('projectTeams'),
       rows: (teams.isError ? [] : (teams.data?.data ?? [])).map((item) => ({
+        id: item.id,
         name: item.name,
         to: '/teams?search=' + encodeURIComponent(item.name),
       })),
@@ -117,13 +163,21 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
       label: t('Tasks'),
       rows: (tasks.isError ? [] : (tasks.data?.tasks ?? []))
         .filter((item) => matches(item.name))
-        .map((item) => ({ name: item.name, to: '/tasks?task=' + item.id })),
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          to: '/tasks?task=' + item.id,
+        })),
     },
     {
       label: t('projectFiles'),
       rows: (files.isError ? [] : (files.data?.data ?? []))
         .filter((item) => matches(item.name))
-        .map((item) => ({ name: item.name, to: '/files#file-' + item.id })),
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          to: '/files#file-' + item.id,
+        })),
     },
   ];
   const pending = [projects, teams, tasks, files].some(
@@ -154,7 +208,6 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
         ].focus();
       }}
     >
-      <p className={styles.scope}>{t('searchScope')}</p>
       {pending && <p role="status">{t('working')}</p>}
       {incomplete && <p role="status">{t('searchPartial')}</p>}
       {groups.map(
@@ -164,7 +217,7 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
               <h3>{group.label}</h3>
               <ul>
                 {group.rows.map((item) => (
-                  <li key={item.to}>
+                  <li key={item.id}>
                     <Link to={item.to} onClick={onChoose}>
                       <bdi>{item.name}</bdi>
                     </Link>
@@ -177,7 +230,21 @@ function Results({ query, onChoose }: { query: string; onChoose: () => void }) {
       {!pending &&
         !incomplete &&
         !groups.some((group) => group.rows.length) && (
-          <p role="status">{t('noMatch')}</p>
+          <div className={styles.empty}>
+            <div role="status">
+              <h3>{t('noMatch')}</h3>
+              <p>
+                {t('searchNoMatchFor')}{' '}
+                <q>
+                  <bdi>{query}</bdi>
+                </q>
+              </p>
+              <p>{t('searchTryDifferent')}</p>
+            </div>
+            <Button variant="outline" onClick={onClear}>
+              {t('searchClearQuery')}
+            </Button>
+          </div>
         )}
     </div>
   );

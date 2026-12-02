@@ -37,3 +37,48 @@
 .group a:focus-visible {
   background: var(--color-primary-50);
 }
+
+.recentHeader {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.recent {
+  margin-block: 6px;
+}
+.recent > :first-child {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.scope {
+  margin: 0;
+}
+.search > .scope:last-child {
+  border-block-start: 1px solid var(--color-field-line);
+  padding-block-start: 12px;
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-card-line);
+  background: var(--color-background);
+  border-radius: var(--radius-panel);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.empty h3 {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+.empty p {
+  margin: 4px 0;
+  color: var(--color-field-muted);
+}
+.group a {
+  text-decoration: none;
+}

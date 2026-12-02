@@ -110,9 +110,7 @@ export function AuthenticatedLayout() {
       </AssistantDraftProvider>
       <Modal
         open={!!panel}
-        compact={
-          panel === 'search' || panel === 'notifications' || panel === 'account'
-        }
+        compact={panel === 'notifications' || panel === 'account'}
         placement={
           panel === 'navigation'
             ? 'start'
