@@ -25,6 +25,8 @@ import {
   validateAvatar,
 } from './api';
 import styles from './profile.module.css';
+import { readProfileStats } from './model';
+import { PasswordSettings } from './PasswordSettings';
 
 const named = z.object({ id: z.number().int().positive(), name: z.string() });
 function text(value: unknown) {
@@ -40,6 +42,8 @@ export function Profile() {
   if (!profile || !user) return null;
   const settings = path.endsWith('/settings');
   const date = z.iso.datetime({ offset: true }).safeParse(user.created_at);
+  const stats = readProfileStats(profile.stats);
+  const number = new Intl.NumberFormat(locale);
   return (
     <section className={styles.page} data-settings={settings || undefined}>
       <header className={styles.header}>
@@ -92,14 +96,25 @@ export function Profile() {
           <div className={styles.metrics}>
             {(
               [
-                ['completedTasks', projectIcon],
-                ['profileHours', calendarIcon],
+                ['completedTasks', projectIcon, stats.completed],
+                ['profileHours', calendarIcon, stats.hours],
               ] as const
-            ).map(([key, icon]) => (
+            ).map(([key, icon, value]) => (
               <Card key={key} className={styles.metric}>
                 <div>
                   {t(key)}
-                  <strong aria-label={t('profileUnavailable')}>—</strong>
+                  <strong
+                    aria-label={
+                      value === undefined ? t('profileUnavailable') : undefined
+                    }
+                  >
+                    {value === undefined ? '—' : number.format(value)}
+                  </strong>
+                  {key === 'completedTasks' && stats.total !== undefined && (
+                    <small>
+                      {t('profileTaskTotal') + ' ' + number.format(stats.total)}
+                    </small>
+                  )}
                 </div>
                 <img alt="" src={icon} />
               </Card>
@@ -126,7 +141,11 @@ export function Profile() {
             <div className={styles.overview}>
               <section>
                 <h2>{t('profileAbout')}</h2>
-                <p dir="auto">{text(user.bio) || t('noEntries')}</p>
+                <p dir="auto">
+                  {typeof user.bio === 'string'
+                    ? user.bio.trim() || t('noEntries')
+                    : t('profileUnavailable')}
+                </p>
               </section>
               <section>
                 <h2>{t('recentActivity')}</h2>
@@ -172,6 +191,13 @@ function NamedList({
               {projects ? (
                 <Link to={'/projects/' + item.id}>
                   <bdi>{item.name}</bdi>
+                  {entries.data.some(
+                    (other) => other.id !== item.id && other.name === item.name,
+                  ) && (
+                    <small>
+                      <bdi> #{item.id}</bdi>
+                    </small>
+                  )}
                 </Link>
               ) : (
                 <bdi>{item.name}</bdi>
@@ -222,7 +248,8 @@ function ProfileSettings({
   const mutation = useMutation({
     mutationFn: (data: FormData | null) =>
       data ? updateProfile(data) : removeAvatar(),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      if (result !== 'confirmed') return;
       if (avatarInput.current) avatarInput.current.value = '';
       setAvatar(undefined);
       refresh.mutate();
@@ -232,6 +259,10 @@ function ProfileSettings({
   return (
     <div className={styles.settings}>
       <form
+        onReset={() => {
+          setAvatar(undefined);
+          mutation.reset();
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           if (!busy && (!avatar || currentPreview?.url))
@@ -280,33 +311,56 @@ function ProfileSettings({
                 hidden
                 onChange={(event) => setAvatar(event.currentTarget.files?.[0])}
               />
-              {avatar && (
-                <div>
-                  <bdi>{avatar.name}</bdi>
-                  {invalidAvatar && (
-                    <p role="alert">{t('profileAvatarLimits')}</p>
-                  )}
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      if (avatarInput.current) avatarInput.current.value = '';
-                      setAvatar(undefined);
-                    }}
-                  >
-                    {t('profileClearAvatarSelection')}
-                  </Button>
-                </div>
-              )}
-              {currentPreview?.url && (
+              <div className={styles.avatarEditor}>
                 <div className={styles.avatar}>
-                  <Avatar name={user.name} src={currentPreview.url} />
+                  <Avatar
+                    name={user.name}
+                    src={currentPreview?.url ?? avatarSource(user.avatar_url)}
+                  />
                 </div>
-              )}
-              {user.avatar_url && (
-                <Button variant="outline" onClick={() => mutation.mutate(null)}>
-                  {t('profileRemoveAvatar')}
-                </Button>
-              )}
+                <div className={styles.avatarDetails}>
+                  <p>{t('profileAvatarLimits')}</p>
+                  {avatar && (
+                    <p className={styles.filename}>
+                      <bdi>{avatar.name}</bdi>
+                    </p>
+                  )}
+                  <div className={styles.avatarActions}>
+                    <Button
+                      variant="outline"
+                      onClick={() => avatarInput.current?.click()}
+                    >
+                      {t('profileChooseAvatar')}
+                    </Button>
+                    {avatar && (
+                      <>
+                        {invalidAvatar && (
+                          <p role="alert">{t('profileAvatarLimits')}</p>
+                        )}
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            if (avatarInput.current)
+                              avatarInput.current.value = '';
+                            setAvatar(undefined);
+                          }}
+                        >
+                          {t('profileClearAvatarSelection')}
+                        </Button>
+                      </>
+                    )}
+                    {user.avatar_url && (
+                      <Button
+                        variant="outline"
+                        disabled={!!avatar}
+                        onClick={() => mutation.mutate(null)}
+                      >
+                        {t('profileRemoveAvatar')}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
             </Card>
           </div>
           <div className={styles.group}>
@@ -330,9 +384,11 @@ function ProfileSettings({
             </Card>
           </div>
           <div className={styles.save}>
+            <Button type="reset" variant="outline">
+              {t('profileCancel')}
+            </Button>
             <Button
               type="submit"
-              fullWidth
               endIcon={<img src={saveIcon} alt="" />}
               disabled={!!avatar && !currentPreview?.url}
             >
@@ -371,10 +427,7 @@ function ProfileSettings({
           )}
         </div>
       )}
-      <section>
-        <h2>{t('profilePassword')}</h2>
-        <p>{t('profileUnavailable')}</p>
-      </section>
+      <PasswordSettings />
     </div>
   );
 }

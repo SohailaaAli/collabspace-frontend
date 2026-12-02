@@ -337,3 +337,42 @@
     inline-size: 160px;
   }
 }
+.accountMenu {
+  display: grid;
+  gap: 2px;
+  padding: 0 12px 8px;
+}
+.accountIdentity,
+.accountMenu > a,
+.accountMenu > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+.accountIdentity {
+  border-block-end: 1px solid var(--color-field-line);
+}
+.accountIdentity small {
+  display: block;
+  color: var(--color-field-muted);
+}
+.accountMenu > a,
+.accountMenu > button {
+  border: 0;
+  border-radius: var(--radius-field);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: none;
+  text-align: start;
+  cursor: pointer;
+}
+.accountMenu > :is(a, button):hover {
+  background: var(--color-background);
+}
+.accountMenu :is(img, svg) {
+  flex: none;
+}
