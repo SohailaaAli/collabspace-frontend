@@ -1,3 +1,4 @@
+import { MonthlyPlot } from '@/shared/ui/MonthlyPlot';
 import { Select } from '@/shared/ui';
 import { dashboardRows, decodeDashboardRows, timelinePoints } from './api';
 import { downloadFile } from '@/features/files/api';
@@ -201,27 +202,13 @@ function ProjectChart({
     (item) => item.project === activeProject && item.period === activePeriod,
   );
   const points = series?.points ?? [];
-  const max = Math.max(1, ...points.map((p) => p.value));
-  const magnitude = 10 ** Math.floor(Math.log10(max / 4));
-  const tick = Math.max(
-    1,
-    Math.ceil(Math.ceil(max / (4 * magnitude)) * magnitude),
-  );
-  const positions = points.map((point, index) => [
-    (index + 0.5) * (100 / points.length),
-    33 - (point.value / (tick * 5)) * 32,
-  ]);
-  const path = positions
-    .map(([x, y], index) => {
-      if (points[index].future) return '';
-      if (!index || points[index - 1].future) return 'M ' + x + ' ' + y;
-      const [previousX, previousY] = positions[index - 1];
-      const middle = (previousX + x) / 2;
-      return `C ${middle} ${previousY}, ${middle} ${y}, ${x} ${y}`;
-    })
-    .join(' ');
   const tickFormat = new Intl.NumberFormat(locale);
-  const gradient = useId();
+  const yearFormat = new Intl.NumberFormat(locale, { useGrouping: false });
+  const years = [
+    ...new Set(
+      points.flatMap((point) => (point.year === undefined ? [] : [point.year])),
+    ),
+  ];
   return (
     <Panel
       title={t('overview')}
@@ -234,6 +221,11 @@ function ProjectChart({
             value={activeProject}
             change={setProject}
           />
+          {live && years.length > 0 && (
+            <span className={styles.chartYear}>
+              {years.map(yearFormat.format).join(' / ')}
+            </span>
+          )}
           {!live && (
             <Filter
               label={t('periodFilter')}
@@ -246,93 +238,16 @@ function ProjectChart({
       }
     >
       {points.length ? (
-        <figure className={styles.chart}>
-          <div className={styles.chartAxis} aria-hidden="true">
-            {[5, 4, 3, 2, 1, 0].map((level) => (
-              <span key={level}>{tickFormat.format(level * tick)}</span>
-            ))}
-          </div>
-          <svg
-            viewBox="0 0 100 34"
-            role="img"
-            aria-label={
-              activeProject +
-              ', ' +
-              activePeriod +
-              ': ' +
-              points
-                .map(
-                  (p) =>
-                    p.label +
-                    ' ' +
-                    p.value +
-                    (p.future ? ' (' + t('futurePeriod') + ')' : ''),
-                )
-                .join(', ')
-            }
-          >
-            <defs>
-              <linearGradient
-                id={gradient}
-                x2="0"
-                y2="1"
-                gradientUnits="objectBoundingBox"
-              >
-                <stop stopColor="var(--color-primary-100)" stopOpacity="0.45" />
-                <stop
-                  offset="1"
-                  stopColor="var(--color-white)"
-                  stopOpacity="0"
-                />
-              </linearGradient>
-            </defs>
-            {!live && (
-              <path
-                d={
-                  path +
-                  ' L ' +
-                  positions.at(-1)?.[0] +
-                  ' 34 L ' +
-                  positions[0][0] +
-                  ' 34 Z'
-                }
-                fill={'url(#' + gradient + ')'}
-              />
-            )}
-            <path
-              d={path}
-              fill="none"
-              stroke="var(--color-primary-400)"
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
-            {live &&
-              positions.map(([x, y], index) => (
-                <path
-                  key={index}
-                  d={`M ${x} ${y} h 0`}
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                  className={
-                    points[index].future
-                      ? styles.futurePoint
-                      : styles.actualPoint
-                  }
-                />
-              ))}
-          </svg>
-          <figcaption>
-            {points.map((p, index) => (
-              <span
-                key={index}
-                className={p.future ? styles.future : undefined}
-                title={p.future ? t('futurePeriod') : p.label}
-              >
-                {p.label}
-              </span>
-            ))}
-          </figcaption>
-        </figure>
+        <MonthlyPlot
+          points={points}
+          title={
+            live
+              ? activeProject
+              : [activeProject, activePeriod].filter(Boolean).join(', ')
+          }
+          format={tickFormat.format}
+          futureLabel={t('futurePeriod')}
+        />
       ) : (
         <p className={styles.empty}>{t('timelineEmpty')}</p>
       )}
@@ -691,13 +606,16 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
   });
   const timeline = data.project_overview ?? {};
   const points = timelinePoints.safeParse(timeline.data);
-  const period =
-    typeof timeline.period === 'string'
-      ? timeline.period +
-        (typeof timeline.year === 'number'
-          ? ' · ' + number.format(timeline.year)
-          : '')
-      : '';
+  const period = typeof timeline.period === 'string' ? timeline.period : '';
+  const shortMonth = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  const fullMonth = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
   const metrics = [
     ['allProjects', 'projects'],
     ['createdTasks', 'created_tasks'],
@@ -709,19 +627,17 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
         period,
         points: [...points.data]
           .sort((a, b) => a.year - b.year || a.month_number - b.month_number)
-          .map((point) => ({
-            label:
-              locale === 'en'
-                ? point.label
-                : new Intl.DateTimeFormat(locale, {
-                    month: 'short',
-                    timeZone: 'UTC',
-                  }).format(
-                    new Date(Date.UTC(point.year, point.month_number - 1, 1)),
-                  ),
-            value: point[key],
-            future: point.is_future,
-          })),
+          .map((point) => {
+            const date = new Date(Date.UTC(2000, point.month_number - 1, 1));
+            date.setUTCFullYear(point.year);
+            return {
+              label: shortMonth.format(date),
+              detail: fullMonth.format(date),
+              year: point.year,
+              value: point[key],
+              future: point.is_future,
+            };
+          }),
       }))
     : [];
   const emptyTimeline =
@@ -766,7 +682,10 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
               <p className={styles.muted}>
                 {timeline.period}
                 {typeof timeline.year === 'number'
-                  ? ' · ' + number.format(timeline.year)
+                  ? ' · ' +
+                    new Intl.NumberFormat(locale, {
+                      useGrouping: false,
+                    }).format(timeline.year)
                   : ''}
               </p>
             )}

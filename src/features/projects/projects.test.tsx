@@ -395,7 +395,7 @@ it('renders overdue dates, zero task statistics and all twelve verified chart po
     screen.getByText('Completion Rate').nextElementSibling,
   ).toHaveTextContent('0%');
   const chart = screen.getByRole('img', {
-    name: /Created tasks: Jan 2026 0.*Dec 2026 0 \(Future period\)/,
+    name: /Created tasks: January 2026 0.*December 2026 0 \(Future period\)/,
   });
   expect(
     chart.querySelectorAll(
@@ -406,7 +406,7 @@ it('renders overdue dates, zero task statistics and all twelve verified chart po
     target: { value: 'progress_percentage' },
   });
   expect(
-    screen.getByRole('img', { name: /Progress: Jan 2026 0%/i }),
+    screen.getByRole('img', { name: /Progress: January 2026 0%/i }),
   ).toBeVisible();
 });
 
@@ -628,9 +628,13 @@ it('shows verified historical zero alongside a distinct future point', async () 
     </MemoryRouter>,
   );
   expect(
-    screen.getByRole('img', { name: /Nov 0, Dec 0 \(Future period\)/ }),
+    screen.getByRole('img', {
+      name: /November 2026 0, December 2026 0 \(Future period\)/,
+    }),
   ).toBeInTheDocument();
-  expect(screen.getByText('Dec')).toHaveAttribute('title', 'Future period');
+  expect(
+    screen.getByRole('button', { name: 'December 2026 0 (Future period)' }),
+  ).toBeInTheDocument();
 });
 
 it('validates project update identifiers and documented fields before transport', async () => {

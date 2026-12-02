@@ -214,7 +214,14 @@ it('renders verified dashboard rows without turning nullable task counts into ze
   expect(screen.queryByText('0/0')).toBeNull();
   expect(screen.queryByText('Invalid row')).toBeNull();
   expect(screen.getByText('Some items could not be displayed.')).toBeVisible();
-  const chart = screen.getByRole('img', { name: /Jan 0, Feb 1/ });
+  const chart = screen.getByRole('img', {
+    name: /January 2026 0, February 2026 1/,
+  });
+  const point = screen.getByRole('button', { name: 'January 2026 0' });
+  fireEvent.focus(point);
+  expect(screen.getByText('January 2026 0')).toBeVisible();
+  fireEvent.keyDown(point, { key: 'Escape' });
+  expect(screen.queryByText('January 2026 0')).toBeNull();
   expect(
     [...chart.querySelectorAll('path[stroke-linecap="round"]')].map((dot) => {
       expect(dot).toHaveAttribute('vector-effect', 'non-scaling-stroke');

@@ -205,41 +205,17 @@
   border: 0;
   font-size: var(--font-size-small-caption);
 }
-.chart {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 10px;
-  margin: auto auto 0;
-  inline-size: 100%;
-  max-inline-size: 37rem;
+.chartYear {
   color: var(--color-field-muted);
-}
-.chartAxis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   font-size: var(--font-size-small-caption);
+  align-self: center;
 }
-.chart svg {
-  display: block;
-  inline-size: 100%;
-  aspect-ratio: 100 / 34;
+.overview .panel {
+  gap: 6px;
+  padding-block-end: 12px;
 }
-.chart:dir(rtl) svg {
-  transform: scaleX(-1);
-}
-.chart figcaption {
-  grid-column: 2;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  text-align: center;
-  font-size: var(--font-size-small-caption);
-}
-.chart figcaption span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.overview figure {
+  min-block-size: 110px;
 }
 .liveLink {
   color: inherit;
@@ -479,33 +455,11 @@
     align-items: start;
     flex-wrap: wrap;
   }
-}
-
-.actualPoint {
-  stroke: var(--color-primary-500);
-  stroke-width: 6px;
-}
-.futurePoint {
-  stroke: var(--color-secondary-300);
-  stroke-width: 4px;
-}
-.future {
-  color: var(--color-secondary-300);
-}
-
-.chart svg {
-  overflow: visible;
-}
-
-@media (max-width: 600px) {
-  .chart figcaption {
-    gap: 2px;
+  .overview:has(figure) {
+    block-size: 260px;
   }
 }
 
-:global([dir='rtl']) .chart svg {
-  transform: scaleX(-1);
-}
 .adminAction {
   margin-block: 24px 0;
 }

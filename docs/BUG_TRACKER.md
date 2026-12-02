@@ -78,3 +78,11 @@ Compared rendered 1440 by 1024 Figma frames `181:1418` and `107:11473` side by s
 The targeted glyph audit found no other literal question-mark placeholders or Unicode replacement characters in Tasks or the shared UI. BUG-001 remains open.
 
 The final Edge fixture run passed 18 board views across 1440, 768 and 390 px in English, French and Arabic RTL. Both boards retained all 16 tasks, with 10 in the independently scrolling first column. The measured desktop height was 694 px, the heading text was 12 px, and mobile card menus had 44 px targets. Keyboard Arrow Down opened the menu and Escape restored trigger focus. No horizontal page overflow, console errors or unexpected requests were recorded.
+
+### Overview chart sizing regression
+
+The Dashboard chart combined a 37 rem figure cap with a fixed SVG aspect ratio inside a bounded card. The cap left unused width on tablet, and the ratio could push captions below the card. Reviewed rendered Dashboard `285:12895`, plot `285:13350`, and Project Overview `181:1158`. The charts now share a plot that fills the card body, aligns integer ticks to faint grid lines, and shows localized short months at responsive density. Years are displayed separately. Focus, hover and touch reveal the full available month and year with the exact value.
+
+The curve's control points stay between each consecutive pair of data values. Future points remain distinct and do not connect or fill across gaps. Non-scaling strokes preserve marker shape in RTL and at different plot sizes. Project Overview uses the same plot with its existing counts and percentage filter. Dashboard row bounds and independent list scrolling remain intact. No API or authorization behavior changed.
+
+Edge verified populated Administrator, sparse Project Manager and empty Dashboard fixtures at 1440, 768 and 390 px, including Arabic RTL, plus Project Overview at all three widths. The populated tablet plot widened from 567 to 632 px. Captions stayed inside the 285 px desktop and tablet card, and a populated mobile chart used a 260 px card with four visible month ticks and all 12 markers. The keyboard tooltip revealed the available month and exact value and dismissed with Escape.

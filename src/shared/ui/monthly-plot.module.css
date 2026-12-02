@@ -1,0 +1,98 @@
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  margin: 0;
+  padding-block: 5px 0;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  color: var(--color-field-muted);
+  font-size: var(--font-size-small-caption);
+  container-type: inline-size;
+}
+.axis,
+.plot {
+  position: relative;
+  min-block-size: 0;
+}
+.axis span {
+  position: absolute;
+  inset-inline-end: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.plot svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+.plot:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.gridLine {
+  stroke: var(--color-label-background);
+}
+.line {
+  fill: none;
+  stroke: var(--color-primary-400);
+  stroke-width: 2px;
+}
+.marker {
+  stroke: var(--color-primary-500);
+  stroke-width: 6px;
+}
+.marker[data-future] {
+  stroke: var(--color-secondary-300);
+  stroke-width: 4px;
+}
+.point {
+  position: absolute;
+  translate: -50% -50%;
+  inline-size: 20px;
+  block-size: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.point:dir(rtl) {
+  translate: 50% -50%;
+}
+.tooltip {
+  position: absolute;
+  inset: 0 0 auto auto;
+  inset-inline: auto 0;
+  padding: 4px 8px;
+  border: 1px solid var(--color-field-line);
+  border-radius: var(--radius-field);
+  background: var(--color-white);
+  color: var(--color-text);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  max-inline-size: 100%;
+}
+.chart figcaption {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  justify-items: center;
+  white-space: nowrap;
+}
+.chart figcaption [data-future] {
+  color: var(--color-secondary-300);
+}
+@container (25rem < width <= 34rem) {
+  .chart figcaption [data-skip-medium] {
+    display: none;
+  }
+}
+@container (max-width: 25rem) {
+  .chart figcaption [data-skip-narrow],
+  .chart [data-secondary] {
+    display: none;
+  }
+}

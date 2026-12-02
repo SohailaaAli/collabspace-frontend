@@ -5,7 +5,13 @@ export type Summary = { count: number; total: number; change: number };
 export type ChartSeries = {
   project: string;
   period: string;
-  points: readonly { label: string; value: number; future?: boolean }[];
+  points: readonly {
+    label: string;
+    value: number;
+    future?: boolean;
+    detail?: string;
+    year?: number;
+  }[];
 };
 export type DashboardViewModel = {
   pending: Summary;

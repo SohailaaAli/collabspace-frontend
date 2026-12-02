@@ -148,6 +148,15 @@
 }
 .projectChart {
   min-block-size: 16rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.projectChart figure {
+  min-block-size: 10rem;
+}
+.projectChart:has(figure) {
+  block-size: clamp(17rem, 38vw, 20rem);
 }
 .scheduleTitle,
 .chartHeader,
@@ -157,38 +166,6 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-}
-.timeline {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 10px;
-  margin: 20px 0 0;
-  color: var(--color-field-muted);
-  font-size: var(--font-size-small-caption);
-}
-.timelineAxis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.timeline svg {
-  inline-size: 100%;
-  block-size: 180px;
-}
-.timeline:dir(rtl) svg {
-  transform: scaleX(-1);
-}
-.timeline figcaption {
-  grid-column: 2;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  text-align: center;
-}
-.timeline figcaption span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .taskBreakdown {
   display: grid;
