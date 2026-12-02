@@ -64,23 +64,17 @@
   background: var(--color-background);
   padding-inline: 8px;
 }
-.dropdown[data-variant='language'] .options {
-  inset-inline: auto 0;
-}
 .dropdown[data-variant='actions'] summary {
   justify-content: center;
   min-inline-size: 32px;
   border-radius: var(--radius-field);
   font-size: var(--font-size-body);
 }
-.dropdown[data-variant='actions'] .options {
-  inset-inline: auto 0;
-}
 .dropdown[data-variant='actions'] summary:hover {
   background: var(--color-label-background);
 }
 .dropdown[data-variant='language'] summary:hover,
-.dropdown[data-variant='language'] .option:hover:not(:disabled) {
+.options[data-variant='language'] .option:hover:not(:disabled) {
   background: var(--color-label-background);
 }
 .dropdown summary:focus-visible {
@@ -96,20 +90,17 @@
   .dropdown[data-variant='language'] summary {
     padding-inline: 4px;
   }
-  .dropdown[data-variant='language'] .option {
+  .options[data-variant='language'] .option {
     min-block-size: 40px;
   }
 }
 .options {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-block-start: 100%;
-  z-index: 2;
   min-inline-size: 160px;
   padding: 16px;
-  border-radius: var(--radius-panel);
-  background: var(--color-white);
-  box-shadow: var(--shadow-dropdown);
+  overflow-wrap: anywhere;
+}
+.options[data-variant='language'] {
+  font-family: var(--font-family-navigation);
 }
 .option {
   display: flex;
@@ -129,7 +120,7 @@
 }
 .option:focus-visible {
   outline: 2px solid var(--color-primary-500);
-  outline-offset: 2px;
+  outline-offset: 0;
 }
 .option:disabled {
   opacity: 0.6;

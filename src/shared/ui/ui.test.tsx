@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WorkspaceLayout } from '@/layouts/WorkspaceLayout';
+import { NamedCombobox } from './NamedCombobox';
 import {
   Avatar,
   Button,
@@ -145,14 +146,64 @@ it('selects a dropdown option and returns focus to the trigger', () => {
   const { container } = render(<Controlled />);
   const details = container.querySelector('details')!;
   const summary = container.querySelector('summary')!;
-  details.open = true;
+  fireEvent.click(summary);
   fireEvent.click(screen.getByRole('button', { name: 'Project one' }));
   expect(summary).toHaveTextContent('Project one');
   expect(details.open).toBe(false);
   expect(summary).toHaveFocus();
-  details.open = true;
+  fireEvent.keyDown(summary, { key: 'ArrowDown' });
+  expect(screen.getByRole('button', { name: 'All projects' })).toHaveFocus();
   fireEvent.keyDown(summary, { key: 'Escape' });
   expect(details.open).toBe(false);
+});
+
+it('portals filtered member choices outside the field grid and flips above a low trigger', () => {
+  function Fields() {
+    const [search, setSearch] = useState('');
+    return (
+      <div data-testid="fields" style={{ display: 'grid' }}>
+        <Input label="Due date" type="date" />
+        <NamedCombobox
+          label="Select member"
+          options={[
+            { id: 1, name: 'Leila' },
+            { id: 2, name: 'Sam' },
+          ].filter((option) =>
+            option.name.toLowerCase().includes(search.toLowerCase()),
+          )}
+          search={search}
+          onSearch={setSearch}
+        />
+      </div>
+    );
+  }
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    function (this: HTMLElement) {
+      if (this.firstElementChild?.matches('[role=combobox]'))
+        return new DOMRect(10, window.innerHeight - 70, 200, 56);
+      if (this.matches('[data-floating-options]'))
+        return new DOMRect(10, 0, 200, 80);
+      return new DOMRect(10, 100, 200, 56);
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(80);
+  render(<Fields />);
+  const date = screen.getByLabelText('Due date');
+  const before = date.getBoundingClientRect();
+  const input = screen.getByRole('combobox');
+  fireEvent.focus(input);
+  const list = screen.getByRole('listbox');
+  expect(screen.getByTestId('fields')).not.toContainElement(list);
+  expect(list.parentElement).toHaveStyle({
+    top: `${window.innerHeight - 154}px`,
+    width: '200px',
+  });
+  expect(date.getBoundingClientRect()).toEqual(before);
+  fireEvent.change(input, { target: { value: 'lei' } });
+  expect(screen.getByRole('option', { name: 'Leila' })).toBeVisible();
+  expect(screen.queryByRole('option', { name: 'Sam' })).toBeNull();
+  fireEvent.keyDown(input, { key: 'Escape' });
+  expect(screen.queryByRole('listbox')).toBeNull();
 });
 
 it('opens a named dialog, handles cancel and restores focus when it closes or unmounts', () => {

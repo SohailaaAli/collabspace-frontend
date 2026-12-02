@@ -1,5 +1,6 @@
+import { FloatingOptions } from './FloatingOptions';
 import { useLocale } from '@/shared/locale';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import close from '@/assets/close.svg';
 import chevron from '@/assets/chevron.svg';
@@ -105,56 +106,74 @@ export function Dropdown({
   variant,
 }: DropdownProps) {
   const details = useRef<HTMLDetailsElement>(null);
-  const summary = useRef<HTMLElement>(null);
+  const [summary, setSummary] = useState<HTMLElement | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const focusOnOpen = useRef<'first' | 'last' | undefined>(undefined);
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
   const selected = options.find((option) => option.value === value);
   useEffect(() => {
+    if (!open) return;
     function dismissOutside(event: PointerEvent) {
-      const element = details.current;
+      const target = event.target;
       if (
-        element?.open &&
-        event.target instanceof Node &&
-        !element.contains(event.target)
-      ) {
-        element.open = false;
-      }
+        target instanceof Node &&
+        !details.current?.contains(target) &&
+        !panel.current?.contains(target)
+      )
+        setOpen(false);
     }
     document.addEventListener('pointerdown', dismissOutside);
     return () => document.removeEventListener('pointerdown', dismissOutside);
-  }, []);
+  }, [open]);
+  useLayoutEffect(() => {
+    if (!open || !focusOnOpen.current) return;
+    const choices = panel.current?.querySelectorAll<HTMLButtonElement>(
+      'button:not(:disabled)',
+    );
+    if (choices?.length)
+      choices[focusOnOpen.current === 'first' ? 0 : choices.length - 1].focus();
+    focusOnOpen.current = undefined;
+  }, [open]);
   function closeDropdown() {
-    if (details.current) details.current.open = false;
-    summary.current?.focus();
+    setOpen(false);
+    summary?.focus();
   }
   return (
     <details
       ref={details}
+      open={open}
       className={styles.dropdown}
       data-variant={variant}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
-          event.currentTarget.open = false;
+        if (
+          !event.currentTarget.contains(event.relatedTarget) &&
+          !panel.current?.contains(event.relatedTarget)
+        )
+          setOpen(false);
       }}
       onKeyDown={(event) => {
-        const element = event.currentTarget;
-        if (event.key === 'Escape' && element.open) {
-          event.preventDefault();
+        if (open && (event.key === 'Escape' || event.key === 'Tab')) {
+          if (event.key === 'Escape') event.preventDefault();
           closeDropdown();
           return;
         }
         if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
           return;
-        if (
-          !element.open &&
-          event.key !== 'ArrowDown' &&
-          event.key !== 'ArrowUp'
-        )
+        if (!open) {
+          if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+          event.preventDefault();
+          focusOnOpen.current = event.key === 'ArrowDown' ? 'first' : 'last';
+          setOpen(true);
           return;
+        }
         const choices = Array.from(
-          element.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+          panel.current?.querySelectorAll<HTMLButtonElement>(
+            'button:not(:disabled)',
+          ) ?? [],
         );
         if (!choices.length) return;
         event.preventDefault();
-        element.open = true;
         const current = choices.findIndex(
           (button) => button === document.activeElement,
         );
@@ -167,11 +186,17 @@ export function Dropdown({
       }}
     >
       <summary
-        ref={summary}
+        ref={setSummary}
         aria-label={selected ? label + ': ' + selected.label : label}
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={(event) => {
+          event.preventDefault();
+          setOpen(!open);
+        }}
       >
         {variant === 'actions' ? (
-          <span aria-hidden="true">⋮</span>
+          <span aria-hidden="true">?</span>
         ) : (
           <>
             <img src={chevron} alt="" />
@@ -179,24 +204,34 @@ export function Dropdown({
           </>
         )}
       </summary>
-      <div className={styles.options} role="group" aria-label={label}>
-        {options.map((option) => (
-          <button
-            key={option.value}
-            className={styles.option}
-            type="button"
-            aria-pressed={value === option.value}
-            disabled={option.disabled}
-            onClick={() => {
-              closeDropdown();
-              onChange(option.value);
-            }}
+      {open && summary && (
+        <FloatingOptions anchor={summary} panel={panel} alignEnd={!!variant}>
+          <div
+            id={menuId}
+            className={styles.options}
+            role="group"
+            aria-label={label}
+            data-variant={variant}
           >
-            <span lang={option.lang}>{option.label}</span>
-            {value === option.value && <img src={check} alt="" />}
-          </button>
-        ))}
-      </div>
+            {options.map((option) => (
+              <button
+                key={option.value}
+                className={styles.option}
+                type="button"
+                aria-pressed={value === option.value}
+                disabled={option.disabled}
+                onClick={() => {
+                  closeDropdown();
+                  onChange(option.value);
+                }}
+              >
+                <span lang={option.lang}>{option.label}</span>
+                {value === option.value && <img src={check} alt="" />}
+              </button>
+            ))}
+          </div>
+        </FloatingOptions>
+      )}
     </details>
   );
 }

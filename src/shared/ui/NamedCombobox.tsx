@@ -1,6 +1,7 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Input } from './controls';
+import { FloatingOptions } from './FloatingOptions';
 import styles from './named-combobox.module.css';
 
 export function NamedCombobox({
@@ -13,7 +14,6 @@ export function NamedCombobox({
   required = false,
   placeholder,
   initialSelection,
-  inlineOptions,
 }: {
   label: string;
   placeholder?: string;
@@ -26,7 +26,6 @@ export function NamedCombobox({
     leading?: ReactNode;
   }[];
   initialSelection?: number;
-  inlineOptions?: boolean;
   search: string;
   onSearch: (value: string) => void;
   onSelect?: (id: number | undefined) => void;
@@ -37,6 +36,39 @@ export function NamedCombobox({
   const [active, setActive] = useState(-1);
   const [selection, setSelection] = useState(initialSelection);
   const visible = expanded && options.length > 0;
+  const [input, setInput] = useState<HTMLInputElement | null>(null);
+  const anchor = input?.parentElement;
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    input?.setCustomValidity(
+      (required || search.length > 0) && !selection
+        ? (placeholder ?? label)
+        : '',
+    );
+  }, [input, label, placeholder, required, search, selection]);
+  useEffect(() => {
+    if (!expanded) return;
+    function outside(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        event.target !== input &&
+        !panel.current?.contains(event.target)
+      )
+        setExpanded(false);
+    }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [expanded, input]);
+  useEffect(() => {
+    const menu = panel.current;
+    const option = menu?.querySelector('[data-active]');
+    if (!menu || !option) return;
+    const bounds = menu.getBoundingClientRect();
+    const row = option.getBoundingClientRect();
+    if (row.bottom > bounds.bottom)
+      menu.scrollTop += row.bottom - bounds.bottom;
+    else if (row.top < bounds.top) menu.scrollTop -= bounds.top - row.top;
+  }, [active, visible]);
   function select(option: (typeof options)[number]) {
     setSelection(option.id);
     setInvalid(false);
@@ -54,13 +86,7 @@ export function NamedCombobox({
         error={invalid ? (placeholder ?? label) : undefined}
         onInvalid={() => setInvalid(true)}
         required={required}
-        ref={(node) => {
-          node?.setCustomValidity(
-            (required || search.length > 0) && !selection
-              ? (placeholder ?? label)
-              : '',
-          );
-        }}
+        ref={setInput}
         role="combobox"
         value={search}
         autoComplete="off"
@@ -74,6 +100,7 @@ export function NamedCombobox({
         }
         onBlur={() => setExpanded(false)}
         onFocus={() => setExpanded(true)}
+        onClick={() => setExpanded(true)}
         onChange={(event) => {
           setSelection(undefined);
           setInvalid(false);
@@ -104,36 +131,38 @@ export function NamedCombobox({
           }
         }}
       />
-      <ul
-        id={list}
-        role="listbox"
-        aria-label={label}
-        hidden={!visible}
-        className={styles.options}
-        data-inline={inlineOptions || undefined}
-      >
-        {options.map((option, index) => (
-          <li
-            key={option.id}
-            id={list + '-' + option.id}
-            role="option"
-            aria-selected={option.id === selection}
-            data-active={index === active || undefined}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => select(option)}
+      {visible && anchor && (
+        <FloatingOptions anchor={anchor} panel={panel} matchWidth>
+          <ul
+            id={list}
+            role="listbox"
+            aria-label={label}
+            className={styles.options}
           >
-            {option.leading}
-            <span className={styles.optionText}>
-              <bdi>{option.name}</bdi>
-              {option.detail && (
-                <small>
-                  <bdi>{option.detail}</bdi>
-                </small>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
+            {options.map((option, index) => (
+              <li
+                key={option.id}
+                id={list + '-' + option.id}
+                role="option"
+                aria-selected={option.id === selection}
+                data-active={index === active || undefined}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => select(option)}
+              >
+                {option.leading}
+                <span className={styles.optionText}>
+                  <bdi>{option.name}</bdi>
+                  {option.detail && (
+                    <small>
+                      <bdi>{option.detail}</bdi>
+                    </small>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </FloatingOptions>
+      )}
     </div>
   );
 }

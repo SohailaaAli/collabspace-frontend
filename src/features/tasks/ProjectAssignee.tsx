@@ -67,7 +67,6 @@ export function ProjectAssignee({
         onSelect?.(id);
       }}
       initialSelection={current?.id}
-      inlineOptions
       required={required}
     />
   );

@@ -216,7 +216,11 @@ it('offers the three verified languages and persists selection', () => {
     fireEvent.keyDown(trigger, { key: 'ArrowUp' });
     const french = screen.getByRole('button', { name: 'Fran\u00e7ais' });
     expect(french).toHaveFocus();
-    expect(arabic).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('button', {
+        name: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
     fireEvent.keyDown(french, { key: 'Escape' });
     expect(trigger).toHaveFocus();
     expect(popup.open).toBe(false);

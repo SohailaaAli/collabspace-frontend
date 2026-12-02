@@ -46,3 +46,11 @@ Postman documents `assigned_to` as the required request field. Its example inclu
 Reassign preselects the existing person and prevents unchanged or duplicate pending submissions. Candidate options use a bounded list inside the dialog with avatars, names and team roles. The boards preserve their Figma card hierarchy at `181:1418` and `107:11473`. The Create Task and component references `141:2397` and `42:162` were also inspected. Reviewer, progress and comment data still need verified responses. BUG-001 remains open.
 
 Edge fixture checks at 1440, 768 and 390 px covered English, French and Arabic RTL, all three navigation roles, and keyboard entry into Reassign. Checks confirmed visible dialog headings, the existing selection, a disabled unchanged submit, and no horizontal overflow or console errors.
+
+### Shared selectors and Create Task layout
+
+The member picker rendered its options as a static block inside the task form grid. Opening the list increased the row height, and the default grid stretch also increased the Due Date field height. Shared custom dropdowns and named comboboxes now use an anchored fixed-position portal. Inside a dialog, the portal stays in that dialog's focus scope and uses the browser top layer where supported. Menus flip when space is limited and scroll within a viewport-bounded panel. Task field rows align to the top.
+
+Reviewed Create Task `141:2397`, shared variants `108:2662`, and language options `139:2996`. Audited Tasks and Teams member pickers, the shared Projects picker used in Meetings, and the Settings/account form controls. Shared browser-native Select fields keep their existing form behavior and do not add a menu to the page layout.
+
+Edge fixture checks covered 1440, 768 and 390 px in EN, FR and AR. The Due Date surface stayed at 56 px and the submit button at 40 px in all runs. In the English run the dialog measured 720 by 472 px on desktop and 337 by 616 px on mobile, with the same measurements before and after opening the popup. The option stayed visible inside the viewport and a search term absent from the roster yielded no options. Automated coverage checks portal placement, collision flip, filtering, Escape, and keyboard focus. BUG-001 remains open.
