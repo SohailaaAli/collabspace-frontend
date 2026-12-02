@@ -139,4 +139,8 @@ it('positions overlapping appointments in separate lanes and caps cards at midni
     [1435, 1440, 0, 1],
   ]);
   expect(positionMeetings(rows, '2026-11-28')).toEqual([]);
+  expect(positionMeetings(rows.slice(0, 1), day, 52)[0]).toMatchObject({
+    start: 615,
+    end: 667,
+  });
 });

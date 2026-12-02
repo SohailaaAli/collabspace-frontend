@@ -86,3 +86,9 @@ The Dashboard chart combined a 37 rem figure cap with a fixed SVG aspect ratio i
 The curve's control points stay between each consecutive pair of data values. Future points remain distinct and do not connect or fill across gaps. Non-scaling strokes preserve marker shape in RTL and at different plot sizes. Project Overview uses the same plot with its existing counts and percentage filter. Dashboard row bounds and independent list scrolling remain intact. No API or authorization behavior changed.
 
 Edge verified populated Administrator, sparse Project Manager and empty Dashboard fixtures at 1440, 768 and 390 px, including Arabic RTL, plus Project Overview at all three widths. The populated tablet plot widened from 567 to 632 px. Captions stayed inside the 285 px desktop and tablet card, and a populated mobile chart used a 260 px card with four visible month ticks and all 12 markers. The keyboard tooltip revealed the available month and exact value and dismissed with Escape.
+
+### Meetings card consistency
+
+Reviewed Figma Meetings `114:2597` and Join Meeting `114:3107`. Sparse responses exposed a frontend composition issue. The calendar left the participant area blank for an empty roster, hid it entirely in narrow lanes, and omitted the Join link when a URL was absent.
+
+Calendar cards now share a title, localized time range, participant area and Join slot. The participant area shows two stacked avatars or initials when space allows, a remaining count when applicable, and a compact total for count-only and narrow states. Missing or unsafe links show an unavailable control in the same slot. List and details share the participant and Join treatments. The full week remains available on desktop and tablet, and phones select a day within the same week. The calendar reserves enough visual lane height for short events while retaining their actual times. Scheduling, list filters and authorization keep their existing contracts.

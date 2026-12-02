@@ -1,8 +1,6 @@
+import { JoinMeeting, MeetingCard, MeetingParticipants } from './MeetingCard';
 import { calendarWeek, positionMeetings } from './calendar';
 import { useEffect, useRef, useState } from 'react';
-import { Avatar } from '@/shared/ui';
-import { avatarSource } from '@/features/auth/profile';
-import { z } from 'zod';
 import { ProjectPicker } from '@/features/projects/ProjectPicker';
 import { resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
@@ -227,11 +225,6 @@ function formatDay(day: string, locale: string) {
   }).format(new Date(day));
 }
 
-const participant = z.object({
-  id: z.number().int().positive(),
-  name: z.string(),
-  avatar_url: z.string().nullish(),
-});
 function dateKey(date: Date) {
   return [
     date.getFullYear(),
@@ -252,6 +245,9 @@ function WeekGrid({
   const now = new Date();
   const today = dateKey(now);
   const days = calendarWeek(today, offset);
+  const [dayIndex, setDayIndex] = useState(() =>
+    calendarWeek(today, 0).indexOf(today),
+  );
   const time = new Intl.DateTimeFormat(locale, {
     hour: 'numeric',
     minute: '2-digit',
@@ -301,6 +297,19 @@ function WeekGrid({
           {t('calendarThisWeek')}
         </Button>
       </nav>
+      <div className={styles.dayPicker}>
+        <Select
+          label={t('calendarDay')}
+          value={dayIndex}
+          onChange={(event) => setDayIndex(Number(event.currentTarget.value))}
+        >
+          {days.map((day, index) => (
+            <option key={day} value={index}>
+              {dayLabel.format(new Date(day))}
+            </option>
+          ))}
+        </Select>
+      </div>
       <div
         className={styles.weekViewport}
         ref={viewport}
@@ -312,11 +321,13 @@ function WeekGrid({
           <thead>
             <tr>
               <th scope="col">{t('calendarTime')}</th>
-              {days.map((day) => (
+              {days.map((day, index) => (
                 <th
                   scope="col"
                   key={day}
                   data-today={day === today || undefined}
+                  data-week-day
+                  data-selected={index === dayIndex || undefined}
                 >
                   {dayLabel.format(new Date(day))}
                 </th>
@@ -329,15 +340,19 @@ function WeekGrid({
                 <th scope="row">
                   {time.format(new Date(Date.UTC(2000, 0, 1, hour)))}
                 </th>
-                {days.map((day) => (
-                  <td key={day} data-today={day === today || undefined}>
+                {days.map((day, index) => (
+                  <td
+                    key={day}
+                    data-week-day
+                    data-selected={index === dayIndex || undefined}
+                    data-today={day === today || undefined}
+                  >
                     {hour === 0 && (
                       <div className={styles.positioning}>
-                        {positionMeetings(rows, day).map(
+                        {positionMeetings(rows, day, 52).map(
                           ({ row, start, end, lane, width }) => (
                             <div
                               className={styles.positioned}
-                              data-narrow={width > 1 || undefined}
                               key={row.id}
                               style={{
                                 insetBlockStart:
@@ -352,8 +367,8 @@ function WeekGrid({
                                 inlineSize: 100 / width + '%',
                               }}
                             >
-                              <WeekMeeting
-                                row={row}
+                              <MeetingCard
+                                meeting={row}
                                 select={select}
                                 time={time}
                               />
@@ -372,63 +387,6 @@ function WeekGrid({
     </>
   );
 }
-function WeekMeeting({
-  row,
-  select,
-  time,
-}: {
-  row: Meeting;
-  select: (row: Meeting) => void;
-  time: Intl.DateTimeFormat;
-}) {
-  const { t, locale } = useLocale();
-  const link = safeJoinLink(row.meeting_link);
-  const people = (row.participants ?? []).slice(0, 3).flatMap((value) => {
-    const member = participant.safeParse(value);
-    return member.success ? [member.data] : [];
-  });
-  return (
-    <article className={styles.compact}>
-      <button
-        type="button"
-        className={styles.title}
-        onClick={() => select(row)}
-      >
-        <bdi>{row.title}</bdi>
-      </button>
-      <small>
-        {[row.start_time, row.end_time]
-          .map((value) => time.format(new Date('2000-01-01T' + value + 'Z')))
-          .join(' – ')}
-      </small>
-      <div className={styles.cardFooter}>
-        <div className={styles.avatars} aria-label={t('meetingParticipants')}>
-          {people.map((person) => (
-            <Avatar
-              key={person.id}
-              name={person.name}
-              src={avatarSource(person.avatar_url ?? null)}
-              size="small"
-            />
-          ))}
-          {row.participants_count > people.length && (
-            <small>
-              +
-              {new Intl.NumberFormat(locale).format(
-                row.participants_count - people.length,
-              )}
-            </small>
-          )}
-        </div>
-        {link && (
-          <a href={link} target="_blank" rel="noopener noreferrer">
-            {t('joinMeeting')}
-          </a>
-        )}
-      </div>
-    </article>
-  );
-}
 function MeetingFacts({ meeting }: { meeting: Meeting }) {
   const { t, locale } = useLocale();
   const clock = new Intl.DateTimeFormat(locale, {
@@ -436,10 +394,11 @@ function MeetingFacts({ meeting }: { meeting: Meeting }) {
     minute: '2-digit',
     timeZone: 'UTC',
   });
-  const link = safeJoinLink(meeting.meeting_link);
   return (
     <>
-      {meeting.project && <bdi>{meeting.project.name}</bdi>}
+      {meeting.project && (
+        <bdi className={styles.projectLabel}>{meeting.project.name}</bdi>
+      )}
       <time dateTime={meeting.meeting_date}>
         {formatDay(meeting.meeting_date, locale)}
       </time>
@@ -453,15 +412,10 @@ function MeetingFacts({ meeting }: { meeting: Meeting }) {
           ? t('meetingScheduled')
           : meeting.status}
       </span>
-      <span>
-        {t('meetingParticipants')}{' '}
-        {new Intl.NumberFormat(locale).format(meeting.participants_count)}
-      </span>
-      {link && (
-        <a href={link} target="_blank" rel="noopener noreferrer">
-          {t('joinMeeting')}
-        </a>
-      )}
+      <div className={styles.factsFooter}>
+        <MeetingParticipants meeting={meeting} />
+        <JoinMeeting meeting={meeting} />
+      </div>
     </>
   );
 }

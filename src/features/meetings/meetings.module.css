@@ -1,6 +1,7 @@
 .workspace {
   display: grid;
-  gap: 24px;
+  min-inline-size: 0;
+  gap: 16px;
 }
 .header,
 .filters {
@@ -80,19 +81,23 @@
   overflow: auto;
   max-block-size: 72dvh;
   position: relative;
+  min-inline-size: 0;
+  border: 1px solid var(--color-card-line);
+  border-radius: var(--radius-panel);
 }
 .week {
+  --hour-height: 7rem;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
   inline-size: 100%;
-  min-inline-size: 56rem;
+  min-inline-size: 68rem;
   text-align: center;
 }
 .week thead {
   position: sticky;
   inset-block-start: 0;
-  z-index: 1;
+  z-index: 2;
   background: var(--color-background);
 }
 .week th,
@@ -103,29 +108,45 @@
 }
 .week tbody th {
   font-weight: 400;
+  white-space: nowrap;
 }
 .week td {
-  block-size: 7rem;
+  block-size: var(--hour-height);
+  position: relative;
   vertical-align: top;
 }
 .week [data-today] {
   background: var(--color-primary-50);
 }
 .compact {
-  background: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: 8px;
+  border: 1px solid var(--color-card-line);
   border-radius: var(--radius-panel);
+  background: var(--color-white);
   text-align: start;
-  padding: 10px;
-  display: grid;
-  gap: 6px;
-  margin-block-end: 6px;
-  overflow-wrap: anywhere;
 }
-.compact small,
-.cardFooter {
+.compact .title,
+.eventTime {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compact .title {
+  color: var(--color-text);
+  font-size: var(--font-size-body-small);
+  font-weight: var(--font-weight-medium);
+}
+.eventTime {
+  color: var(--color-secondary-400);
   font-size: var(--font-size-small-caption);
 }
 .cardFooter,
+.factsFooter,
 .avatars {
   display: flex;
   align-items: center;
@@ -133,18 +154,82 @@
 }
 .cardFooter {
   justify-content: space-between;
+  margin-block-start: auto;
+}
+.factsFooter {
+  justify-content: space-between;
   flex-wrap: wrap;
 }
-.avatars > * + * {
-  margin-inline-start: -8px;
-}
-.avatars small {
-  background: var(--color-label-background);
-  padding: 4px;
+.projectLabel {
+  justify-self: start;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
-  margin-inline-start: 0;
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
 }
-
+.participants {
+  min-block-size: 26px;
+  display: flex;
+  align-items: center;
+}
+.avatars > span {
+  display: inline-flex;
+  border: 1px solid var(--color-white);
+  border-radius: 50%;
+}
+.avatars > span + span {
+  margin-inline-start: -10px;
+}
+.participantCount,
+.narrowCount {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 24px;
+  block-size: 24px;
+  padding-inline: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-label-background);
+  color: var(--color-field-muted);
+  font-size: var(--font-size-small-caption);
+}
+.narrowCount {
+  display: none;
+}
+.join {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-block-size: 28px;
+  padding: 3px 7px;
+  border: 1px solid var(--color-primary-100);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+  font-size: var(--font-size-small-caption);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.join[href]:hover {
+  background: var(--color-primary-100);
+}
+.join:disabled {
+  border-color: var(--color-card-line);
+  background: var(--color-label-background);
+  color: var(--color-secondary-300);
+}
+.join img {
+  inline-size: 12px;
+  block-size: 12px;
+  filter: brightness(0);
+}
+.join:disabled img {
+  opacity: 0.45;
+}
+.dayPicker {
+  display: none;
+}
 .filterDisclosure summary {
   cursor: pointer;
   color: var(--color-field-muted);
@@ -167,13 +252,6 @@
   font-size: var(--font-size-small-caption);
 }
 
-.week {
-  --hour-height: 7rem;
-}
-.week td {
-  block-size: var(--hour-height);
-  position: relative;
-}
 .positioning {
   position: absolute;
   inset-block-start: 0;
@@ -183,35 +261,74 @@
 .positioned {
   position: absolute;
   z-index: 1;
-  padding: 2px;
-  min-block-size: 24px;
+  padding: 3px;
+  min-block-size: 96px;
+  container-type: inline-size;
 }
-.positioned .compact {
-  block-size: 100%;
-  margin: 0;
-  padding: 5px 7px;
-  overflow: auto;
-  gap: 2px;
+.week th:first-child {
+  inline-size: 76px;
 }
-.week thead {
-  z-index: 2;
+@container (max-width: 145px) {
+  .compact .avatars {
+    display: none;
+  }
+  .compact .narrowCount {
+    display: inline-grid;
+  }
 }
-
-.positioned .compact {
-  overflow: hidden;
+@container (max-width: 165px) {
+  .compact:lang(fr) .avatars {
+    display: none;
+  }
+  .compact:lang(fr) .narrowCount {
+    display: inline-grid;
+  }
 }
-.positioned .title,
-.positioned .compact > small {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+@container (90px < width <= 130px) {
+  .compact:lang(fr) .join img {
+    display: none;
+  }
 }
-.positioned .title {
-  font-size: var(--font-size-body-small);
+@container (max-width: 90px) {
+  .compact .join span {
+    display: none;
+  }
+  .compact {
+    padding-inline: 4px;
+  }
 }
-.positioned[data-narrow] .avatars {
-  display: none;
+@container (max-width: 62px) {
+  .compact {
+    padding: 4px 2px;
+    gap: 2px;
+  }
+  .cardFooter {
+    flex-direction: column;
+    align-items: start;
+    gap: 2px;
+  }
+  .compact .participants,
+  .compact .narrowCount {
+    min-block-size: 18px;
+    block-size: 18px;
+  }
+  .compact .join {
+    min-block-size: 22px;
+    padding: 2px 4px;
+  }
 }
-.positioned[data-narrow] .title {
-  font-size: var(--font-size-small-caption);
+@media (max-width: 650px) {
+  .dayPicker {
+    display: block;
+  }
+  .week {
+    min-inline-size: 0;
+    --hour-height: 8rem;
+  }
+  .week [data-week-day]:not([data-selected]) {
+    display: none;
+  }
+  .compact .join {
+    min-block-size: 40px;
+  }
 }

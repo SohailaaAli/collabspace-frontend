@@ -19,7 +19,11 @@ function minutes(time: string) {
   return hours * 60 + minutes + seconds / 60;
 }
 
-export function positionMeetings(rows: Meeting[], day: string) {
+export function positionMeetings(
+  rows: Meeting[],
+  day: string,
+  minimumMinutes = 30,
+) {
   const ordered = rows
     .filter((row) => row.meeting_date === day)
     .map((row) => {
@@ -46,7 +50,7 @@ export function positionMeetings(rows: Meeting[], day: string) {
     if (lanes.length && lanes.every((end) => end <= item.start)) flush();
     const firstFree = lanes.findIndex((end) => end <= item.start);
     const lane = firstFree === -1 ? lanes.length : firstFree;
-    const end = Math.min(1440, Math.max(item.end, item.start + 30));
+    const end = Math.min(1440, Math.max(item.end, item.start + minimumMinutes));
     lanes[lane] = end;
     group.push({ ...item, end, lane, width: 1 });
   }
