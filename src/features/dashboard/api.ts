@@ -46,6 +46,17 @@ const pagination = z.object({
 });
 const paginatedCollection = collection.extend({ pagination });
 export const dashboardRows = {
+  upcoming_meetings: z.object({
+    id,
+    title: z.string().trim().min(1),
+    date: z.iso.date(),
+    start_time: z.iso.time({ precision: 0 }),
+    end_time: z.iso.time({ precision: 0 }),
+    meeting_link: z.string().nullable(),
+    project: identity,
+    creator: identity,
+    participants: z.array(z.unknown()),
+  }),
   tasks: identity.extend({
     priority: z.string(),
     status: z.string(),

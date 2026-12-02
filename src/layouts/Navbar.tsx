@@ -57,7 +57,7 @@ export function Navbar({
       <nav className={styles.navigation} aria-label={t('workspace')}>
         {items.map(({ label, to }) => (
           <Link
-            key={t(label)}
+            key={label}
             to={to}
             aria-current={active === label ? 'page' : undefined}
           >

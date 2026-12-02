@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { startApplication } from './bootstrap';
 import { startupModuleTimeoutMs } from './startup-deadline';
 
@@ -35,18 +35,25 @@ it('offers recovery when the application entry gets stuck and ignores its late r
   expect(mountApp).not.toHaveBeenCalled();
 });
 
-it('replaces an unanswered protected route import with a retry on cold startup', async () => {
-  vi.useFakeTimers();
-  const { App } = await import('./App');
-  render(<App />);
-  expect(screen.getByRole('status')).toHaveTextContent('Please wait');
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(startupModuleTimeoutMs);
+describe('cold-start route import', () => {
+  let App: typeof import('./App').App;
+  beforeAll(async () => {
+    // Router initialization starts the lazy deadline during the module import.
+    vi.useFakeTimers();
+    ({ App } = await import('./App'));
   });
-  expect(
-    screen.getByRole('heading', { name: 'This page could not be opened.' }),
-  ).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
+
+  it('replaces an unanswered protected route import with a retry on cold startup', async () => {
+    render(<App />);
+    expect(screen.getByRole('status')).toHaveTextContent('Please wait');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(startupModuleTimeoutMs);
+    });
+    expect(
+      screen.getByRole('heading', { name: 'This page could not be opened.' }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
+  });
 });
 
 it('reports a rejected entry import immediately in the remembered locale', async () => {

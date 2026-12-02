@@ -6,6 +6,7 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -334,6 +335,53 @@ it('retains every verified row inside the independent scroll body and leaves unk
   expect(
     await screen.findByText('Some items could not be displayed.'),
   ).toBeVisible();
+});
+
+it('renders live Dashboard meetings that use date and an empty participants array', async () => {
+  const item = {
+    id: 137,
+    title: 'UI/UX',
+    date: '2026-12-02',
+    start_time: '10:00:00',
+    end_time: '12:00:00',
+    meeting_link: 'https://meet.google.com/example',
+    project: { id: 45, name: 'Frontend' },
+    creator: { id: 121, name: 'Test User' },
+    participants: [],
+  };
+  const get = vi.spyOn(apiClient, 'get').mockResolvedValue({
+    status: 200,
+    data: {
+      success: true,
+      data: { upcoming_meetings: { items: [item] } },
+    },
+  });
+  renderDashboard();
+  const title = await screen.findByText(item.title);
+  const card = title.closest('li')!;
+  expect(within(card).getByText('Frontend')).toBeVisible();
+  expect(card.querySelector('time')).toHaveAttribute('datetime', item.date);
+  expect(
+    within(card).getByRole('link', { name: 'Join meeting' }),
+  ).toHaveAttribute('href', item.meeting_link);
+  expect(
+    screen.getByRole('link', { name: /View all upcoming meetings/i }),
+  ).toHaveAttribute('href', '/meetings');
+  expect(screen.queryByText('Some items could not be displayed.')).toBeNull();
+  try {
+    for (const locale of ['ar', 'fr']) {
+      act(() => setLocale(locale));
+      const date = new Intl.DateTimeFormat(locale, {
+        dateStyle: 'medium',
+        timeZone: 'UTC',
+      }).format(new Date(item.date));
+      expect(within(card).getByText(date)).toBeVisible();
+      expect(within(card).getByText(item.title)).toBeVisible();
+    }
+    expect(get).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => setLocale('en'));
+  }
 });
 
 it('renders empty only for HTTP 204 and supports retry after a network error', async () => {

@@ -1,3 +1,4 @@
+import { teamRoleLabel } from '@/shared/team-role-label';
 import { Access } from '@/features/authorization/Access';
 import { useUsers } from '@/features/users/api';
 import { resourceId } from '@/shared/api/resource';
@@ -68,7 +69,9 @@ export function TeamCard({
             <div className={styles.teamMember}>
               <div className={styles.memberIdentity}>
                 <bdi>{member.name}</bdi>
-                <small dir="auto">{member.role_in_team}</small>
+                <small dir="auto">
+                  {teamRoleLabel(t, member.role_in_team)}
+                </small>
               </div>
               {'progress_percentage' in member && (
                 <div className={styles.memberProgress}>
@@ -150,7 +153,9 @@ function Details({ team }: { team: Team | ProjectTeam }) {
                 >
                   <option value="">{t('selectRole')}</option>
                   {roles.data.map((role) => (
-                    <option key={role.value}>{role.value}</option>
+                    <option key={role.value} value={role.value}>
+                      {teamRoleLabel(t, role.value)}
+                    </option>
                   ))}
                 </Select>
               }
@@ -235,7 +240,7 @@ function MemberFields({
         <option value="">{t('selectRole')}</option>
         {roles.map((role) => (
           <option key={role.value} value={role.value}>
-            {role.value}
+            {teamRoleLabel(t, role.value)}
           </option>
         ))}
       </Select>

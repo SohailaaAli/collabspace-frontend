@@ -1,3 +1,4 @@
+import { teamRoleLabel } from '@/shared/team-role-label';
 import { useState } from 'react';
 import { useProjectTeams } from '@/features/teams/api';
 import { useLocale } from '@/shared/locale';
@@ -50,7 +51,7 @@ export function ProjectAssignee({
       placeholder={t('selectMember')}
       options={options.map((member) => ({
         ...member,
-        detail: member.role_in_team,
+        detail: teamRoleLabel(t, member.role_in_team),
         leading: (
           <Avatar
             decorative

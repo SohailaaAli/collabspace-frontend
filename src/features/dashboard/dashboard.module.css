@@ -426,3 +426,17 @@
   font-size: var(--font-size-h6);
   font-weight: var(--font-weight-medium);
 }
+.meetingRow,
+.meetingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.meetingRow {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.meetingActions {
+  justify-content: flex-end;
+}

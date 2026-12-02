@@ -15,6 +15,10 @@ import completedIcon from '@/assets/dashboard/completed.svg';
 import projectViolet from '@/assets/dashboard/project-violet.svg';
 import projectTeal from '@/assets/dashboard/project-teal.svg';
 import { DashboardAssistant } from '@/features/assistant/Assistant';
+import {
+  JoinMeeting,
+  MeetingParticipants,
+} from '@/features/meetings/MeetingCard';
 import { FileIcon } from '@/features/files/FileIcon';
 import download from '@/assets/dashboard/download.svg';
 import calendar from '@/assets/dashboard/calendar.svg';
@@ -386,7 +390,7 @@ export function DashboardView({
                       max={item.total}
                     />
                     <small>
-                      Task: {item.completed}/{item.total}
+                      {t('Tasks')}: {item.completed}/{item.total}
                     </small>
                   </li>
                 ))}
@@ -437,7 +441,7 @@ export function DashboardView({
                     <div className={styles.row}>
                       {item.name}
                       <Badge tone={priority[item.priority]}>
-                        {item.priority}
+                        {t(item.priority)}
                       </Badge>
                     </div>
                     <div className={styles.row}>
@@ -579,6 +583,14 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
     data.recent_files,
   );
   const tasks = decodeDashboardRows(dashboardRows.tasks, data.tasks);
+  const meetings = decodeDashboardRows(
+    dashboardRows.upcoming_meetings,
+    data.upcoming_meetings,
+  );
+  const meetingTime = new Intl.DateTimeFormat(locale, {
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  });
   const activity = decodeDashboardRows(
     dashboardRows.recent_activity,
     data.recent_activity,
@@ -839,13 +851,46 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
           className={styles.bottom}
           scrollable
         >
-          <p className={styles.empty}>
-            {data.upcoming_meetings === undefined
-              ? t('fieldsPending')
-              : data.upcoming_meetings?.items?.length
-                ? t('partialItems')
-                : t('noEntries')}
-          </p>
+          <ul className={styles.list}>
+            {meetings.rows.map((meeting) => (
+              <li key={meeting.id} className={styles.listCard}>
+                <div className={styles.meetingRow}>
+                  <bdi>{meeting.title}</bdi>
+                  <small className={styles.date}>
+                    <time dateTime={meeting.date}>
+                      {taskDate.format(new Date(meeting.date))}
+                    </time>
+                    <img src={calendar} alt="" />
+                  </small>
+                </div>
+                <small>
+                  <bdi>{meeting.project.name}</bdi>
+                </small>
+                <div className={styles.meetingRow}>
+                  <MeetingParticipants meeting={meeting} />
+                  <small>
+                    <bdi>
+                      {meetingTime.format(
+                        new Date('2000-01-01T' + meeting.start_time + 'Z'),
+                      ) +
+                        ' / ' +
+                        meetingTime.format(
+                          new Date('2000-01-01T' + meeting.end_time + 'Z'),
+                        )}
+                    </bdi>
+                  </small>
+                </div>
+                <div className={styles.meetingActions}>
+                  <JoinMeeting meeting={meeting} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <LiveSectionState
+            rows={meetings.rows.length}
+            incomplete={meetings.incomplete}
+            available={data.upcoming_meetings !== undefined}
+          />
         </Panel>
         <DashboardAssistant className={styles.assistant} />
         {data.recent_activity !== undefined && (

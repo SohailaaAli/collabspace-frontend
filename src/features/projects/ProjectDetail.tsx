@@ -100,7 +100,9 @@ export function ProjectDetail({
             {summary && (
               <>
                 {' '}
-                <span aria-hidden="true">&rsaquo;</span>{' '}
+                <span aria-hidden="true" className={styles.breadcrumbArrow}>
+                  &rsaquo;
+                </span>{' '}
                 <bdi>{summary.name}</bdi>
               </>
             )}

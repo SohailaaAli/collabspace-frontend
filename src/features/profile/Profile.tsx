@@ -300,7 +300,11 @@ function ProfileSettings({
               <Input
                 label={t('status')}
                 labelStyle="stacked"
-                value={String(user.status ?? '')}
+                value={
+                  user.status === 'active' || user.status === 'inactive'
+                    ? t(user.status)
+                    : String(user.status ?? '')
+                }
                 readOnly
               />
               <input

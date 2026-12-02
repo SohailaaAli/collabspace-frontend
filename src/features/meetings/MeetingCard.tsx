@@ -13,7 +13,12 @@ const participant = z.object({
   avatar_url: z.string().nullish(),
 });
 
-export function MeetingParticipants({ meeting }: { meeting: Meeting }) {
+export function MeetingParticipants({
+  meeting,
+}: {
+  meeting: Pick<Meeting, 'participants'> &
+    Partial<Pick<Meeting, 'participants_count'>>;
+}) {
   const { locale, t } = useLocale();
   const format = new Intl.NumberFormat(locale);
   const people = new Map(
@@ -23,7 +28,10 @@ export function MeetingParticipants({ meeting }: { meeting: Meeting }) {
     }),
   );
   const visible = [...people.values()].slice(0, 2);
-  const total = Math.max(meeting.participants_count, people.size);
+  const total = Math.max(
+    meeting.participants_count ?? meeting.participants?.length ?? 0,
+    people.size,
+  );
   const count = format.format(total);
   return (
     <div
@@ -57,7 +65,11 @@ export function MeetingParticipants({ meeting }: { meeting: Meeting }) {
   );
 }
 
-export function JoinMeeting({ meeting }: { meeting: Meeting }) {
+export function JoinMeeting({
+  meeting,
+}: {
+  meeting: Pick<Meeting, 'meeting_link'>;
+}) {
   const { t } = useLocale();
   const link = safeJoinLink(meeting.meeting_link);
   const content = (
