@@ -22,6 +22,7 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { WorkspaceDestinationPage } from '@/pages/WorkspaceDestinationPage';
 import { apiClient, startupRequestTimeoutMs } from '@/shared/api/client';
 import { DashboardView } from './DashboardView';
+import { AssistantDraftProvider } from '@/features/assistant/draft';
 
 let queryClient: QueryClient;
 
@@ -65,7 +66,9 @@ function renderDashboard() {
         }}
       >
         <MemoryRouter>
-          <DashboardPage />
+          <AssistantDraftProvider>
+            <DashboardPage />
+          </AssistantDraftProvider>
         </MemoryRouter>
       </SessionContext>
     </QueryClientProvider>,
@@ -364,7 +367,9 @@ it('renders synthetic presentation data and filters the chart and team locally',
   const get = vi.spyOn(apiClient, 'get');
   render(
     <MemoryRouter>
-      <DashboardView state={{ kind: 'ready', data: dashboardExample }} />
+      <AssistantDraftProvider>
+        <DashboardView state={{ kind: 'ready', data: dashboardExample }} />
+      </AssistantDraftProvider>
     </MemoryRouter>,
   );
   expect(

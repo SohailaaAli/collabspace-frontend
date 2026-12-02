@@ -13,6 +13,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { fetchDashboard } from '@/features/dashboard/api';
 import { DashboardView } from '@/features/dashboard/DashboardView';
+import { AssistantDraftProvider } from '@/features/assistant/draft';
 import { uploadProjectFile, maxUploadBytes } from '@/features/files/api';
 import { assignTeam, createTeam } from '@/features/teams/api';
 import { canAccess } from '@/features/authorization/policy';
@@ -624,7 +625,9 @@ it('shows verified historical zero alongside a distinct future point', async () 
   const data = await fetchDashboard(new AbortController().signal);
   render(
     <MemoryRouter>
-      <DashboardView state={data} />
+      <AssistantDraftProvider>
+        <DashboardView state={data} />
+      </AssistantDraftProvider>
     </MemoryRouter>,
   );
   expect(

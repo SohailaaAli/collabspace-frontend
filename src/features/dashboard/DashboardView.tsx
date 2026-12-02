@@ -14,13 +14,10 @@ import trend from '@/assets/dashboard/trend.svg';
 import completedIcon from '@/assets/dashboard/completed.svg';
 import projectViolet from '@/assets/dashboard/project-violet.svg';
 import projectTeal from '@/assets/dashboard/project-teal.svg';
+import { DashboardAssistant } from '@/features/assistant/Assistant';
 import { FileIcon } from '@/features/files/FileIcon';
 import download from '@/assets/dashboard/download.svg';
 import calendar from '@/assets/dashboard/calendar.svg';
-import assistant from '@/assets/dashboard/assistant-thumbnail.png';
-import send from '@/assets/dashboard/send.svg';
-import assistantWashStart from '@/assets/dashboard/assistant-wash-start.svg';
-import assistantWashEnd from '@/assets/dashboard/assistant-wash-end.svg';
 import inProgressIcon from '@/assets/dashboard/in-progress.svg';
 import { Avatar, Badge, Button, Card, Modal, StateMessage } from '@/shared/ui';
 import type { ChartSeries, DashboardState, Summary } from './model';
@@ -554,17 +551,7 @@ export function DashboardView({
               <p className={styles.empty}>{t('noEntries')}</p>
             )}
           </Panel>
-          <Panel title={t('askAI')} className={styles.assistant}>
-            <img className={styles.washStart} src={assistantWashStart} alt="" />
-            <img className={styles.washEnd} src={assistantWashEnd} alt="" />
-            <div className={styles.assistantIntro}>
-              <img src={assistant} alt="" />
-              <p>{t('askPrompt')}</p>
-            </div>
-            <Link className={styles.prompt} to="/ask-ai">
-              {t('askAI')} <img src={send} alt="" />
-            </Link>
-          </Panel>
+          <DashboardAssistant className={styles.assistant} />
         </div>
       )}
       <Modal
@@ -860,17 +847,7 @@ function LiveOverview({ data }: { data: import('./api').LiveDashboard }) {
                 : t('noEntries')}
           </p>
         </Panel>
-        <Panel title={t('askAI')} className={styles.assistant}>
-          <img className={styles.washStart} src={assistantWashStart} alt="" />
-          <img className={styles.washEnd} src={assistantWashEnd} alt="" />
-          <div className={styles.assistantIntro}>
-            <img src={assistant} alt="" />
-            <p>{t('askPrompt')}</p>
-          </div>
-          <Link className={styles.prompt} to="/ask-ai">
-            {t('askAI')} <img src={send} alt="" />
-          </Link>
-        </Panel>
+        <DashboardAssistant className={styles.assistant} />
         {data.recent_activity !== undefined && (
           <Panel
             title={t('recentActivity')}

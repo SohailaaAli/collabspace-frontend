@@ -5,6 +5,7 @@ import { avatarSource } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/session-context';
 import { usePermission } from '@/features/authorization/usePermission';
 import { useNotifications } from '@/features/notifications/api';
+import { AssistantDraftProvider } from '@/features/assistant/draft';
 import { Button, Modal } from '@/shared/ui';
 import { lazy, Suspense } from 'react';
 import { navigationLabels } from './Navbar';
@@ -102,7 +103,9 @@ export function AuthenticatedLayout() {
         onAccount: () => open('account'),
       }}
     >
-      <Outlet />
+      <AssistantDraftProvider key={userId}>
+        <Outlet />
+      </AssistantDraftProvider>
       <Modal
         open={!!panel}
         compact={panel === 'search' || panel === 'notifications'}

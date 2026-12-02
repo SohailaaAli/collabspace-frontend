@@ -7,12 +7,18 @@ import { useProjectOptions } from './api';
 export function ProjectPicker({
   required = false,
   onSelect,
+  initialSearch = '',
+  initialSelection,
+  onSearch,
 }: {
   required?: boolean;
   onSelect?: (id: number | undefined) => void;
+  initialSearch?: string;
+  initialSelection?: number;
+  onSearch?: (value: string) => void;
 }) {
   const { t, locale } = useLocale();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const query = useProjectOptions(search.trim());
   const rows = query.isError ? [] : (query.data ?? []);
   const date = new Intl.DateTimeFormat(locale, {
@@ -28,8 +34,12 @@ export function ProjectPicker({
         required={required}
         placeholder={t(required ? 'selectProject' : 'allProjects')}
         search={search}
-        onSearch={setSearch}
+        onSearch={(value) => {
+          setSearch(value);
+          onSearch?.(value);
+        }}
         onSelect={onSelect}
+        initialSelection={initialSelection}
         options={rows.map((row) => ({
           id: row.id,
           name: row.name,

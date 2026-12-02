@@ -167,7 +167,7 @@
   block-size: 285px;
 }
 .bottom,
-.assistant {
+.assistant[data-embedded] {
   block-size: 414px;
 }
 .panelBody {
@@ -358,56 +358,6 @@
   font-size: 10px;
   font-weight: 700;
 }
-.assistant .panel {
-  overflow: hidden;
-  isolation: isolate;
-}
-.assistantIntro {
-  margin: auto;
-  text-align: center;
-}
-.assistantIntro p {
-  margin-block: 8px 0;
-}
-.assistantIntro img {
-  inline-size: 48px;
-  block-size: 48px;
-  object-fit: contain;
-}
-.washStart,
-.washEnd {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset-block-start: -24px;
-}
-.washStart {
-  inset-inline-start: 60px;
-}
-.washEnd {
-  inset-inline-start: 170px;
-}
-.prompt {
-  min-block-size: 136px;
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 16px;
-  border: 0;
-  border-radius: var(--radius-panel);
-  text-align: start;
-  font-size: var(--font-size-small-caption);
-  background: var(--color-background);
-  color: var(--color-text);
-  cursor: pointer;
-  text-decoration: none;
-  flex: none;
-  margin-block-start: auto;
-}
-.prompt img {
-  align-self: end;
-}
 .feedback {
   margin-block-end: 24px;
 }
@@ -445,11 +395,8 @@
     min-block-size: 4rem;
     max-block-size: 18rem;
   }
-  .assistant {
+  .assistant[data-embedded] {
     block-size: 320px;
-  }
-  .prompt {
-    min-block-size: 112px;
   }
   .overview .heading {
     align-items: start;

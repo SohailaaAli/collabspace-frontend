@@ -47,6 +47,8 @@ export const translations = {
     aiPlaceholder: 'Ask me anything about…',
     aiProjectScope: 'Project scope',
     aiSubmit: 'Submit',
+    aiExpand: 'Expand assistant',
+    aiCollapse: 'Return to dashboard',
     aiWorkspaceSuggestion: 'Summarize workspace progress',
     aiDeadlineSuggestion: 'Which deadlines are approaching?',
     aiSendUnavailable:
@@ -387,6 +389,8 @@ export const translations = {
     aiPlaceholder: 'اسألني عن أي شيء…',
     aiProjectScope: 'نطاق المشروع',
     aiSubmit: 'إرسال',
+    aiExpand: 'توسيع المساعد',
+    aiCollapse: 'العودة إلى لوحة المعلومات',
     aiWorkspaceSuggestion: 'لخّص تقدم مساحة العمل',
     aiDeadlineSuggestion: 'ما المواعيد النهائية القريبة؟',
     aiSendUnavailable: 'إرسال الأسئلة غير متاح حاليًا. يمكنك تجهيز مسودة.',
@@ -719,6 +723,8 @@ export const translations = {
     aiPlaceholder: 'Posez-moi une question sur…',
     aiProjectScope: 'Périmètre du projet',
     aiSubmit: 'Envoyer',
+    aiExpand: 'Agrandir l’assistant',
+    aiCollapse: 'Revenir au tableau de bord',
     aiWorkspaceSuggestion: 'Résumer l’avancement de l’espace de travail',
     aiDeadlineSuggestion: 'Quelles échéances approchent ?',
     aiSendUnavailable:
