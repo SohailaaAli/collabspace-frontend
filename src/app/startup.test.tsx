@@ -1,10 +1,32 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { startApplication } from './bootstrap';
 import { startupModuleTimeoutMs } from './startup-deadline';
 
-vi.mock('@/pages/DashboardPage', () => new Promise(() => {}));
+const dashboardImport = vi.hoisted(() => {
+  const module = { DashboardPage: () => null };
+  let finish = () => {};
+  const promise = new Promise<typeof module>((resolve) => {
+    finish = () => resolve(module);
+  });
+  return { promise, finish };
+});
+
+vi.mock('@/pages/DashboardPage', () => dashboardImport.promise);
+
+afterAll(async () => {
+  dashboardImport.finish();
+  await dashboardImport.promise;
+});
 
 afterEach(() => {
   cleanup();
