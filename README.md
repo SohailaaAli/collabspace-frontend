@@ -31,6 +31,10 @@ Open the preview address shown by Vite. Refresh a deep URL such as `/projects` o
 
 The build publishes `dist/`. The included redirect rule serves the SPA for client routes while keeping static files available. For another static host, configure the equivalent fallback to `index.html`. Ensure the API owner allows the deployed HTTPS origin through CORS.
 
+### Vercel
+
+Use the Vite preset with Node 24. The included `vercel.json` sets the build output, SPA rewrite and security headers. Set `VITE_API_BASE_URL` to the approved HTTPS API origin in both Preview and Production. The variable is bundled into the browser and carries no credentials. The API owner must allow the exact frontend origin, the required methods and the `Authorization` request header in CORS before verifying authenticated routes. [Vercel’s Vite SPA guide](https://vercel.com/docs/frameworks/frontend/vite)
+
 Run the following only after deployment is authorized, using an existing Netlify site. Replace the site ID and set the approved API origin before building.
 
 ```powershell
@@ -53,7 +57,7 @@ npx netlify-cli deploy --dir=dist --site YOUR_NETLIFY_SITE_ID --prod
 
 ## Known limitations
 
-- Ask AI remains draft-only while `query` versus `prompt` and the answer envelope are unresolved. Reports read the documented endpoints but populated metrics and charts need verified response fields.
+- Ask AI remains draft-only while `query` versus `prompt` and the answer envelope are unresolved. Personal Reports are available to signed-in users. The Project Manager aggregate reports use the supplied response captures. Administrator and Team Member aggregate authorization, plus the individual member report body, still need evidence.
 - Populated project team responses and post-mutation readbacks require authorized fixtures. Some profile and notification collections, per-notification actions, password change and Google OAuth remain limited by missing or conflicting backend evidence.
 - Live role-specific behavior, deployment-origin CORS and competition AI-use/disclosure rules require release-owner confirmation.
 

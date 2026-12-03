@@ -1,5 +1,7 @@
 ﻿# Local API exports and environment files
 .local/
+/.postman/
+/postman/
 .env
 .env.*
 *.env
