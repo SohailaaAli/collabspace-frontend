@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
+import { canAccess } from '@/features/authorization/policy';
 import { usePermission } from '@/features/authorization/usePermission';
 import { apiClient } from '@/shared/api/client';
 import { AxiosError } from 'axios';
@@ -25,8 +26,16 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-function openReports(path: string, allowed: boolean) {
-  vi.mocked(usePermission).mockReturnValue(allowed);
+function openReports(
+  path: string,
+  allowed: boolean,
+  roles = ['Project Manager'],
+) {
+  vi.mocked(usePermission).mockImplementation((permission) =>
+    permission === 'viewMemberProductivity'
+      ? allowed
+      : canAccess(permission, roles),
+  );
   render(
     <QueryClientProvider client={createTestQueryClient()}>
       <MemoryRouter initialEntries={[path]}>
@@ -319,3 +328,23 @@ it('renders the verified aggregate reports independently with server rates and z
     screen.queryByText('Report data is currently unavailable.'),
   ).toBeNull();
 });
+
+it.each([
+  ['Administrator'],
+  ['Team Member', 'Intern'],
+  ['Team Member', 'Team Lead'],
+])(
+  'keeps personal reports and suppresses unverified aggregate reads for %s',
+  async (...roles) => {
+    const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ status: 204 });
+    openReports('/reports', false, roles);
+    expect(await screen.findByText('No entries to display.')).toBeVisible();
+    expect(get).toHaveBeenCalledExactlyOnceWith(
+      '/api/v1/reports/users',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(
+      screen.queryByRole('heading', { name: 'Projects Completion Rate' }),
+    ).toBeNull();
+  },
+);

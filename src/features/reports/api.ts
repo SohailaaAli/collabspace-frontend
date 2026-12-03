@@ -7,7 +7,7 @@ type ReportScope =
   | { kind: 'projects' | 'tasks' | 'teams' | 'personal' }
   | { kind: 'member'; id: number };
 
-export function useReport(scope: ReportScope) {
+export function useReport(scope: ReportScope, enabled = true) {
   const path =
     scope.kind === 'member'
       ? 'users/' + scope.id
@@ -15,6 +15,7 @@ export function useReport(scope: ReportScope) {
         ? 'users'
         : scope.kind;
   return useQuery({
+    enabled,
     queryKey: ['reports', path],
     retry: false,
     // Offline browsers should reach the same recoverable error as a failed request.

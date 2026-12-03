@@ -407,10 +407,6 @@
   }
 }
 
-.adminAction {
-  margin-block: 24px 0;
-}
-
 .liveActivity {
   grid-column: 1 / -1;
   block-size: 20rem;

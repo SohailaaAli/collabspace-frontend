@@ -68,9 +68,10 @@ export function Reports() {
 
 function WorkspaceReports() {
   const { t } = useLocale();
-  const tasks = useReport({ kind: 'tasks' });
-  const projects = useReport({ kind: 'projects' });
-  const teams = useReport({ kind: 'teams' });
+  const aggregate = usePermission('viewAggregateReports');
+  const tasks = useReport({ kind: 'tasks' }, aggregate);
+  const projects = useReport({ kind: 'projects' }, aggregate);
+  const teams = useReport({ kind: 'teams' }, aggregate);
   const personal = useReport({ kind: 'personal' });
   const queries = { tasks, projects, teams };
   const showAggregate = (query: ReturnType<typeof useReport>) =>
@@ -91,44 +92,39 @@ function WorkspaceReports() {
           chart
         />
       )}
-      <div className={styles.metrics}>
-        {metrics.map(([kind, label]) => {
-          const query = queries[kind];
-          const data = query.data;
-          return !query.isError &&
-            typeof data === 'object' &&
-            data.kind !== 'personal' ? (
-            <AggregateReport key={kind} data={data} />
-          ) : (
-            <ReportCard key={kind} title={label} query={feedback(query)} />
-          );
-        })}
-      </div>
-      <div className={styles.charts}>
-        {!showAggregate(tasks) && (
-          <ReportCard
-            title="reportTaskDeadline"
-            query={feedback(tasks)}
-            chart
-          />
-        )}
-        {!showAggregate(projects) && (
-          <ReportCard
-            title="reportProjectProgress"
-            query={feedback(projects)}
-            chart
-          />
-        )}
-        <Card className={styles.chart}>
-          <h2>{t('reportDetailed')}</h2>
-          <div className={styles.status}>
-            <StateMessage
-              kind="empty"
-              title={t('reportSubmissionUnavailable')}
+      {aggregate && (
+        <div className={styles.metrics}>
+          {metrics.map(([kind, label]) => {
+            const query = queries[kind];
+            const data = query.data;
+            return !query.isError &&
+              typeof data === 'object' &&
+              data.kind !== 'personal' ? (
+              <AggregateReport key={kind} data={data} />
+            ) : (
+              <ReportCard key={kind} title={label} query={feedback(query)} />
+            );
+          })}
+        </div>
+      )}
+      {aggregate && (
+        <div className={styles.charts}>
+          {!showAggregate(tasks) && (
+            <ReportCard
+              title="reportTaskDeadline"
+              query={feedback(tasks)}
+              chart
             />
-          </div>
-        </Card>
-      </div>
+          )}
+          {!showAggregate(projects) && (
+            <ReportCard
+              title="reportProjectProgress"
+              query={feedback(projects)}
+              chart
+            />
+          )}
+        </div>
+      )}
     </section>
   );
 }
