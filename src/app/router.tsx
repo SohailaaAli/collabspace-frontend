@@ -1,4 +1,3 @@
-import { createBrowserRouter } from 'react-router';
 import type { RouteObject } from 'react-router';
 import { useLocale } from '@/shared/locale';
 import { GuestOnly, RequireSession } from '@/features/auth/RouteGuards';
@@ -187,5 +186,3 @@ export const routes: RouteObject[] = [
   },
   { path: '*', element: <RouteState missing /> },
 ];
-
-export const router = createBrowserRouter(routes);

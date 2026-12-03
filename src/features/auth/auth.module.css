@@ -88,3 +88,26 @@
   inline-size: 202.248px;
   block-size: 1px;
 }
+.sessionPage {
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: 24px 16px;
+  background: var(--color-background);
+}
+
+.sessionPage > div {
+  inline-size: min(100%, 32rem);
+  padding: clamp(20px, 5vw, 40px);
+  border: 1px solid var(--color-card-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-white);
+  text-align: center;
+}
+
+.sessionActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

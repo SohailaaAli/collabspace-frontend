@@ -330,6 +330,17 @@ it('retains the remembered token while an offline restore is retryable', async (
   );
 });
 
+it('lets a user abandon a failed restore and reach sign-in without a saved token', async () => {
+  localStorage.setItem(sessionStorageKey, syntheticToken);
+  useAdapter(() => undefined);
+  renderRoutes();
+  await screen.findByRole('alert');
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
+  expect(await screen.findByLabelText('Email')).toBeVisible();
+  expect(localStorage.getItem(sessionStorageKey)).toBeNull();
+  expect(screen.queryByText('Private workspace')).toBeNull();
+});
+
 it('times out an unanswered identity request and restores the saved session on retry', async () => {
   localStorage.setItem(sessionStorageKey, syntheticToken);
   const previousEnv = apiClient.defaults.env;

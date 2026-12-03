@@ -199,3 +199,17 @@ The new Projects, Tasks and Teams captures now render through endpoint-specific 
 ## Final release candidate
 
 BUG-001 remains open. A release fixture or automated test does not establish the cause of the reported live hard-refresh failure. See the [release report](FINAL_RELEASE_REPORT.md) for outstanding role and deployment evidence.
+
+### BUG-001 development-server recurrence
+
+The local Windows workspace reproduced a stall with `npm run dev`. Before React mounted, Edge had outstanding `/@vite/client` and `/src/app/bootstrap.ts` requests for more than 28 seconds, with no application exception and no `auth/me` request. A second cold run using the original Vite settings also timed out serving the HTML while Vite logged dependency scanning. This identifies the local stall as upstream of session initialization. One subsequent attempt with overlapping Vite instances also failed to remove the dependency cache with `ENOTEMPTY`. That attempt does not establish what locked the cache in the original report.
+
+Vite now watches application files without watching the ignored `.local` QA tree, and dependency discovery is scoped to `index.html`. A run with only the entry scope change still took about 293 seconds to bundle dependencies. After excluding the QA tree from the watcher, the optimizer completed its bundling phase in about five seconds and the browser reached Sign In. These timings came from separate local runs with different host load. The isolated OS-level cause of the delay is unconfirmed.
+
+Session restoration still uses the existing ten-second identity-request deadline and has no automatic retry loop. A failed restore presents a centered, localized recovery card. Retry keeps the saved token for verification, while signing in again clears the saved token and reaches the guest sign-in page. StrictMode and route authorization remain enabled.
+
+The cold-route regression test initializes a memory router from the production route definitions under the fake clock. Route definitions no longer start a browser router as a side effect of import. The app creates the browser router when its entry module loads.
+
+Edge reached Sign In from an Incognito guest session on development and preview. With isolated request interception on the real servers, a valid saved identity mounted the protected shell, a 401 cleared it and redirected to Sign In, and a network failure showed recovery. Both servers reached recovery on an unanswered identity request after a hard refresh in about 11 seconds once the server was warm. The checks covered EN, AR and FR, and included normal and cache-bypassing refreshes. Authenticated checks used synthetic credentials and did not validate a live account or Dashboard data.
+
+**Open for the reported recurrence.** Confirm with a sanitized hard-refresh trace from the affected browser and an explicitly authorized live session. Capture timings and statuses for the document, Vite or production modules, `auth/me` and the first workspace query. Exclude cookies, Authorization headers, user data and tokens.

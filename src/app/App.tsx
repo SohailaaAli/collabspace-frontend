@@ -1,10 +1,12 @@
 ﻿import { useEffect } from 'react';
 import { useLocale } from '@/shared/locale';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from 'react-router';
+import { createBrowserRouter, RouterProvider } from 'react-router';
 import { SessionProvider } from '@/features/auth/SessionProvider';
 import { queryClient } from './query-client';
-import { router } from './router';
+import { routes } from './router';
+
+const router = createBrowserRouter(routes);
 
 export function App() {
   const { locale } = useLocale();

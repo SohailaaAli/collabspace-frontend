@@ -7,6 +7,13 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  optimizeDeps: {
+    entries: ['index.html'],
+  },
+  server: {
+    // Browser profiles, preview builds and QA snapshots are not app sources.
+    watch: { ignored: ['**/.local/**'] },
+  },
   build: {
     rolldownOptions: {
       output: {

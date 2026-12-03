@@ -2,12 +2,13 @@ import { useLocale } from '@/shared/locale';
 import { Navigate, Outlet } from 'react-router';
 import { Button, StateMessage } from '@/shared/ui';
 import { useSession } from './session-context';
+import styles from './auth.module.css';
 
 function SessionStatus() {
   const { t } = useLocale();
   const { status, retry, signOut } = useSession();
   return (
-    <main>
+    <main className={styles.sessionPage}>
       {status === 'checking' ? (
         <StateMessage kind="loading" title={t('checking')} />
       ) : (
@@ -16,8 +17,8 @@ function SessionStatus() {
           title={t('verifyFailed')}
           description={t('checkConnection')}
           action={
-            <>
-              <Button onClick={retry}>{t('retry')}</Button>{' '}
+            <div className={styles.sessionActions}>
+              <Button onClick={retry}>{t('retry')}</Button>
               <Button
                 variant="outline"
                 onClick={() => {
@@ -26,7 +27,7 @@ function SessionStatus() {
               >
                 {t('signAgain')}
               </Button>
-            </>
+            </div>
           }
         />
       )}
