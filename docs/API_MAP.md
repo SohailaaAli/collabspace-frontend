@@ -344,3 +344,9 @@ Project roster reads distinguish explicit empty success, unmapped successful pay
 ## Release evidence audit
 
 Rechecked the available Postman export and user-provided fixtures. The accepted session identity is required before unlocking private routes. Invalid 200 profile bodies no longer enable the workspace. Dashboard, project, team directory, file, chat and meetings decoders keep endpoint-specific shapes. Project roster attachment and task write persistence still need authorized read-after-write evidence. Notifications and Reports lack populated response examples. The Ask AI and password-change conflicts remain unresolved. See the previous phase entries for their exact field names.
+
+## Personal productivity capture
+
+The user confirmed that GET /api/v1/reports/users returned the sanitized productivity response. Its data contains user, tasks, meetings, files, productivity and a yearly chart grouped by month. The runtime parser uses endpoint-specific fields and retains server values, including zero counts, 100% rates and the score. When the underlying count is zero, the UI explains the rate alongside that count. The payload does not establish the response for GET /reports/users/:id or any aggregate report.
+
+Reports queries remain independently cancellable with bounded GETs. Confirm populated and empty responses and the authorized role boundaries for projects, tasks, teams and individual member reports before enabling their metrics. The [RBAC matrix](RBAC_MATRIX.md) records resource-level questions. No detailed report submission appears in Postman.

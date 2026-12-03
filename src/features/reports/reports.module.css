@@ -73,3 +73,27 @@
     min-block-size: auto;
   }
 }
+
+.productivity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 12px;
+}
+.productivity > div {
+  padding: 8px;
+  border-radius: var(--radius-field);
+  background: var(--color-background);
+}
+.productivity dd {
+  margin: 4px 0 0;
+  font-weight: var(--font-weight-medium);
+}
+.chart figure {
+  margin-inline: 0;
+  flex: none;
+  block-size: clamp(190px, 23vw, 280px);
+}
+.seriesFilter {
+  inline-size: min(100%, 16rem);
+  margin-block-start: 8px;
+}

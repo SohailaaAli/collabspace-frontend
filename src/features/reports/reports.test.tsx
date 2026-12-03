@@ -122,3 +122,82 @@ it('attempts the request when TanStack Query considers the browser offline', asy
   ).toBeVisible();
   expect(get).toHaveBeenCalledTimes(1);
 });
+
+const personalCapture = {
+  success: true,
+  data: {
+    user: { id: 121, name: 'Test User' },
+    tasks: {
+      total_assigned: 0,
+      completed: 0,
+      in_progress: 0,
+      pending: 0,
+      overdue: 0,
+      completion_rate: 0,
+      on_time_rate: 100,
+    },
+    meetings: { total_invited: 0, attended: 0, attendance_rate: 100 },
+    files: {
+      uploaded_count: 2,
+      total_size_bytes: 347176,
+      formatted_size: '339.04 KB',
+    },
+    productivity: { score: 50, performance_level: 'Good' },
+    chart: {
+      period: 'year',
+      year: 2026,
+      from: '2026-01-01',
+      to: '2026-12-31',
+      group_by: 'month',
+      data: Array.from({ length: 12 }, (_, index) => ({
+        label: 'Month ' + (index + 1),
+        month: 'Month',
+        month_number: index + 1,
+        year: 2026,
+        is_future: false,
+        created_tasks: 0,
+        completed_tasks: 0,
+      })),
+    },
+  },
+};
+
+it('renders verified personal productivity and its zero-valued monthly points', async () => {
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) =>
+    path === '/api/v1/reports/users'
+      ? { status: 200, data: personalCapture }
+      : { status: 204 },
+  );
+  openReports('/reports', false);
+  expect(
+    await screen.findByRole('heading', { name: 'Personal productivity' }),
+  ).toBeVisible();
+  expect(screen.getByText(/50 \/ 100/)).toBeVisible();
+  expect(screen.getAllByText('100%')).toHaveLength(2);
+  expect(
+    screen.getByText(
+      'The server can return a rate even when there are no tasks or meetings to measure.',
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('img', { name: /January 2026 0.*December 2026 0/ }),
+  ).toBeVisible();
+});
+
+it('keeps a verified report visible when its monthly series is empty', async () => {
+  const capture = structuredClone(personalCapture);
+  capture.data.chart.data = [];
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) =>
+    path === '/api/v1/reports/users'
+      ? { status: 200, data: capture }
+      : { status: 204 },
+  );
+  openReports('/reports', false);
+  const heading = await screen.findByRole('heading', {
+    name: 'Personal productivity',
+  });
+  const card = heading.parentElement!;
+  expect(within(card).getByText('No entries to display.')).toBeVisible();
+  expect(within(card).queryByRole('img')).toBeNull();
+  expect(within(card).getByText(/50 \/ 100/)).toBeVisible();
+});

@@ -1,4 +1,4 @@
-﻿# Phase 0 progress
+# Phase 0 progress
 
 Audit date Nov 24, 2026 (Africa/Cairo). Deadline Nov 27, 2026.
 
@@ -153,3 +153,24 @@ Added project roster-based task assignment and Administrator-scoped team member 
 Added the deployment manifest, SPA fallback and README. Hardened session validation, localized route and unavailable states, and removed adapter debug output. Existing contract-dependent features remain limited to verified requests and payloads. No production deployment, organizer disclosure submission, or live backend mutation was performed.
 
 The isolated browser release matrix loaded eight routes for Administrator/EN desktop, Project Manager/FR mobile and Team Member/AR mobile. Captures confirmed 72 px desktop Navbar height, localized direction, Administrator-only admin navigation, and no page-level horizontal overflow or browser errors. The test suite passed 84 tests across 15 files. Vite built 422 modules and copied the SPA rewrite into dist.
+
+## Final portfolio audit
+
+Mapped the confirmed personal productivity response and kept other report endpoints gated on their own evidence. Added the original portfolio logo to authenticated and guest layouts, route recovery and the browser tab. Reviewed the full Postman export and recorded current UI gates and evidence gaps in [RBAC_MATRIX.md](RBAC_MATRIX.md). No credentials from the collection were used.
+
+The bootstrap entry previously imported the full locale dictionaries before launching the app. It now shares only the fallback copy with the full dictionaries. The production entry chunk measured 49.32 kB before and 5.04 kB after (15.67 and 2.37 kB gzip). The lazy Reports chunk measured 2.62 and 6.39 kB (1.11 and 2.33 kB gzip), reflecting the added decoder and view.
+
+The guarded routes retain their lazy boundaries. Isolated Reports navigation showed one GET per workspace report endpoint. Search keeps its 300 ms debounce, abort signals and first-page scope. Dashboard has no poll interval. Report and Dashboard reads use their existing request deadlines. Chat and Notifications retain controlled polling, and sign-out and identity changes clear session query state. Profile avatar and file preview URLs are revoked on cleanup. Fonts and large assets were reviewed in the build output. The app still ships its existing font files. No cache lifetime, global retry, chart library or polling changes were justified by the measurements.
+
+The Reports preview passed ten locale and viewport cases, including all three roles through isolated fixtures and a 720 CSS px, 2× rasterization check for 200% reflow at a 1440 px reference width. The available Figma report panels were compared against the browser. Personal productivity is shown first so the verified content stays visible while aggregate panels lack data. The reflow check is a viewport simulation.
+
+### Lighthouse production preview
+
+Single cold mobile Lighthouse measurements in local headless Edge. These are lab snapshots.
+
+| Route   | Performance before / after | Accessibility before / after | LCP before / after | Transfer before / after |
+| ------- | -------------------------- | ---------------------------- | ------------------ | ----------------------- |
+| Sign in | 76 / 68                    | 100 / 100                    | 5.59 s / 5.69 s    | 691,290 B / 691,937 B   |
+| Sign up | 74 / 66                    | 100 / 100                    | 5.64 s / 7.28 s    | 691,290 B / 691,937 B   |
+
+The smaller startup entry did not translate to a better page-level score in these runs. The two fonts account for about 466 kB of measured transfer. Retain the measured scores as a baseline for further profiling. Local Lighthouse JSON and visual evidence are under ignored storage at .local/final-audit/.

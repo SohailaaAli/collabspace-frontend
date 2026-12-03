@@ -7,6 +7,7 @@ import { Card, StateMessage } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import styles from './reports.module.css';
 import { useReport } from './api';
+import { ProductivityReport } from './ProductivityReport';
 
 const metrics = [
   ['tasks', 'reportTaskRate'],
@@ -73,18 +74,30 @@ function WorkspaceReports() {
   const queries = { tasks, projects, teams };
   return (
     <section aria-label={t('Reports')} className={styles.reports}>
-      <div className={styles.metrics}>
-        {metrics.map(([kind, label]) => (
-          <ReportCard key={kind} title={label} query={queries[kind]} />
-        ))}
-      </div>
-      <div className={styles.charts}>
-        <ReportCard title="reportTaskDeadline" query={tasks} chart />
-        <ReportCard title="reportProjectProgress" query={projects} chart />
+      {!personal.isError && typeof personal.data === 'object' ? (
+        <ProductivityReport report={personal.data} />
+      ) : (
         <ReportCard
           title="reportWorkerActivity"
           description="reportPersonalScope"
-          query={personal}
+          query={feedback(personal)}
+          chart
+        />
+      )}
+      <div className={styles.metrics}>
+        {metrics.map(([kind, label]) => (
+          <ReportCard
+            key={kind}
+            title={label}
+            query={feedback(queries[kind])}
+          />
+        ))}
+      </div>
+      <div className={styles.charts}>
+        <ReportCard title="reportTaskDeadline" query={feedback(tasks)} chart />
+        <ReportCard
+          title="reportProjectProgress"
+          query={feedback(projects)}
           chart
         />
         <Card className={styles.chart}>
@@ -102,5 +115,18 @@ function WorkspaceReports() {
 }
 function MemberReport({ id }: { id: number }) {
   const query = useReport({ kind: 'member', id });
-  return <ReportCard title="reportMemberProductivity" query={query} chart />;
+  return (
+    <ReportCard
+      title="reportMemberProductivity"
+      query={feedback(query)}
+      chart
+    />
+  );
+}
+
+function feedback(query: ReturnType<typeof useReport>) {
+  return {
+    ...query,
+    data: typeof query.data === 'string' ? query.data : undefined,
+  };
 }

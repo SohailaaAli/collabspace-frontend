@@ -182,3 +182,12 @@ The Dashboard accepted the upcoming_meetings collection but did not decode or re
 The localization audit checked all production TSX for static JSX copy and literal accessibility labels. The dictionary checks enforce matching nonempty EN, AR and FR keys. The audit found a hardcoded Dashboard task label and priority in the preview, raw profile account status, raw team role labels, a left-to-right project breadcrumb arrow and Navbar links keyed by translated labels. The team role display keys come from the saved Postman role catalog. Forms continue sending exact server values. Unknown backend labels, user-generated text, names and the product brand remain in their supplied form.
 
 Local Edge fixture navigation covered 23 routes across EN, AR and FR at 1440, 768 and 390 px, including all three Dashboard roles. The 207 route checks detected no horizontal document overflow or application console errors. Search and Notifications were also opened from the Dashboard. Screenshots and the route-level matrix are under ignored storage at `.local/localization-qa/`. These checks cover representative render states. They do not verify every modal, live mutation, native browser input UI or backend message variant.
+
+## Final Reports, brand and performance audit
+
+| Area             | Result                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Personal Reports | The supplied GET /reports/users response now renders backend productivity, completion, attendance, contributions and monthly activity. Zero underlying totals are shown alongside returned rates. |
+| Other Reports    | Aggregate and individual member panels keep independent errors and authorization states. Their endpoint-specific populated DTOs and role boundaries still need evidence.                          |
+| Brand            | The Figma references use a wordmark. The new geometric portfolio mark and compact SVG wordmark extend that identity using the existing brand blue.                                                |
+| BUG-001          | Open. Existing startup recovery tests cover bounded imports and stalled session/data requests. The reported live recurrence still needs a sanitized authorized hard-refresh trace.                |

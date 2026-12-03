@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiClient, startupRequestTimeoutMs } from '@/shared/api/client';
+import { decodePersonalProductivity } from './productivity';
 
 type ReportScope =
   | { kind: 'projects' | 'tasks' | 'teams' | 'personal' }
@@ -33,7 +34,9 @@ export function useReport(scope: ReportScope) {
         data.success === false
       )
         throw new Error('Report request rejected');
-      // Postman provides no populated or empty 200 response example for this endpoint.
+      if (scope.kind === 'personal')
+        return decodePersonalProductivity(data) ?? 'unmapped';
+      // The aggregate and individual responses still lack verified captures.
       return 'unmapped' as const;
     },
   });
