@@ -1,6 +1,6 @@
-import brandLogo from '@/assets/brand-logo.svg';
 import type { ReactNode } from 'react';
 import { LanguageSwitcher } from '@/shared/ui/LanguageSwitcher';
+import { Brand } from './Brand';
 import styles from './layouts.module.css';
 
 export function AuthLayout({
@@ -13,9 +13,7 @@ export function AuthLayout({
   return (
     <div className={styles.auth} data-auth-variant={variant}>
       <header className={styles.authHeader}>
-        <span className={styles.brand}>
-          <img src={brandLogo} alt="CollabSpace" width="150" height="32" />
-        </span>
+        <Brand />
         <LanguageSwitcher />
       </header>
       <main className={styles.authMain}>

@@ -1,11 +1,10 @@
-import brandMark from '@/assets/brand-mark.svg';
-import brandLogo from '@/assets/brand-logo.svg';
 import { useLocale } from '@/shared/locale';
 import { Link } from 'react-router';
 import notificationIcon from '@/assets/notification.svg';
 import searchIcon from '@/assets/search.svg';
 import { Avatar } from '@/shared/ui';
 import { LanguageSwitcher } from '@/shared/ui/LanguageSwitcher';
+import { Brand } from './Brand';
 import styles from './layouts.module.css';
 
 export const navigationLabels = [
@@ -53,12 +52,7 @@ export function Navbar({
     : undefined;
   return (
     <header className={styles.navbar} data-drawer={!!onNavigation || undefined}>
-      <Link className={styles.brand} to={brandTo}>
-        <picture>
-          <source media="(max-width: 420px)" srcSet={brandMark} />
-          <img src={brandLogo} alt="CollabSpace" width="150" height="32" />
-        </picture>
-      </Link>
+      <Brand to={brandTo} />
       <nav className={styles.navigation} aria-label={t('workspace')}>
         {items.map(({ label, to }) => (
           <Link

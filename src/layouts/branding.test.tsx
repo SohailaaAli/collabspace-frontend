@@ -14,10 +14,10 @@ it('provides an accessible brand name on guest and workspace navigation', () => 
       <div />
     </AuthLayout>,
   );
-  expect(screen.getByRole('img', { name: 'CollabSpace' })).toHaveAttribute(
-    'width',
-    '150',
-  );
+  const wordmark = screen.getByText('CollabSpace');
+  expect(wordmark).toHaveAttribute('dir', 'ltr');
+  expect(wordmark.previousElementSibling).toHaveAttribute('alt', '');
+  expect(wordmark.previousElementSibling).toHaveAttribute('width', '32');
   view.rerender(
     <MemoryRouter>
       <Navbar brandTo="/" items={[]} />
