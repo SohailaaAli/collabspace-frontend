@@ -1,5 +1,10 @@
 # CollabSpace frontend
 
+## Live Demo
+
+[View CollabSpace on Vercel](https://collabspace-eta.vercel.app)
+
+
 CollabSpace is a collaboration workspace for projects, teams, tasks, files, chat and meetings. The frontend uses React, strict TypeScript, Vite, React Router, TanStack Query, Axios, Zod and CSS Modules. The workspace supports English, Arabic and French, including Arabic RTL.
 
 ## Run locally
