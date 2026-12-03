@@ -1,5 +1,5 @@
 import { loadStartupModule } from './startup-deadline';
-import { translations } from '@/shared/translations';
+import { startupCopy } from '@/shared/startup-copy';
 import styles from './route-state.module.css';
 import '@/styles/global.css';
 
@@ -7,7 +7,7 @@ export async function startApplication(
   root: HTMLElement,
   load: () => Promise<{ mountApp: (target: HTMLElement) => void }>,
 ) {
-  let locale: keyof typeof translations = 'en';
+  let locale: keyof typeof startupCopy = 'en';
   try {
     const stored = window.localStorage.getItem('collabspace.locale');
     if (stored === 'ar' || stored === 'fr') locale = stored;
@@ -22,7 +22,7 @@ export async function startApplication(
     retry,
     routeFailureDescription,
     routeDashboard,
-  } = translations[locale];
+  } = startupCopy[locale];
   const section = document.createElement('main');
   section.className = styles.page;
   const card = document.createElement('section');
