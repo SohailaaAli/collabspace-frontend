@@ -174,3 +174,7 @@ Single cold mobile Lighthouse measurements in local headless Edge. These are lab
 | Sign up | 74 / 66                    | 100 / 100                    | 5.64 s / 7.28 s    | 691,290 B / 691,937 B   |
 
 The smaller startup entry did not translate to a better page-level score in these runs. The two fonts account for about 466 kB of measured transfer. Retain the measured scores as a baseline for further profiling. Local Lighthouse JSON and visual evidence are under ignored storage at .local/final-audit/.
+
+## Portfolio release candidate
+
+See the [final release report](FINAL_RELEASE_REPORT.md) for tested scope, local evidence and the release recommendation.

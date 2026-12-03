@@ -354,3 +354,7 @@ Reports queries remain independently cancellable with bounded GETs. Confirm popu
 ## Aggregate Reports response captures
 
 The supplied Reports browser capture shows HTTP 200 for Projects, Tasks, Teams and Personal Productivity as a Project Manager. The two Projects attachments describe the same shape. Projects now render the server average completion, per-project progress, duplicate-name IDs and monthly project/task counts. Tasks render completion and on-time rates, priority and status breakdowns, and monthly created/completed counts. Teams render the verified member, workload and completion fields, including zero counts and null descriptions. These captures do not establish other role boundaries or the response to the individual user route.
+
+## Final release Reports evidence
+
+The supplied Project Manager capture verifies successful aggregate Projects, Tasks and Teams requests and personal productivity at `GET /api/v1/reports/users`. Administrator and Team Member aggregate authorization remains unverified. The individual member endpoint still needs a populated response and scoped permission evidence. See the [role matrix](RBAC_MATRIX.md).

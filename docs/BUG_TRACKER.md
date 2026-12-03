@@ -195,3 +195,7 @@ Local Edge fixture navigation covered 23 routes across EN, AR and FR at 1440, 76
 ### Aggregate Reports capture follow-up
 
 The new Projects, Tasks and Teams captures now render through endpoint-specific decoders. Tasks show monthly counts and the aggregate on-time rate. The response does not include a monthly completion-time-versus-deadline series. Teams show backend workload share and completion values. Confirm Administrator and Team Member aggregate access independently. Individual productivity still needs its own identified endpoint capture.
+
+## Final release candidate
+
+BUG-001 remains open. A release fixture or automated test does not establish the cause of the reported live hard-refresh failure. See the [release report](FINAL_RELEASE_REPORT.md) for outstanding role and deployment evidence.
