@@ -68,6 +68,7 @@ it('keeps static JSX copy and accessibility labels in the dictionaries', () => {
           : '';
       if (
         /[a-z]{2,}/i.test(value) &&
+        value !== 'CollabSpace' &&
         value !== 'Collabspace' &&
         !Object.hasOwn(translations.en, value)
       )

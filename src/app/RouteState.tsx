@@ -6,7 +6,7 @@
 } from 'react-router';
 import { useLocale } from '@/shared/locale';
 import { useEffect, useRef } from 'react';
-import searchIcon from '@/assets/search.svg';
+import brandMark from '@/assets/brand-mark.svg';
 import styles from './route-state.module.css';
 
 export function RouteState({
@@ -25,7 +25,7 @@ export function RouteState({
     <main className={styles.page}>
       <section className={styles.card} aria-labelledby="route-state-title">
         <span className={styles.icon}>
-          <img src={searchIcon} alt="" />
+          <img src={brandMark} alt="" />
         </span>
         <h1 id="route-state-title" ref={heading} tabIndex={-1}>
           {t(missing ? 'routeNotFound' : 'routeLoadFailed')}

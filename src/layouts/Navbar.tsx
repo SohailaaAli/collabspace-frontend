@@ -1,3 +1,5 @@
+import brandMark from '@/assets/brand-mark.svg';
+import brandLogo from '@/assets/brand-logo.svg';
 import { useLocale } from '@/shared/locale';
 import { Link } from 'react-router';
 import notificationIcon from '@/assets/notification.svg';
@@ -52,7 +54,10 @@ export function Navbar({
   return (
     <header className={styles.navbar} data-drawer={!!onNavigation || undefined}>
       <Link className={styles.brand} to={brandTo}>
-        Collabspace
+        <picture>
+          <source media="(max-width: 420px)" srcSet={brandMark} />
+          <img src={brandLogo} alt="CollabSpace" width="150" height="32" />
+        </picture>
       </Link>
       <nav className={styles.navigation} aria-label={t('workspace')}>
         {items.map(({ label, to }) => (

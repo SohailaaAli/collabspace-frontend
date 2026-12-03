@@ -376,3 +376,16 @@
 .accountMenu :is(img, svg) {
   flex: none;
 }
+
+@media (max-width: 600px) {
+  .navbar[data-drawer] .brand img {
+    inline-size: 118px;
+    block-size: auto;
+  }
+}
+@media (max-width: 420px) {
+  .navbar[data-drawer] .brand img {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+}
