@@ -62,6 +62,10 @@ export const translations = {
     reportAttendance: 'Meeting attendance',
     reportFiles: 'File contributions',
     reportGood: 'Good',
+    reportAverageCompletion: 'Average project completion',
+    reportDelayed: 'Delayed projects',
+    reportWorkloadShare: 'Workload share',
+    reportOverdue: 'Overdue tasks',
     reportZeroBase:
       'The server can return a rate even when there are no tasks or meetings to measure.',
     aiTitle: 'Collabspace AI',
@@ -450,6 +454,10 @@ export const translations = {
     reportAttendance: 'حضور الاجتماعات',
     reportFiles: 'مساهمات الملفات',
     reportGood: 'جيد',
+    reportAverageCompletion: 'متوسط إكمال المشاريع',
+    reportDelayed: 'المشاريع المتأخرة',
+    reportWorkloadShare: 'حصة عبء العمل',
+    reportOverdue: 'المهام المتأخرة',
     reportZeroBase:
       'قد يعرض الخادم نسبة حتى إذا لم توجد مهام أو اجتماعات يمكن قياسها.',
     aiTitle: 'ذكاء Collabspace الاصطناعي',
@@ -830,6 +838,10 @@ export const translations = {
     reportAttendance: 'Participation aux réunions',
     reportFiles: 'Contributions de fichiers',
     reportGood: 'Bon',
+    reportAverageCompletion: 'Achèvement moyen des projets',
+    reportDelayed: 'Projets en retard',
+    reportWorkloadShare: 'Part de la charge de travail',
+    reportOverdue: 'Tâches en retard',
     reportZeroBase:
       'Le serveur peut renvoyer un taux même en l’absence de tâches ou de réunions à mesurer.',
     aiTitle: 'Collabspace IA',

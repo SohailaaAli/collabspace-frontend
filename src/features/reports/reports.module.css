@@ -97,3 +97,16 @@
   inline-size: min(100%, 16rem);
   margin-block-start: 8px;
 }
+
+.reportRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reportRows li {
+  padding-block: 12px;
+  border-block-start: 1px solid var(--color-field-line);
+}
+.metrics:has(.chart) {
+  grid-template-columns: 1fr;
+}

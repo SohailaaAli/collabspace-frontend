@@ -8,6 +8,7 @@ import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import styles from './reports.module.css';
 import { useReport } from './api';
 import { ProductivityReport } from './ProductivityReport';
+import { AggregateReport } from './AggregateReport';
 
 const metrics = [
   ['tasks', 'reportTaskRate'],
@@ -72,10 +73,16 @@ function WorkspaceReports() {
   const teams = useReport({ kind: 'teams' });
   const personal = useReport({ kind: 'personal' });
   const queries = { tasks, projects, teams };
+  const showAggregate = (query: ReturnType<typeof useReport>) =>
+    !query.isError &&
+    typeof query.data === 'object' &&
+    query.data.kind !== 'personal';
   return (
     <section aria-label={t('Reports')} className={styles.reports}>
-      {!personal.isError && typeof personal.data === 'object' ? (
-        <ProductivityReport report={personal.data} />
+      {!personal.isError &&
+      typeof personal.data === 'object' &&
+      personal.data.kind === 'personal' ? (
+        <ProductivityReport report={personal.data.report} />
       ) : (
         <ReportCard
           title="reportWorkerActivity"
@@ -85,21 +92,33 @@ function WorkspaceReports() {
         />
       )}
       <div className={styles.metrics}>
-        {metrics.map(([kind, label]) => (
-          <ReportCard
-            key={kind}
-            title={label}
-            query={feedback(queries[kind])}
-          />
-        ))}
+        {metrics.map(([kind, label]) => {
+          const query = queries[kind];
+          const data = query.data;
+          return !query.isError &&
+            typeof data === 'object' &&
+            data.kind !== 'personal' ? (
+            <AggregateReport key={kind} data={data} />
+          ) : (
+            <ReportCard key={kind} title={label} query={feedback(query)} />
+          );
+        })}
       </div>
       <div className={styles.charts}>
-        <ReportCard title="reportTaskDeadline" query={feedback(tasks)} chart />
-        <ReportCard
-          title="reportProjectProgress"
-          query={feedback(projects)}
-          chart
-        />
+        {!showAggregate(tasks) && (
+          <ReportCard
+            title="reportTaskDeadline"
+            query={feedback(tasks)}
+            chart
+          />
+        )}
+        {!showAggregate(projects) && (
+          <ReportCard
+            title="reportProjectProgress"
+            query={feedback(projects)}
+            chart
+          />
+        )}
         <Card className={styles.chart}>
           <h2>{t('reportDetailed')}</h2>
           <div className={styles.status}>

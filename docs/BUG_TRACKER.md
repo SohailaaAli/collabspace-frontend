@@ -191,3 +191,7 @@ Local Edge fixture navigation covered 23 routes across EN, AR and FR at 1440, 76
 | Other Reports    | Aggregate and individual member panels keep independent errors and authorization states. Their endpoint-specific populated DTOs and role boundaries still need evidence.                          |
 | Brand            | The Figma references use a wordmark. The new geometric portfolio mark and compact SVG wordmark extend that identity using the existing brand blue.                                                |
 | BUG-001          | Open. Existing startup recovery tests cover bounded imports and stalled session/data requests. The reported live recurrence still needs a sanitized authorized hard-refresh trace.                |
+
+### Aggregate Reports capture follow-up
+
+The new Projects, Tasks and Teams captures now render through endpoint-specific decoders. Tasks show monthly counts and the aggregate on-time rate. The response does not include a monthly completion-time-versus-deadline series. Teams show backend workload share and completion values. Confirm Administrator and Team Member aggregate access independently. Individual productivity still needs its own identified endpoint capture.

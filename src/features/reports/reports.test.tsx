@@ -201,3 +201,121 @@ it('keeps a verified report visible when its monthly series is empty', async () 
   expect(within(card).queryByRole('img')).toBeNull();
   expect(within(card).getByText(/50 \/ 100/)).toBeVisible();
 });
+
+it('renders the verified aggregate reports independently with server rates and zero counts', async () => {
+  const month = {
+    label: 'Dec 2026',
+    month: 'Dec',
+    month_number: 12,
+    year: 2026,
+    is_future: false,
+    completed_tasks: 1,
+  };
+  const period = {
+    period: 'year',
+    year: 2026,
+    from: '2026-01-01',
+    to: '2026-12-31',
+    group_by: 'month',
+  };
+  const project = {
+    id: 44,
+    name: 'Example project',
+    status: 'In Progress',
+    priority: 'Medium',
+    progress_percentage: 0,
+    start_date: '2026-11-23',
+    deadline: '2026-11-27',
+    is_delayed: true,
+    teams_count: 1,
+    tasks_count: 0,
+    completed_tasks_count: 0,
+  };
+  const captures = new Map<string, unknown>([
+    [
+      '/api/v1/reports/projects',
+      {
+        summary: {
+          total_projects: 2,
+          active_projects: 0,
+          delayed_projects: 2,
+          completed_projects: 0,
+          on_hold_projects: 0,
+          average_completion_rate: 16.7,
+        },
+        projects: [
+          project,
+          {
+            ...project,
+            id: 45,
+            progress_percentage: 33.33,
+            tasks_count: 3,
+            completed_tasks_count: 1,
+          },
+        ],
+        chart: { ...period, data: [{ ...month, projects: 0 }] },
+      },
+    ],
+    [
+      '/api/v1/reports/tasks',
+      {
+        summary: {
+          total_tasks: 3,
+          completed_tasks: 1,
+          in_progress_tasks: 1,
+          in_review_tasks: 0,
+          pending_tasks: 1,
+          overdue_tasks: 0,
+          completion_rate: 33.3,
+          on_time_completion_rate: 100,
+        },
+        by_priority: { Low: 0, Medium: 0, High: 2, Critical: 1 },
+        by_status: {
+          Pending: 1,
+          'In Progress': 1,
+          'In Review': 0,
+          Completed: 1,
+        },
+        chart: { ...period, data: [{ ...month, created_tasks: 3 }] },
+      },
+    ],
+    [
+      '/api/v1/reports/teams',
+      {
+        summary: { total_teams: 1, total_members: 4, total_assigned_tasks: 0 },
+        teams: [
+          {
+            team_id: 13,
+            team_name: 'Example team',
+            description: null,
+            members_count: 4,
+            active_projects_count: 0,
+            total_tasks: 0,
+            completed_tasks: 0,
+            pending_tasks: 0,
+            completion_rate: 0,
+            workload_share_percentage: 0,
+          },
+        ],
+        filter: { ...period, applied: false },
+      },
+    ],
+  ]);
+  vi.spyOn(apiClient, 'get').mockImplementation(async (path) =>
+    captures.has(path)
+      ? { status: 200, data: { success: true, data: captures.get(path) } }
+      : { status: 204 },
+  );
+  openReports('/reports', false);
+  expect(await screen.findByText('33.3%')).toBeVisible();
+  expect(await screen.findByText('16.7%')).toBeVisible();
+  expect(screen.getByText('#44')).toBeVisible();
+  expect(screen.getByText('#45')).toBeVisible();
+  expect(await screen.findByText('Example team')).toBeVisible();
+  expect(
+    screen.getByRole('img', { name: /Created tasks: December 2026 3/ }),
+  ).toBeVisible();
+  expect(
+    screen.queryByText('Report data is currently unavailable.'),
+  ).toBeNull();
+});

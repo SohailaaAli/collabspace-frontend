@@ -1,15 +1,26 @@
 import { z } from 'zod';
 
-const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
-const rate = z.number().min(0).max(100);
-const month = z.object({
+export const count = z
+  .number()
+  .int()
+  .nonnegative()
+  .max(Number.MAX_SAFE_INTEGER);
+export const rate = z.number().min(0).max(100);
+export const month = z.object({
   label: z.string(),
   month: z.string(),
   month_number: z.number().int().min(1).max(12),
   year: z.number().int().min(1).max(9999),
   is_future: z.boolean(),
-  created_tasks: count,
   completed_tasks: count,
+});
+export const taskMonth = month.extend({ created_tasks: count });
+export const monthlyPeriod = z.object({
+  period: z.literal('year'),
+  year: z.number().int().min(1).max(9999),
+  from: z.iso.date(),
+  to: z.iso.date(),
+  group_by: z.literal('month'),
 });
 
 const personal = z.object({
@@ -36,14 +47,7 @@ const personal = z.object({
       formatted_size: z.string(),
     }),
     productivity: z.object({ score: rate, performance_level: z.string() }),
-    chart: z.object({
-      period: z.literal('year'),
-      year: z.number().int().min(1).max(9999),
-      from: z.iso.date(),
-      to: z.iso.date(),
-      group_by: z.literal('month'),
-      data: z.array(month),
-    }),
+    chart: monthlyPeriod.extend({ data: z.array(taskMonth) }),
   }),
 });
 

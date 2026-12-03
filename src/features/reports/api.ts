@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiClient, startupRequestTimeoutMs } from '@/shared/api/client';
 import { decodePersonalProductivity } from './productivity';
+import { decodeAggregateReport } from './aggregate';
 
 type ReportScope =
   | { kind: 'projects' | 'tasks' | 'teams' | 'personal' }
@@ -34,10 +35,15 @@ export function useReport(scope: ReportScope) {
         data.success === false
       )
         throw new Error('Report request rejected');
-      if (scope.kind === 'personal')
-        return decodePersonalProductivity(data) ?? 'unmapped';
-      // The aggregate and individual responses still lack verified captures.
-      return 'unmapped' as const;
+      if (scope.kind === 'personal') {
+        const report = decodePersonalProductivity(data);
+        return report
+          ? { kind: 'personal' as const, report }
+          : ('unmapped' as const);
+      }
+      return scope.kind === 'member'
+        ? ('unmapped' as const)
+        : (decodeAggregateReport(scope.kind, data) ?? 'unmapped');
     },
   });
 }
