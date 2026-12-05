@@ -16,6 +16,13 @@
 .header h1 {
   margin: 0;
   font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-semibold);
+}
+.workspace > .header > button::after {
+  content: '';
+  inline-size: 16px;
+  block-size: 16px;
+  background: url('@/assets/add.svg') center no-repeat;
 }
 .filters {
   align-items: end;
@@ -231,9 +238,28 @@
   display: none;
 }
 .filterDisclosure summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
-  color: var(--color-field-muted);
-  width: fit-content;
+  padding: 6px 12px;
+  border: 1px solid var(--color-control-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  background: var(--color-white);
+  font-size: var(--font-size-body-small);
+}
+.filterDisclosure summary::-webkit-details-marker {
+  display: none;
+}
+.filterDisclosure summary::after {
+  content: '';
+  inline-size: 14px;
+  block-size: 14px;
+  background: url('@/assets/chevron.svg') center / contain no-repeat;
+}
+.filterDisclosure[open] summary::after {
+  rotate: 180deg;
 }
 .filterDisclosure[open] summary {
   margin-block-end: 12px;

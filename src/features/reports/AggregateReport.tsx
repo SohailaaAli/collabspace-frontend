@@ -45,10 +45,21 @@ export function AggregateReport({ data }: { data: Aggregate }) {
                   <bdi>{team.team_name}</bdi>
                 </strong>
                 {team.description && <p dir="auto">{team.description}</p>}
+                <div className={styles.teamRate}>
+                  <label>
+                    {t('reportTaskRate')}
+                    <strong>{percent(team.completion_rate / 100)}</strong>
+                    <meter min={0} max={100} value={team.completion_rate} />
+                  </label>
+                  <div className={styles.rateScale} aria-hidden="true">
+                    {[0, 25, 50, 75, 100].map((tick) => (
+                      <span key={tick}>{percent(tick / 100)}</span>
+                    ))}
+                  </div>
+                </div>
                 {metrics([
                   [t('meetingParticipants'), number(team.members_count)],
                   [t('activeProjects'), number(team.active_projects_count)],
-                  [t('reportTaskRate'), percent(team.completion_rate / 100)],
                   [
                     t('reportWorkloadShare'),
                     percent(team.workload_share_percentage / 100),

@@ -69,10 +69,11 @@ export function Navbar({
           <button
             type="button"
             className={styles.navigationToggle}
+            aria-label={t('menu')}
             aria-haspopup="dialog"
             onClick={onNavigation}
           >
-            {t('menu')}
+            <span aria-hidden="true" />
           </button>
         )}
         {onSearch && (
@@ -107,7 +108,9 @@ export function Navbar({
             )}
           </button>
         )}
-        <LanguageSwitcher />
+        <div className={styles.navLanguage}>
+          <LanguageSwitcher />
+        </div>
         {onAccount && (
           <button
             type="button"

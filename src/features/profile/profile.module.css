@@ -49,6 +49,21 @@
   display: block;
   font-size: var(--font-size-h4);
 }
+.metricIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: clamp(36px, 5vw, 72px);
+  block-size: clamp(36px, 5vw, 72px);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-50);
+}
+.metricIcon[data-hours] {
+  background: var(--color-task-review);
+}
+.metricIcon img {
+  display: block;
+}
 .tabs {
   display: flex;
   flex-wrap: wrap;

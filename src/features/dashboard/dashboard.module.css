@@ -61,6 +61,7 @@
   font-size: var(--font-size-h4);
   font-weight: 600;
   line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 .change {
   display: inline-flex;

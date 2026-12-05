@@ -279,6 +279,15 @@
   color: var(--color-text);
   font-size: var(--font-size-small-caption);
 }
+.navigationToggle span {
+  display: block;
+  inline-size: 14px;
+  block-size: 10px;
+  margin-inline: auto;
+  border-block: 2px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px
+    no-repeat;
+}
 .profileButton {
   display: flex;
   align-items: center;
@@ -398,5 +407,33 @@
   .navbar[data-drawer] .brand {
     column-gap: 4px;
     font-size: var(--font-size-body-small);
+  }
+  .navbar[data-drawer] .actions > button {
+    min-inline-size: 32px;
+  }
+  .navbar[data-drawer] .navLanguage summary {
+    min-inline-size: 36px;
+    padding-inline: 6px;
+    justify-content: center;
+  }
+  .navLanguage summary span {
+    display: none;
+  }
+  .navLanguage summary::after {
+    content: attr(data-language-code);
+    text-transform: uppercase;
+  }
+}
+@media (max-width: 350px) {
+  .navbar[data-drawer] {
+    padding-inline: 6px;
+    column-gap: 4px;
+  }
+  .navbar[data-drawer] .brand {
+    column-gap: 3px;
+    font-size: var(--font-size-small-caption);
+  }
+  .navbar[data-drawer] .navLanguage summary img {
+    display: none;
   }
 }

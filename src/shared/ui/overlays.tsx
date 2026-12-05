@@ -189,6 +189,7 @@ export function Dropdown({
     >
       <summary
         ref={setSummary}
+        data-language-code={variant === 'language' ? selected?.lang : undefined}
         aria-label={selected ? label + ': ' + selected.label : label}
         aria-expanded={open}
         aria-controls={menuId}

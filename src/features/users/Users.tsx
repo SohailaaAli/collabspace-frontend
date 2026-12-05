@@ -4,7 +4,7 @@ import { systemRoles } from '@/features/authorization/policy';
 import { useSession } from '@/features/auth/session-context';
 import { forbidden, resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
-import { Badge, Button, Card, Input, Modal, Select } from '@/shared/ui';
+import { Avatar, Badge, Button, Card, Input, Modal, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
 import {
@@ -218,9 +218,9 @@ export function Users() {
           tabIndex={0}
           aria-label={t('userManagement')}
         >
-          <table>
+          <table role="table">
             <thead>
-              <tr>
+              <tr role="row">
                 {(
                   [
                     'name',
@@ -228,9 +228,10 @@ export function Users() {
                     'systemRole',
                     'status',
                     'userJobTitle',
+                    'reportMemberProductivity',
                   ] as const
                 ).map((key) => (
-                  <th key={key} scope="col">
+                  <th key={key} scope="col" role="columnheader">
                     {t(key)}
                   </th>
                 ))}
@@ -238,30 +239,38 @@ export function Users() {
             </thead>
             <tbody>
               {data.users.map((user) => (
-                <tr key={user.id}>
-                  <th scope="row">
+                <tr key={user.id} role="row">
+                  <th scope="row" role="rowheader">
                     <button
                       className={styles.name}
                       type="button"
                       onClick={() => setSelected(user.id)}
                     >
+                      <Avatar name={user.name} decorative />
                       <bdi>{user.name}</bdi>
                     </button>
                   </th>
-                  <td>
+                  <td role="cell" data-label={t('email')}>
                     <bdi dir="ltr">{user.email}</bdi>
                   </td>
-                  <td>{t(user.role ?? 'unspecified')}</td>
-                  <td>
+                  <td role="cell" data-label={t('systemRole')}>
+                    {t(user.role ?? 'unspecified')}
+                  </td>
+                  <td role="cell" data-label={t('status')}>
                     <Badge
                       tone={user.status === 'active' ? 'success' : 'neutral'}
                     >
                       {t(user.status ?? 'unspecified')}
                     </Badge>
                   </td>
-                  <td>
-                    <bdi>{user.jobTitle || t('unspecified')}</bdi>{' '}
-                    <Link to={'/reports?member=' + user.id}>
+                  <td role="cell" data-label={t('userJobTitle')}>
+                    <bdi>{user.jobTitle || t('unspecified')}</bdi>
+                  </td>
+                  <td role="cell" className={styles.reportCell}>
+                    <Link
+                      className={styles.reportLink}
+                      to={'/reports?member=' + user.id}
+                    >
                       {t('reportMemberProductivity')}
                     </Link>
                   </td>

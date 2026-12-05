@@ -1,13 +1,20 @@
 import projectIcon from '@/assets/dashboard/project-violet.svg';
+import projectFileIcon from '@/assets/project-file.svg';
 import searchIcon from '@/assets/search.svg';
 import { Link, useSearchParams, useNavigate } from 'react-router';
 import { usePermission } from '@/features/authorization/usePermission';
 import { resourceId } from '@/shared/api/resource';
 import { useLocale } from '@/shared/locale';
-import { Badge, Button, Card, Input, Select } from '@/shared/ui';
+import { Avatar, Button, Card, Input, Select } from '@/shared/ui';
 import { ResourceFeedback } from '@/shared/ui/ResourceFeedback';
 import { ResourceMutation } from '@/shared/ui/ResourceMutation';
-import { createProject, priorities, statuses, useProjects } from './api';
+import {
+  createProject,
+  priorities,
+  projectTeamIdentity,
+  statuses,
+  useProjects,
+} from './api';
 import type { ProjectRow } from './api';
 import styles from './projects.module.css';
 
@@ -37,8 +44,8 @@ export function Projects() {
   }
 
   return (
-    <section className={styles.stack}>
-      <header className={styles.heading}>
+    <section className={`${styles.stack} ${styles.listPage}`}>
+      <header className={`${styles.heading} ${styles.listHeading}`}>
         <h1>{t('allProjects')}</h1>
         {allowed && (
           <ResourceMutation
@@ -227,12 +234,12 @@ function ProjectTableRow({ project }: { project: ProjectRow }) {
   });
   const status = statuses.find((value) => value === project.status);
   const priority = priorities.find((value) => value === project.priority);
-  const tone = {
-    Low: 'neutral',
-    Medium: 'warning',
-    High: 'danger',
-    Critical: 'danger',
-  } as const;
+  const teams = project.teams.flatMap((entry) => {
+    const team = projectTeamIdentity.safeParse(entry);
+    return team.success ? [team.data] : [];
+  });
+  const visibleTeams = teams.slice(0, 4);
+  const remainingTeams = project.teams.length - visibleTeams.length;
 
   function displayDate(value?: string | null) {
     return value ? (
@@ -259,24 +266,53 @@ function ProjectTableRow({ project }: { project: ProjectRow }) {
     >
       <th scope="row">
         <Link to={path} className={styles.projectLink}>
-          <img src={projectIcon} alt="" />
+          <span className={styles.projectMark}>
+            <img src={projectIcon} alt="" />
+          </span>
           <bdi>{project.name}</bdi>
         </Link>
       </th>
       <td>{displayDate(project.start_date)}</td>
       <td>{displayDate(project.deadline)}</td>
       <td>
-        <Badge tone={status === 'Completed' ? 'success' : 'neutral'}>
-          {status ? t(status) : project.status || t('unspecified')}
-        </Badge>
+        <span className={styles.statusText} data-status={project.status}>
+          {project.status === 'Pending'
+            ? t('Pending')
+            : status
+              ? t(status)
+              : project.status || t('unspecified')}
+        </span>
       </td>
       <td>{percent.format(project.progress_percentage / 100)}</td>
-      <td>{number.format(project.files_count)}</td>
-      <td>{number.format(project.teams.length)}</td>
       <td>
-        <Badge tone={priority ? tone[priority] : 'neutral'}>
+        <span className={styles.fileCount}>
+          <img src={projectFileIcon} alt="" width={20} height={20} />
+          {number.format(project.files_count)} {t('projectFiles')}
+        </span>
+      </td>
+      <td>
+        <div className={styles.teamStack}>
+          {visibleTeams.map((team) => (
+            <span key={team.id} title={team.name}>
+              <Avatar name={team.name} size="small" />
+            </span>
+          ))}
+          {(remainingTeams > 0 || visibleTeams.length === 0) && (
+            <bdi
+              aria-label={
+                t('projectTeams') + ': ' + number.format(project.teams.length)
+              }
+            >
+              {visibleTeams.length > 0 ? '+' : ''}
+              {number.format(remainingTeams)}
+            </bdi>
+          )}
+        </div>
+      </td>
+      <td>
+        <span className={styles.priorityText} data-priority={priority}>
           {priority ? t(priority) : project.priority || t('unspecified')}
-        </Badge>
+        </span>
       </td>
     </tr>
   );

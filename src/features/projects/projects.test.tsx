@@ -475,7 +475,8 @@ it('renders project rows and follows server pagination and detail routes', async
   expect(within(row).getByText('Nov 24, 2026')).toBeInTheDocument();
   expect(within(row).getByText('Nov 27, 2026')).toBeInTheDocument();
   expect(within(row).getByText('0%')).toBeInTheDocument();
-  expect(within(row).getAllByText('0')).toHaveLength(2);
+  expect(within(row).getByText('0 Files')).toBeVisible();
+  expect(within(row).getByLabelText('Teams: 0')).toHaveTextContent('0');
   expect(within(row).getByText('Medium')).toBeInTheDocument();
   expect(within(row).getByText('In Progress')).toBeInTheDocument();
   expect(screen.queryByLabelText('Project ID')).toBeNull();

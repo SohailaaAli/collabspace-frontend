@@ -80,9 +80,19 @@
   gap: 12px;
 }
 .productivity > div {
-  padding: 8px;
+  padding: 12px;
   border-radius: var(--radius-field);
   background: var(--color-background);
+  overflow-wrap: anywhere;
+}
+.productivity dt {
+  font-size: var(--font-size-body-small);
+  color: var(--color-secondary-400);
+}
+.productivity dd:first-of-type {
+  font-size: var(--font-size-h6);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 .productivity dd {
   margin: 4px 0 0;
@@ -109,4 +119,30 @@
 }
 .metrics:has(.chart) {
   grid-template-columns: 1fr;
+}
+
+.teamRate {
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-card-line);
+  border-radius: var(--radius-field);
+}
+.teamRate label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+.teamRate meter {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 14px;
+  accent-color: var(--color-primary-500);
+}
+.rateScale {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--color-field-muted);
+  font-size: var(--font-size-small-caption);
 }

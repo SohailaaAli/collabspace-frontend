@@ -17,6 +17,10 @@ export const statuses = [
 export const priorities = ['Low', 'Medium', 'High', 'Critical'] as const;
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const positive = count.min(1);
+export const projectTeamIdentity = z.object({
+  id: positive,
+  name: z.string().trim().min(1),
+});
 const projectRow = z.object({
   id: positive,
   name: z.string().trim().min(1),

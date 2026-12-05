@@ -321,6 +321,10 @@ it('renders the verified aggregate reports independently with server rates and z
   expect(screen.getByText('#44')).toBeVisible();
   expect(screen.getByText('#45')).toBeVisible();
   expect(await screen.findByText('Example team')).toBeVisible();
+  const meter = screen.getByRole('meter');
+  expect(meter).toHaveAttribute('value', '0');
+  expect(meter).toHaveAttribute('max', '100');
+  expect(screen.getByText('25%')).toBeVisible();
   expect(
     screen.getByRole('img', { name: /Created tasks: December 2026 3/ }),
   ).toBeVisible();

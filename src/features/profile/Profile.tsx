@@ -116,7 +116,12 @@ export function Profile() {
                     </small>
                   )}
                 </div>
-                <img alt="" src={icon} />
+                <span
+                  className={styles.metricIcon}
+                  data-hours={key === 'profileHours' || undefined}
+                >
+                  <img alt="" src={icon} />
+                </span>
               </Card>
             ))}
           </div>

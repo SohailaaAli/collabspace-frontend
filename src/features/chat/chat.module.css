@@ -22,10 +22,10 @@
   font-size: var(--font-size-h3);
 }
 .directory h2 {
-  padding: 6px 8px;
-  border-radius: var(--radius-field);
-  background: var(--color-background);
-  font-size: var(--font-size-h4);
+  padding-block: 4px 16px;
+  border-block-end: 1px solid var(--color-control-line);
+  font-size: var(--font-size-h5);
+  font-weight: var(--font-weight-semibold);
 }
 .directory nav {
   display: grid;
@@ -42,7 +42,7 @@
   color: var(--color-text);
   text-decoration: none;
   overflow-wrap: anywhere;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-body-medium);
   font-weight: var(--font-weight-semibold);
 }
 .directory a small:empty {
@@ -50,6 +50,7 @@
 }
 .directory a small,
 .messageHeading time {
+  color: var(--color-secondary-400);
   font-size: var(--font-size-small-caption);
   font-weight: var(--font-weight-regular);
 }
@@ -59,6 +60,10 @@
 .directory a:hover,
 .directory a[aria-current='page'] {
   background: var(--color-background);
+}
+.directory a[aria-current='page'] {
+  background: var(--color-primary-50);
+  color: var(--color-primary-900);
 }
 .header {
   display: flex;
